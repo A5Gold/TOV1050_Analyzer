@@ -1,0 +1,7 @@
+# Keep the code graph focused on source, tests, configuration and documentation.
+# Large measurement files and generated audits can crash CBM's data parsers.
+/00 Reference Document/
+/00_Reference_Document/
+/01 Screenshot/
+/02 Output Document/
+/outputs/

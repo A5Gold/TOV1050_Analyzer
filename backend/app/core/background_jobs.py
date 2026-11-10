@@ -56,6 +56,8 @@ class Job:
     unit: str | None = None
     error: str | None = None
     error_code: str | None = None
+    error_status: int | None = None
+    error_detail: Any = None
     created_at: float = field(default_factory=time.monotonic)
     started_at: float | None = None
     finished_at: float | None = None
@@ -197,6 +199,8 @@ class JobManager:
                 detail = detail() if callable(detail) else detail
                 job.error = str(detail.get("message", detail)) if isinstance(detail, dict) else str(detail)
                 job.error_code = detail.get("code") if isinstance(detail, dict) else None
+                job.error_status = getattr(exc, "status_code", 422 if isinstance(exc, ValueError) else 500)
+                job.error_detail = detail if isinstance(detail, (dict, list, str, int, float, bool)) else str(detail)
         finally:
             with self.lock:
                 # A locked artifact must never retain an admission slot.
@@ -211,7 +215,7 @@ class JobManager:
         now = job.finished_at or time.monotonic()
         return {key: getattr(job, key) for key in (
             "job_id", "kind", "client_session_id", "analysis_revision", "status",
-            "stage", "processed", "total", "unit", "error", "error_code",
+            "stage", "processed", "total", "unit", "error", "error_code", "error_status", "error_detail",
         )} | {"elapsed_seconds": round(now - job.created_at, 3),
               "stage_percent": round(min(job.processed / job.total, 1) * 100, 1)
               if job.total and job.total > 0 else None}

@@ -755,13 +755,20 @@ def test_export_cycle_workbook_endpoint_uses_exact_analysis_filters(client, monk
     import app.api.endpoints.wear_records as endpoint
 
     monkeypatch.setattr(endpoint, "_cycle_metadata_fingerprints", lambda: {"EAL": "hash"}, raising=False)
-    monkeypatch.setattr(endpoint, "build_excel_report", lambda *args, **kwargs: b"PKreport", raising=False)
+    captured = {}
+    def export_unified(*args, **kwargs):
+        captured.update(kwargs)
+        return b"PKreport"
+    monkeypatch.setattr(endpoint, "build_unified_excel", export_unified)
     response = client.get(
         "/api/calculation/wear-records/export.xlsx?line_group=EAL&cycle_date=2026-05-28"
     )
 
     assert response.status_code == 200
     assert response.content == b"PKreport"
+    assert captured["line_group"] == "EAL"
+    assert captured["line_class"] is None  # Parent EAL includes LMC.
+    assert captured["cycle_date"] == "2026-05-28"
     assert "wire-wear-cycle-EAL-2026-05-28.xlsx" in response.headers["content-disposition"]
 
 

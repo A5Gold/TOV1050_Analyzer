@@ -105,6 +105,7 @@ config/TML metadata.xlsx
 outputs/**/*DevelopmentValidation.xlsx
 outputs/**/user-data/
 outputs/**/electron-user-data/
+outputs/**/portable-user-data/
 outputs/**/diagnostic-tools/
 outputs/**/*.db
 outputs/**/*.db-wal

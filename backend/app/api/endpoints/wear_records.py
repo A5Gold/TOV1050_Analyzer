@@ -27,6 +27,7 @@ from app.core.calculation.wear_records import (
 from app.core.config import get_config_dir
 from app.core.database import get_database
 from app.core.metadata import MetadataManager
+from app.core.wear_job_context import wear_publish, wear_progress
 from app.core.calculation.wear_cycle_aggregation import preview_digest
 from app.core.calculation.wear_cycle_analytics import build_dashboard, build_projection, build_remaining_life
 from app.core.calculation.wear_cycle_io import (
@@ -77,6 +78,11 @@ from app.core.calculation.wear_cycle_repository import (
     save_analysis_cycle,
 )
 from app.core.calculation.wear_cycle_types import BusinessKey
+from app.core.calculation.wear_unified_model import (
+    adapt_legacy_record, build_unified_excel, build_unified_workbench,
+    list_unified_records, version_fields,
+)
+from app.core.line_registry import LINE_CATALOG, normalize_line
 from app.core.calculation.wear_record_candidates import (
     WearRecordCandidate,
     classify_wear_record_candidates,
@@ -334,7 +340,8 @@ async def save_cycle(
 ):
     try:
         line, normalized_class = normalize_line_identity(line_group, line_class)
-        normalize_cycle_date(cycle_date)
+        if cycle_date:
+            normalize_cycle_date(cycle_date)
         accepted_ids = _parse_accepted_conflict_ids(accepted_conflict_ids)
         file_payloads = await _read_complete_cycle_uploads(files)
         preview = _build_complete_cycle_preview(
@@ -354,11 +361,11 @@ async def save_cycle(
         preview = replace(preview, line_class=normalized_class)
         db = get_database()
         with db.get_connection() as conn:
-            saved = save_analysis_cycle(
-                conn,
-                preview,
-                expected_data_version=expected_data_version,
-            )
+            wear_progress("saving")
+            saved = wear_publish(lambda: save_analysis_cycle(
+                conn, preview, expected_data_version=expected_data_version,
+                statistics_mode="report_chainage_median", algorithm_version="tov640-report-wear-v1",
+            ))
         response = asdict(saved)
         response["wire_wear_data_version"] = response.pop("data_version")
         return response
@@ -380,6 +387,10 @@ async def save_cycle(
 @router.post("/changes")
 async def apply_changes(payload: dict):
     try:
+        for operation in payload.get("operations", []):
+            key = operation.get("key", {})
+            if operation.get("namespace", key.get("namespace", "tov640")) != "tov640":
+                raise HTTPException(422, "Source report records are read-only; this endpoint accepts TOV640 matrix changes only")
         change_set = _change_set(payload)
         identities = {
             normalize_line_identity(operation.key.line_group, operation.key.line_class)
@@ -595,8 +606,8 @@ async def add_manual_records(payload: WireWearSaveRequestModel):
 
 @router.get("/workbench")
 async def workbench(
-    line_group: Literal["EAL", "TML"] = "EAL",
-    line_class: Optional[Literal["EAL", "LMC", "TML"]] = None,
+    line_group: str = "EAL",
+    line_class: Optional[str] = None,
     tension_length_query: str = "",
     selected_tension_length: Optional[str] = None,
     summary_only: bool = False,
@@ -605,18 +616,16 @@ async def workbench(
 ):
     db = get_database()
     try:
+        line_group = normalize_line(line_group)
         with db.get_connection() as conn:
-            result = build_cycle_workbench(
-                conn,
-                line_group,
-                tension_length_query,
-                date_from,
-                date_to,
-                line_class,
-                selected_tension_length,
-                summary_only,
-            )
-            _, normalized_class = normalize_line_identity(line_group, line_class)
+            if line_group not in {"EAL", "TML"}:
+                return build_unified_workbench(conn, line_group, tension_length_query,
+                    date_from, date_to, line_class, selected_tension_length, summary_only)
+            all_contexts = line_group == "EAL" and (not line_class or line_class.upper() == "ALL")
+            _, normalized_class = normalize_line_identity(line_group, None if all_contexts else line_class)
+            result = build_unified_workbench(conn, line_group, tension_length_query,
+                date_from, date_to, "ALL" if all_contexts else normalized_class,
+                selected_tension_length, summary_only)
             legacy = None if summary_only or selected_tension_length else build_workbench_summary(
                 conn,
                 {
@@ -628,18 +637,27 @@ async def workbench(
             )
         try:
             catalog_query = selected_tension_length or tension_length_query
-            catalog = _metadata_catalog(line_group, catalog_query, normalized_class)
+            scopes = tuple(sorted({normalized_class} | {str(column["line_class"]) for column in result["columns"]})) if all_contexts else (normalized_class,)
+            catalog = [item for scope in scopes
+                       for item in _metadata_catalog(line_group, catalog_query, scope)]
         except (MetadataValidationError, MetadataResolutionError, OSError):
             catalog = []
+        # A qualified series key is a read-model identity, not a metadata TL
+        # name. Keep persisted columns so same-named TLs remain selectable.
+        known = {str(item.get("series_id") or item.get("matrix_key") or item.get("tension_length")) for item in catalog}
+        for column in result.get("columns", []):
+            key = str(column.get("series_id") or column.get("matrix_key") or column.get("tension_length"))
+            if key not in known:
+                catalog.append(dict(column))
+                known.add(key)
         result["catalog"] = catalog
         result["selected_tension_length"] = selected_tension_length
         result["summary_only"] = summary_only
-        result["wire_wear_data_version"] = result.pop("data_version")
         # Retain the legacy read-only keys while clients move to the cycle matrix contract.
         if legacy is not None:
             result.update({key: value for key, value in legacy.items() if key not in result})
         return result
-    except (WireWearValidationError, MetadataValidationError, WearCycleRepositoryError) as exc:
+    except (WireWearValidationError, MetadataValidationError, WearCycleRepositoryError, ValueError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
@@ -663,17 +681,28 @@ async def export_records(
 
 @router.get("/export.xlsx")
 async def export_cycle_report(
-    line_group: Optional[Literal["EAL", "TML"]] = None,
-    line_class: Optional[Literal["EAL", "LMC", "TML"]] = None,
+    line_group: Optional[str] = None,
+    line_class: Optional[str] = None,
     cycle_date: Optional[str] = None,
+    date_from: Optional[str] = None,
+    date_to: Optional[str] = None,
+    tension_length_query: str = "",
+    selected_tension_length: Optional[str] = None,
 ):
     try:
         db = get_database()
         with db.get_connection() as conn:
-            content = build_excel_report(
-                conn, line_group=line_group, line_class=line_class, cycle_date=cycle_date,
-                metadata_fingerprint=_cycle_metadata_fingerprints(),
-            )
+            if line_group is not None:
+                line_group = normalize_line(line_group)
+            if line_group not in {"EAL", "TML"} or line_class == "ALL" or (line_group == "EAL" and line_class is None) or any((date_from, date_to, tension_length_query, selected_tension_length)):
+                content = build_unified_excel(conn, line_group=line_group, line_class=line_class,
+                    cycle_date=cycle_date, date_from=date_from, date_to=date_to,
+                    tension_length_query=tension_length_query, selected_tension_length=selected_tension_length)
+            else:
+                content = build_excel_report(
+                    conn, line_group=line_group, line_class=line_class, cycle_date=cycle_date,
+                    metadata_fingerprint=_cycle_metadata_fingerprints(),
+                )
     except (MetadataValidationError, ValueError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     suffix = "-".join(value for value in (line_class or line_group, cycle_date) if value) or "all"
@@ -793,13 +822,17 @@ async def delete_record(record_id: int):
 
 @router.get("/dashboard")
 async def dashboard(
-    line_group: Literal["ALL", "EAL", "TML"] = Query(default="ALL"),
-) -> Dict[str, dict]:
+    line_group: str = Query(default="ALL"),
+) -> dict:
     db = get_database()
+    line_group = line_group.upper()
+    if line_group != "ALL" and line_group not in LINE_CATALOG:
+        raise HTTPException(422, "Unsupported parent line")
     with db.get_connection() as conn:
-        records = list_committed_records(conn)
-    lines = ("EAL", "TML") if line_group == "ALL" else (line_group,)
-    return {"line_groups": {line: build_dashboard(records, line) for line in lines}}
+        records = list_unified_records(conn, legacy_records=list_committed_records(conn))
+        versions = version_fields(conn)
+    lines = tuple(LINE_CATALOG) if line_group == "ALL" else (line_group,)
+    return {"line_groups": {line: build_dashboard(records, line) for line in lines}, **versions}
 
 
 @router.get("/projection")
@@ -808,7 +841,8 @@ async def projection(
 ):
     db = get_database()
     with db.get_connection() as conn:
-        return build_projection(list_committed_records(conn), threshold_mm, date.today())
+        records = list_unified_records(conn, legacy_records=list_committed_records(conn))
+        return {**build_projection(records, threshold_mm, date.today()), **version_fields(conn)}
 
 
 @router.get("/remaining-life")
@@ -817,4 +851,5 @@ async def remaining_life(
 ):
     db = get_database()
     with db.get_connection() as conn:
-        return build_remaining_life(list_committed_records(conn), threshold_mm, date.today())
+        records = list_unified_records(conn, legacy_records=list_committed_records(conn))
+        return {**build_remaining_life(records, threshold_mm, date.today()), **version_fields(conn)}

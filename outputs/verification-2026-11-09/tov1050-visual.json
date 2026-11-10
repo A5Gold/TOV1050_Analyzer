@@ -1,0 +1,31 @@
+{
+  "mode": "UI fixtures; engineering verified independently",
+  "checks": [
+    {
+      "width": 1366,
+      "scrollWidth": 1366,
+      "noHorizontalOverflow": true,
+      "hasRaw": true,
+      "hasMissingTask": true,
+      "hasUnmapped": true
+    },
+    {
+      "width": 600,
+      "scrollWidth": 600,
+      "noHorizontalOverflow": true,
+      "hasRaw": true,
+      "hasMissingTask": true,
+      "hasUnmapped": true
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true,
+      "hasRaw": true,
+      "hasMissingTask": true,
+      "hasUnmapped": true
+    }
+  ],
+  "pageErrors": [],
+  "savedHistoryVisible": true
+}

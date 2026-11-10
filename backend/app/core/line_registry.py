@@ -129,7 +129,11 @@ def catalog_payload() -> dict[str, Any]:
                 },
                 "wear_scope": {
                     "available": line["source_system"] == "TOV640",
-                    "reason": None if line["source_system"] == "TOV640" else "需要已核准的 Tension Length 區間及工程配置",
+                    "reason": None if line["source_system"] == "TOV640" else "請使用 TOV1050 原始 CSV 計算入口；中位代表報表不能還原 raw 平均",
+                },
+                "raw_wear": {
+                    "available": line["source_system"] == "TOV1050" and branch["metadata_available"],
+                    "reason": "TOV1050 使用完整原始 CSV 與 wide TL；EAL/TML/LMC 沿既有報表流程",
                 },
             }
     return result

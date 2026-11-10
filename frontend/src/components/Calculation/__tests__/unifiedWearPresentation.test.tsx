@@ -1,0 +1,60 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import { beforeEach, expect, it, vi } from 'vitest';
+import WearDashboardPanel from '../WearDashboardPanel';
+import WearProjectionPanel from '../WearProjectionPanel';
+import WearAnalysisCharts from '../WearAnalysisCharts';
+import WearHistoryPivotTable from '../WearHistoryPivotTable';
+import RemainingLifePanel from '../RemainingLifePanel';
+import { useWearRecordsStore } from '../../../store/useWearRecordsStore';
+import { sortWearWorkbenchColumns, buildHistoricalWearMatrix } from '../wearTensionLengthOrder';
+import { wearSeriesKey } from '../wearIdentity';
+vi.mock('react-plotly.js', () => ({ default: ({ data, layout }: any) => <div role="img" aria-label="wear chart" data-traces={JSON.stringify(data)} data-layout={JSON.stringify(layout)} /> }));
+beforeEach(() => useWearRecordsStore.getState().reset());
+const analysisRow = (track: string, branch = 'Mainline') => ({ key: { lineGroup: 'TKL', lineClass: 'TKL', cycleDate: '2026-11-05', tensionLength: 'TL1' }, seriesId: `${branch}-${track}`, namespace: 'tov1050', branch, track, fromM: 100, toM: 200, intervalCount: 1, intervals: [{ track, fromM: 100, toM: 200 }], avgWearMin: 11, wearPercentage: 16, measurementSd: 0.1, hasDataConflict: false, conflictIds: [], updatedAt: null });
+it('renders actual UT and DT records without losing one direction or branch', () => {
+  render(<WearAnalysisCharts rows={[analysisRow('UT'), analysisRow('DT', 'TKS')]} />);
+  const plots = screen.getAllByRole('img', { name: 'wear chart' });
+  const data = JSON.parse(plots[0].getAttribute('data-traces')!);
+  expect(data[0].y).toEqual([16, 16]);
+  expect(data[0].x).toEqual(['Mainline-UT', 'TKS-DT']);
+  expect(data[0].hovertext).toEqual(expect.arrayContaining([expect.stringContaining('Mainline · UT · TL1'), expect.stringContaining('TKS · DT · TL1')]));
+  expect(JSON.parse(plots[0].getAttribute('data-layout')!).xaxis.ticktext).toEqual(['TL1 · Mainline · UT', 'TL1 · TKS · DT']);
+  fireEvent.click(screen.getByRole('checkbox', { name: 'DN' }));
+  expect(JSON.parse(plots[0].getAttribute('data-traces')!)[0].y).toEqual([16]);
+  expect(JSON.parse(plots[0].getAttribute('data-layout')!).xaxis.ticktext).toEqual(['TL1']);
+});
+it('preserves equal TL labels as distinct matrix series and exports both cells', () => {
+  const columns = ['UT', 'DT'].map(track => ({ tensionLength: 'TL1', seriesId: track, matrixKey: track, branch: 'TKS', track, fromM: 100, toM: 200, intervalCount: 1, intervals: [], editable: false }));
+  expect(sortWearWorkbenchColumns(columns)).toHaveLength(2);
+  const rows = [{ cycleDate: '2026-11-05', values: { UT: 11.2, DT: 10.9 } }];
+  const exported = buildHistoricalWearMatrix(columns, rows);
+  expect(exported[1]).toEqual(['2026-11-05', 11.2, 10.9]);
+  const edit = vi.fn();
+  render(<WearHistoryPivotTable columns={columns} rows={rows} pendingChanges={[]} onAdd={vi.fn()} onEdit={edit} onDeleteCell={vi.fn()} onDeleteRow={vi.fn()} />);
+  fireEvent.doubleClick(screen.getByText('11.200'));
+  expect(edit).not.toHaveBeenCalled();
+  expect(screen.getByText('10.900')).toBeInTheDocument();
+});
+it('shows two same-named TL life series with separate branch and track identities', () => {
+  const life = (track: string) => ({ lineGroup: 'TKL', lineClass: 'TKL', seriesId: `tks-${track}`, branch: 'TKS', track, tensionLength: 'TL1', statisticsMode: 'report_chainage_median', fromM: 100, toM: 200, latestCycleDate: '2026-11-05', latestAvgWearMin: 11, latestWearPercentage: 16, wearRatePercentPerYear: 1, wearRateMmPerYear: .2, observationCount: 2, rSquared: 1, trendStatus: 'eligible', remainingDays: 1000, projectedCrossingDate: '2029-08-01', curve: [{ date: '2026-11-05', remaining_days: 1000 }] });
+  const rows = [life('UT'), life('DT')];
+  expect(wearSeriesKey(rows[0])).not.toBe(wearSeriesKey(rows[1]));
+  useWearRecordsStore.setState({ remainingLife: { thresholdMm: 10.2, rows, defaultRows: rows }, loadRemainingLife: vi.fn() });
+  render(<RemainingLifePanel />);
+  const traces = JSON.parse(screen.getByRole('img', { name: 'wear chart' }).getAttribute('data-traces')!);
+  expect(traces).toHaveLength(2);
+  expect(traces[0].name).toContain('報表中位數');
+  expect(within(screen.getByRole('table', { name: 'Remaining life table' })).getAllByRole('row')).toHaveLength(3);
+});
+
+it('includes TWL in All dashboard rankings and draws its projection group', () => {
+  const row = { line_group: 'TWL', line_class: 'TWL', series_id: 'twl-ut-t1', branch: 'Mainline', track: 'UT', tension_length: 'T1', latest_cycle_date: '2026-11-05', latest_wear_percentage: 20, latest_avg_wear_min: 10.5, wear_percent_per_year: null, wear_mm_per_year: null, record_count: 1, r_squared: null, trend_status: 'insufficient_data' };
+  useWearRecordsStore.setState({ dashboard: { line_groups: { TWL: { top_max_rate: [], top_min_rate: [], top_current_wear: [row] } } }, loadDashboard: vi.fn(), projection: { thresholdMm: 10.2, thresholdPercentage: 20, horizonYears: 30, lineGroups: { TWL: { yearBuckets: [], alreadyAtThreshold: [], insufficientData: [], nonPositiveRate: [] } } }, loadProjection: vi.fn() });
+  const dashboard = render(<WearDashboardPanel />);
+  expect(within(screen.getByRole('table', { name: 'Top 5 Current Wear' })).getByText('TWL')).toBeInTheDocument();
+  expect(screen.getByText('insufficient_data')).toBeInTheDocument();
+  dashboard.unmount();
+  render(<WearProjectionPanel />);
+  expect(screen.getByRole('img', { name: 'wear chart' })).toBeInTheDocument();
+});

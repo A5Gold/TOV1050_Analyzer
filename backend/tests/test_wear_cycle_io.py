@@ -28,6 +28,9 @@ from app.core.database import DatabaseManager
 
 @pytest.fixture()
 def conn(tmp_path):
+    # Earlier API tests can initialise the process singleton. The supplied
+    # temporary path must be authoritative for this database-writing fixture.
+    DatabaseManager.reset_instance()
     manager = DatabaseManager(str(tmp_path / "wear-cycle-io.db"))
     try:
         with manager.get_connection() as connection:
@@ -130,7 +133,8 @@ def test_excel_report_contains_exact_approved_sheets_and_precise_sorted_records(
     assert sheet.max_row == 3
 
     coverage = workbook["Cycle Coverage"]
-    assert coverage.max_row == 12
+    assert coverage.max_row == 2
+    assert coverage.cell(2, 4).value == 'U1'
     audit = list(workbook["Conflict Audit"].iter_rows(min_row=2, values_only=True))
     assert [(row[3], row[4]) for row in audit] == [
         ("EAL_U1-a.xlsx", 11.99), ("EAL_U1-b.xlsx", 11.98),
@@ -863,6 +867,14 @@ def test_two_database_sync_round_trip_preserves_normalized_state(tmp_path):
     try:
         with source_manager.get_connection() as source_conn:
             package = _package_for_record()
+            package['segments'] = [{
+                'line_group': 'EAL', 'line_class': 'EAL', 'cycle_date': '2026-05-28',
+                'segment_name': 'Mainline UP', 'is_present': True, 'coverage_percentage': 100,
+                'diagnostic_gaps': [], 'source_file_names': ['source.xlsx'],
+                'acquisition_date_from': '2026-05-27', 'acquisition_date_to': '2026-05-28',
+                'uploaded_ranges': [{'track': 'UP', 'from_m': 100, 'to_m': 200}],
+                'expected_tension_lengths': ['28'], 'detected_tension_lengths': ['28'], 'missing_tension_lengths': [],
+            }]
             preview = preview_sync_import(
                 source_conn,
                 package,
@@ -921,3 +933,73 @@ def test_two_database_sync_round_trip_preserves_normalized_state(tmp_path):
     assert Path(result["backup_path"]).parent == target_path.parent / "backups"
     for collection in ("cycles", "records", "segments", "conflict_decisions", "tombstones"):
         assert target_export[collection] == exported[collection]
+    assert target_export['segments'][0]['uploaded_ranges'] == [{'track': 'UP', 'from_m': 100, 'to_m': 200}]
+
+
+def test_analysis_coverage_persists_uploaded_evidence_without_full_line_export(conn):
+    from app.core.calculation.wear_cycle_io import build_excel_report
+    from app.core.calculation.wear_cycle_repository import _saved_cycle
+    _seed_cycle(conn)
+    conn.execute('DELETE FROM wire_wear_cycle_segments')
+    conn.execute("INSERT INTO wire_wear_cycle_segments(cycle_id, segment_name, is_present, coverage_percentage, diagnostic_gaps, source_file_names, uploaded_ranges, expected_tension_lengths, detected_tension_lengths, missing_tension_lengths) SELECT cycle_id, 'Mainline UP', 1, 50, '[\"29\"]', '[\"source.xlsx\"]', '[{\"track\":\"UP\",\"from_m\":100,\"to_m\":300}]', '[\"28\",\"29\"]', '[\"28\"]', '[\"29\"]' FROM wire_wear_cycles")
+    cycle_id = conn.execute('SELECT cycle_id FROM wire_wear_cycles').fetchone()[0]
+    saved = _saved_cycle(conn, cycle_id)
+    assert saved.segments[0]['uploaded_ranges'] == ({'track': 'UP', 'from_m': 100, 'to_m': 300},)
+    workbook = load_workbook(BytesIO(build_excel_report(conn, line_group='EAL')), data_only=True)
+    coverage = workbook['Cycle Coverage']
+    assert coverage.max_row == 2
+    assert coverage.cell(2, 4).value == 'Mainline UP'
+    assert coverage.cell(2, 11).value == 'UP 100-300'
+    assert coverage.cell(2, 12).value == '28; 29'
+    assert coverage.cell(2, 13).value == '28'
+    assert coverage.cell(2, 14).value == '29'
+
+
+def test_save_analysis_preserves_preview_coverage_evidence(conn):
+    record = AggregatedWearRecord(BusinessKey('EAL', date(2026, 5, 28), '28'), 'UP',
+        Decimal('100'), Decimal('200'), 11, 10, None, False, (), ('source.xlsx',))
+    coverage = SegmentCoverage('Mainline UP', True, 100, (), ('source.xlsx',), (date(2026, 5, 27),),
+        uploaded_ranges=(PhysicalInterval('UP', Decimal('100'), Decimal('200')),),
+        expected_tension_lengths=('28',), detected_tension_lengths=('28',), missing_tension_lengths=())
+    preview = CyclePreview('EAL', date(2026, 5, 28), (record,), (coverage,), (), (), (), True,
+        datetime(2026, 5, 28, tzinfo=timezone.utc))
+    saved = save_analysis_cycle(conn, preview, expected_data_version=0)
+    assert saved.segments[0]['uploaded_ranges'] == ({'track': 'UP', 'from_m': 100, 'to_m': 200},)
+    assert saved.segments[0]['expected_tension_lengths'] == ('28',)
+    assert saved.segments[0]['detected_tension_lengths'] == ('28',)
+    assert saved.segments[0]['missing_tension_lengths'] == ()
+
+
+def test_legacy_sync_package_without_coverage_fields_preserves_digest_and_imports(conn):
+    from app.core.calculation.wear_cycle_io import (
+        _action_digest, _canonical_package, apply_sync_import, preview_sync_import,
+        build_sync_package,
+    )
+    package = _package_for_record()
+    package["segments"] = [{
+        "line_group": "EAL", "line_class": "EAL", "cycle_date": "2026-05-28",
+        "segment_name": "U1", "is_present": True, "coverage_percentage": 100.0,
+        "diagnostic_gaps": [], "source_file_names": ["remote.xlsx"],
+        "acquisition_date_from": None, "acquisition_date_to": None,
+    }]
+    before = json.loads(json.dumps(package))
+    preview = preview_sync_import(conn, package, _metadata(),
+        metadata_fingerprint=package["metadata_fingerprint"])
+    assert package == before
+    assert preview.source_package["segments"] == before["segments"]
+    # Old canonicalization only sorted collections and never added fields.
+    legacy_canonical = json.loads(json.dumps(before))
+    for collection in ("cycles", "records", "segments", "conflict_decisions", "tombstones"):
+        legacy_canonical[collection] = sorted(legacy_canonical[collection],
+            key=lambda item: json.dumps(item, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False))
+    assert _canonical_package(before) == legacy_canonical
+    assert preview.preview_digest == _action_digest(legacy_canonical, preview.actions, preview.expected_data_version)
+    apply_sync_import(conn, source_package=preview.source_package,
+        preview_digest=preview.preview_digest, expected_data_version=preview.expected_data_version,
+        metadata=_metadata(), metadata_fingerprint=package["metadata_fingerprint"])
+    row = conn.execute("SELECT uploaded_ranges, expected_tension_lengths, detected_tension_lengths, missing_tension_lengths FROM wire_wear_cycle_segments").fetchone()
+    assert tuple(row) == ("[]", "[]", "[]", "[]")
+    exported = build_sync_package(conn, source_workstation="test",
+        metadata_fingerprint=package["metadata_fingerprint"])
+    for field in ("uploaded_ranges", "expected_tension_lengths", "detected_tension_lengths", "missing_tension_lengths"):
+        assert exported["segments"][0][field] == []

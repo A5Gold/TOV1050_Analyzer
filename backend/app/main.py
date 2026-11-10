@@ -10,6 +10,8 @@ from fastapi.middleware.gzip import GZipMiddleware
 from app.api.endpoints import analysis, metadata, sessions, database_records, calculation, wear_records, diagnostics, version_difference
 from app.core.background_jobs import JobManager
 from app.api.endpoints import line_catalog
+from app.api.endpoints import tov1050_wear
+from app.api.endpoints import wear_jobs
 
 APP_VERSION = "2.0.1"
 
@@ -55,6 +57,8 @@ app.include_router(calculation.router, prefix="/api", tags=["calculation"])
 app.include_router(wear_records.router, prefix="/api", tags=["calculation"])
 app.include_router(diagnostics.router, prefix="/api", tags=["diagnostics"])
 app.include_router(line_catalog.router, prefix="/api", tags=["line-catalog"])
+app.include_router(tov1050_wear.router, prefix="/api", tags=["calculation"])
+app.include_router(wear_jobs.router, prefix="/api", tags=["calculation"])
 
 @app.get("/api/health")
 def health_check():

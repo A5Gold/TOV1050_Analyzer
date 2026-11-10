@@ -1,3 +1,4 @@
+import { wearMatrixKey, wearColumnLabel } from './wearIdentity';
 import type { WearCycleMatrixRow, WearWorkbenchColumn } from '../../types/api';
 
 const PREFIX_ORDER = new Map([
@@ -54,18 +55,16 @@ export const sortTensionLengthLabels = (labels: readonly string[]): string[] => 
 export const sortWearWorkbenchColumns = (
   columns: readonly WearWorkbenchColumn[],
 ): WearWorkbenchColumn[] => {
-  const order = sortTensionLengthLabels(columns.map(column => column.tensionLength));
-  const byLabel = new Map(columns.map(column => [column.tensionLength, column]));
-  return order.map(label => byLabel.get(label)).filter((column): column is WearWorkbenchColumn => Boolean(column));
+  return columns.slice().sort((a, b) => compareTensionLength(a.tensionLength, b.tensionLength) || wearMatrixKey(a).localeCompare(wearMatrixKey(b)));
 };
 
 export const buildHistoricalWearMatrix = (
   columns: readonly WearWorkbenchColumn[],
   rows: readonly WearCycleMatrixRow[],
 ): Array<Array<string | number | null>> => [
-  ['Cycle Date', ...columns.map(column => column.tensionLength)],
+  ['Cycle Date', ...columns.map(wearColumnLabel)],
   ...rows.map(row => [
     row.cycleDate,
-    ...columns.map(column => row.values[column.tensionLength] ?? null),
+    ...columns.map(column => row.values[wearMatrixKey(column)] ?? null),
   ]),
 ];

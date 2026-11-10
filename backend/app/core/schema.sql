@@ -163,11 +163,11 @@ CREATE TABLE IF NOT EXISTS system_metadata (
 
 -- Initialize system metadata with default values
 INSERT OR IGNORE INTO system_metadata (key, value, description) VALUES
-    ('schema_version', '1.7', 'Database schema version'),
+    ('schema_version', '1.8', 'Database schema version'),
     ('db_version', '1', 'Auto-incrementing database version for sync'),
     ('wire_wear_data_version', '0', 'Wire wear data version for sync'),
     ('created_at', datetime('now'), 'Database creation timestamp'),
-    ('last_migration', '1.7', 'Last applied migration version'),
+    ('last_migration', '1.8', 'Last applied migration version'),
     ('application_version', '2.0.0', 'TOV640 Analyzer application version');
 
 -- =============================================================================
@@ -336,6 +336,10 @@ CREATE TABLE IF NOT EXISTS wire_wear_cycle_segments (
     source_file_names TEXT NOT NULL DEFAULT '[]',
     acquisition_date_from TEXT,
     acquisition_date_to TEXT,
+    uploaded_ranges TEXT NOT NULL DEFAULT '[]',
+    expected_tension_lengths TEXT NOT NULL DEFAULT '[]',
+    detected_tension_lengths TEXT NOT NULL DEFAULT '[]',
+    missing_tension_lengths TEXT NOT NULL DEFAULT '[]',
     UNIQUE(cycle_id, segment_name),
     FOREIGN KEY (cycle_id) REFERENCES wire_wear_cycles(cycle_id) ON DELETE CASCADE
 );
@@ -719,7 +723,8 @@ INSERT OR IGNORE INTO schema_migrations (version, description) VALUES
 INSERT OR IGNORE INTO schema_migrations (version, description) VALUES
     ('1.6', 'Preserve multi-interval wire wear metadata');
 INSERT OR IGNORE INTO schema_migrations (version, description) VALUES
-    ('1.7', 'Add required line_class to normalized wire wear identity');
+    ('1.7', 'Add required line_class to normalized wire wear identity'),
+    ('1.8', 'Preserve uploaded ranges and tension-length coverage evidence');
 
 -- =============================================================================
 -- END OF SCHEMA

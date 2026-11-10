@@ -1,11 +1,17 @@
 import React from 'react';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import WearCalculatorView from '../WearCalculatorView';
 import { useWearStore, type WearTab } from '../../store/useWearStore';
 import { useWearRecordsStore } from '../../store/useWearRecordsStore';
 import * as calculationApi from '../../api/client';
+import * as tov1050Api from '../../api/tov1050Wear';
+
+vi.mock('../../api/tov1050Wear', () => ({
+  listTov1050Wear: vi.fn(), previewTov1050Wear: vi.fn(), saveTov1050Wear: vi.fn(),
+  exportTov1050WearPreview: vi.fn(), exportTov1050WearCycle: vi.fn(),
+}));
 
 vi.mock('../../components/Calculation/WearResultTable', () => ({
   default: ({ rows }: { rows: unknown[] }) => <div data-testid="wear-result-table">{rows.length}</div>,
@@ -39,6 +45,10 @@ vi.mock('../../components/Calculation/WearProjectionPanel', () => ({
   default: () => <div data-testid="wear-projection-panel" />,
 }));
 
+vi.mock('../../components/Calculation/RemainingLifePanel', () => ({
+  default: () => <div data-testid="wear-remaining-life-panel" />,
+}));
+
 function makeTab(overrides: Partial<WearTab> = {}): WearTab {
   return {
     id: 'tab-1',
@@ -69,23 +79,27 @@ describe('WearCalculatorView', () => {
       activeTabId: 'tab-1',
     });
     useWearRecordsStore.getState().reset();
+    vi.mocked(tov1050Api.listTov1050Wear).mockResolvedValue({ data_version: 0, cycles: [] });
   });
 
-  it('shows the exact four Wear Calculator feature tabs', () => {
+  it('shows the five Wear Calculator feature tabs', () => {
     render(<WearCalculatorView />);
 
     expect(screen.getByRole('tab', { name: /Analysis/i })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Wire Wear Records/i })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Dashboard/i })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Projection/i })).toBeInTheDocument();
-    expect(['Analysis', 'Wire Wear Records', 'Dashboard', 'Projection'].map(name =>
+    expect(['Analysis', 'Wire Wear Records', 'Dashboard', 'Projection', 'Remaining Life'].map(name =>
       screen.getByRole('tab', { name }),
-    )).toHaveLength(4);
+    )).toHaveLength(5);
+    expect(screen.getAllByRole('tab')).toHaveLength(5);
 
     fireEvent.click(screen.getByRole('tab', { name: /Dashboard/i }));
     expect(screen.getByTestId('wear-dashboard-panel')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: /Projection/i }));
     expect(screen.getByTestId('wear-projection-panel')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Remaining Life' }));
+    expect(screen.getByTestId('wear-remaining-life-panel')).toBeInTheDocument();
   });
 
   it('shows a completed empty-result message after wear analysis returns zero results', () => {
@@ -175,30 +189,36 @@ describe('WearCalculatorView', () => {
     expect(saveCycle).toHaveBeenCalledOnce();
   });
 
-  it('shows only EAL and TML in the Analysis line selector', () => {
+  it('shows all parent lines in the shared Analysis line selector', () => {
+    useWearStore.setState({ tabs: [makeTab({
+      uploadedFiles: [new File(['exception'], 'exception-report.xlsx')],
+    })] });
     render(<WearCalculatorView />);
 
     fireEvent.mouseDown(screen.getByLabelText(/Line/i));
 
     expect(screen.getByRole('option', { name: 'EAL' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'TML' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'TWL' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'TKL' })).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: 'LMC' })).not.toBeInTheDocument();
   });
 
   it('opens the shared calculation guide from every feature tab', () => {
     render(<WearCalculatorView />);
 
-    for (const tabName of ['Analysis', 'Wire Wear Records', 'Dashboard', 'Projection']) {
+    for (const tabName of ['Analysis', 'Wire Wear Records', 'Dashboard', 'Projection', 'Remaining Life']) {
       fireEvent.click(screen.getByRole('tab', { name: tabName }));
-      fireEvent.click(screen.getByRole('button', { name: '線耗計算邏輯' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Method guide' }));
       expect(screen.getByRole('dialog', { name: '線耗計算邏輯' })).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: '關閉計算邏輯' }));
       expect(screen.queryByRole('dialog', { name: '線耗計算邏輯' })).not.toBeInTheDocument();
     }
-  });
+  }, 15000);
 
   it('prefills Cycle Date from the backend preview and permits an override', () => {
     useWearStore.setState({ tabs: [makeTab({
+      uploadedFiles: [new File(['exception'], 'exception-report.xlsx')],
       cyclePreview: {
         lineGroup: 'EAL', cycleDate: '2026-05-28', records: [], segments: [], conflicts: [], unresolved: [],
         blockingReasons: [], canSave: true, previewDigest: 'digest', expectedDataVersion: 1,
@@ -225,7 +245,26 @@ describe('WearCalculatorView', () => {
     render(<WearCalculatorView />);
     expect(screen.getByText(/cycle saved/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /download excel/i }));
-    await waitFor(() => expect(exportSpy).toHaveBeenCalledWith({ lineGroup: 'EAL', cycleDate: '2026-05-28' }));
+    await waitFor(() => expect(exportSpy).toHaveBeenCalledWith(expect.objectContaining({ lineGroup: 'EAL', cycleDate: '2026-05-28', jobSessionId: expect.stringMatching(/^wear-unified-/) })));
+  });
+
+  it('ignores a late Excel response after its owning calculation tab is closed', async () => {
+    let finish!: (blob: Blob) => void;
+    vi.spyOn(calculationApi, 'exportWearCycleExcel').mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    useWearStore.setState({ tabs: [makeTab({
+      lastCycleSave: {
+        cycleId: 1, lineGroup: 'EAL', cycleDate: '2026-05-28', sourceType: 'analysis', completenessState: 'complete',
+        acquisitionDateFrom: null, acquisitionDateTo: null, sourceLineage: [], records: [], segments: [], conflictDecisions: [], wireWearDataVersion: 2,
+      },
+    }), makeTab({ id: 'tab-2', label: 'Tab 2' })] });
+    render(<WearCalculatorView />);
+    fireEvent.click(screen.getByRole('button', { name: /download excel/i }));
+    fireEvent.click(screen.getByLabelText('關閉 Tab 1'));
+    await act(async () => { finish(new Blob(['report'])); });
+    expect(download).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: /exporting/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Excel 匯出失敗/)).not.toBeInTheDocument();
   });
 
   it('guards feature tab changes with Save and keeps the requested destination', async () => {
@@ -296,7 +335,7 @@ describe('WearCalculatorView', () => {
             blockingReasons: [], canSave: true, previewDigest: 'first-preview', expectedDataVersion: 1,
           },
         }),
-        makeTab({ id: 'tab-2', label: 'Second', date: '2026-05-29', cycleError: 'second-tab-error' }),
+        makeTab({ id: 'tab-2', label: 'Second', uploadedFiles: [new File(['second'], 'second.xlsx')], date: '2026-05-29', cycleError: 'second-tab-error' }),
       ],
       activeTabId: 'tab-1',
     });
@@ -314,5 +353,24 @@ describe('WearCalculatorView', () => {
     fireEvent.click(screen.getByRole('tab', { name: /First/i }));
     expect(screen.getByLabelText(/Cycle Date/i)).toHaveValue('2026-05-28');
     expect(screen.getByRole('button', { name: /Save Records/i })).toBeInTheDocument();
+  });
+
+  it('omits the removed long source/geometry notice before upload', () => {
+    render(<WearCalculatorView />);
+    expect(screen.queryByText(/TOV640 使用 EAL／TML／LMC Exception Report/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/其平均值不等於完整 raw 樣本平均/)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Line group/i)).toBeInTheDocument();
+  });
+
+  it('uses one report workspace without a source selector or run preset', () => {
+    useWearStore.setState({ tabs: [makeTab({ uploadedFiles: [new File(['report'], 'arbitrary-report.xlsx')] })] });
+    const previewCycle = vi.fn(); useWearStore.setState({ previewCycle });
+    render(<WearCalculatorView />);
+    expect(screen.queryByRole('combobox', { name: '資料來源' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'TOV1050 線耗計算' })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Cycle date (optional)')).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Process files' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Process files' }));
+    expect(previewCycle).toHaveBeenCalledOnce();
   });
 });

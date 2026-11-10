@@ -24,6 +24,7 @@ from .wear_cycle_metadata import (
     normalize_cycle_date,
     normalize_line_identity,
     normalize_line_group,
+    METADATA_SOURCES,
     normalize_tension_length,
     resolve_canonical_tl,
 )
@@ -229,13 +230,14 @@ def build_excel_report(
     coverage_sheet = workbook.create_sheet("Cycle Coverage")
     coverage_sheet.append([
         "Cycle Date", "Line", "Class", "Segment", "Present", "Coverage %", "Diagnostic Gaps",
-        "Source Files", "Acquisition From", "Acquisition To",
+        "Source Files", "Acquisition From", "Acquisition To", "Uploaded Ranges (m)",
+        "Expected Tension Lengths", "Detected Tension Lengths", "Missing Tension Lengths",
     ])
-    seen_coverage = {
-        (row["line_group"], row["line_class"], row["cycle_date"], row["segment_name"])
-        for row in coverage
-    }
     for row in coverage:
+        # Older saved cycles can include synthetic whole-line missing rows.
+        # They describe no uploaded source and are not coverage evidence.
+        if not _decode(row.get("source_file_names"), []):
+            continue
         diagnostic_gaps = [
             gap
             for gap in _decode(row["diagnostic_gaps"], [])
@@ -248,18 +250,11 @@ def build_excel_report(
             row["segment_name"], bool(row["is_present"]),
             row["coverage_percentage"], "; ".join(diagnostic_gaps),
             "; ".join(_decode(row["source_file_names"], [])), row["acquisition_date_from"], row["acquisition_date_to"],
+            "; ".join(f"{item['track']} {item['from_m']}-{item['to_m']}" for item in _decode(row.get("uploaded_ranges"), [])),
+            "; ".join(_decode(row.get("expected_tension_lengths"), [])),
+            "; ".join(_decode(row.get("detected_tension_lengths"), [])),
+            "; ".join(_decode(row.get("missing_tension_lengths"), [])),
         ])
-    for record in records:
-        for segment in EXPECTED_SEGMENTS[record["line_group"]]:
-            identity = (
-                record["line_group"], record["line_class"], record["cycle_date"], segment
-            )
-            if identity not in seen_coverage:
-                coverage_sheet.append([
-                    record["cycle_date"], record["line_group"], record["line_class"],
-                    segment, False, 0.0, "", "", None, None,
-                ])
-                seen_coverage.add(identity)
 
     audit = workbook.create_sheet("Conflict Audit")
     audit.append([
@@ -331,6 +326,8 @@ def build_sync_package(
         )
         row["diagnostic_gaps"] = _decode(row.get("diagnostic_gaps"), [])
         row["source_file_names"] = _decode(row.get("source_file_names"), [])
+        for field in ("uploaded_ranges", "expected_tension_lengths", "detected_tension_lengths", "missing_tension_lengths"):
+            row[field] = _decode(row.get(field), [])
     decisions = _rows(conn, "SELECT * FROM wire_wear_conflict_decisions ORDER BY cycle_id, measurement_identity")
     for row in decisions:
         line, line_class, cycle = cycle_lookup.get(
@@ -443,7 +440,10 @@ def _validate_cycle_payload(package: Mapping[str, object]) -> None:
         name = segment.get("segment_name")
         if cycle_key not in cycle_keys or not isinstance(name, str) or not name.strip():
             raise SyncValidationError("segment must reference a package cycle and have a name")
-        if name.strip() not in EXPECTED_SEGMENTS[cycle_key[0]]:
+        context_names = {f"{section} {track}" for track, section, _ in METADATA_SOURCES[cycle_key[0]]}
+        if cycle_key[0] == "EAL":
+            context_names.add("LOW S1")
+        if name.strip() not in set(EXPECTED_SEGMENTS[cycle_key[0]]) | context_names:
             raise SyncValidationError("segment name is not expected for its line")
         key = (*cycle_key, name.strip())
         if key in segment_keys:
@@ -458,6 +458,24 @@ def _validate_cycle_payload(package: Mapping[str, object]) -> None:
         for field in ("diagnostic_gaps", "source_file_names"):
             if not isinstance(segment.get(field), list):
                 raise SyncValidationError(f"segment {field} must be an array")
+        for field in ("uploaded_ranges", "expected_tension_lengths", "detected_tension_lengths", "missing_tension_lengths"):
+            values = segment.get(field, [])
+            if not isinstance(values, list):
+                raise SyncValidationError(f"segment {field} must be an array")
+            if field == "uploaded_ranges":
+                for interval in values:
+                    if not isinstance(interval, dict) or interval.get("track") not in {"UP", "DN", "Siding"}:
+                        raise SyncValidationError("segment uploaded range requires a valid track")
+                    try:
+                        left, right = float(interval["from_m"]), float(interval["to_m"])
+                    except (KeyError, TypeError, ValueError) as exc:
+                        raise SyncValidationError("segment uploaded range requires finite metre bounds") from exc
+                    if not math.isfinite(left) or not math.isfinite(right) or left > right:
+                        raise SyncValidationError("segment uploaded range requires ordered finite metre bounds")
+                    if name.strip().endswith((" UP", " DN")) and interval["track"] not in {name.strip().rsplit(" ", 1)[1], "Siding"}:
+                        raise SyncValidationError("segment uploaded range track conflicts with context")
+            elif any(not isinstance(value, str) or normalize_tension_length(value) != value for value in values):
+                raise SyncValidationError(f"segment {field} requires normalized tension lengths")
         for field in ("acquisition_date_from", "acquisition_date_to"):
             if segment.get(field) is not None:
                 normalize_cycle_date(segment[field])
@@ -833,6 +851,16 @@ def _apply_action(
         _json(record.get("physical_intervals", [])), _json(record.get("source_lineage", [])),
         record["created_at"], record["updated_at"],
     ))
+    # Sync packages do not carry statistics-mode proof. Remove any prior proof
+    # atomically so a synchronized row cannot inherit a stale report/raw label.
+    if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='wire_wear_record_provenance'").fetchone():
+        conn.execute("""
+            DELETE FROM wire_wear_record_provenance
+            WHERE record_id = (
+                SELECT record_id FROM wire_wear_cycle_records
+                WHERE line_group = ? AND line_class = ? AND cycle_date = ? AND tension_length = ?
+            )
+        """, key)
     conn.execute(
         """
         DELETE FROM wire_wear_deletion_tombstones
@@ -872,12 +900,15 @@ def _replace_cycle_audit(
                 INSERT INTO wire_wear_cycle_segments (
                     cycle_id, segment_name, is_present, coverage_percentage,
                     diagnostic_gaps, source_file_names, acquisition_date_from, acquisition_date_to
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    , uploaded_ranges, expected_tension_lengths, detected_tension_lengths, missing_tension_lengths
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 cycle_id, segment["segment_name"], int(bool(segment["is_present"])),
                 float(segment["coverage_percentage"]), _json(segment.get("diagnostic_gaps", [])),
                 _json(segment.get("source_file_names", [])), segment.get("acquisition_date_from"),
                 segment.get("acquisition_date_to"),
+                _json(segment.get("uploaded_ranges", [])), _json(segment.get("expected_tension_lengths", [])),
+                _json(segment.get("detected_tension_lengths", [])), _json(segment.get("missing_tension_lengths", [])),
             ))
         for decision in source["conflict_decisions"]:
             if (

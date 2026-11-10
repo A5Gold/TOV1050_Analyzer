@@ -1,3 +1,6 @@
+import runPresets from '../../../config/tov1050_runs.json';
+import runRegistry from '../../../config/run_presets.json';
+
 export const TOV1050_LINES = ['AEL', 'TCL', 'DRL', 'KTL', 'ISL', 'TWL', 'TKL'] as const;
 export type Tov1050Line = typeof TOV1050_LINES[number];
 export type Tov1050Direction = typeof TOV1050_DIRECTIONS[number];
@@ -25,32 +28,40 @@ export interface Tov1050RunPreset {
   taskCode: string;
 }
 
-// Source: 00 Reference Document/TOV1050 Run List.xlsx. These are quick-fill
+// Source: 00 Reference Document/TOV1050 and TOV640 Run List.xlsx. These are quick-fill
 // suggestions only; every field remains editable for special cases.
-export const TOV1050_RUN_PRESETS: readonly Tov1050RunPreset[] = [
-  { line: 'TWL', taskNo: 'U1', track: 'UT', section: 'Mainline', stationStart: 'CEN', stationEnd: 'TSW', taskCode: '1' },
-  { line: 'TWL', taskNo: 'D1', track: 'DT', section: 'Mainline', stationStart: 'TSW', stationEnd: 'CEN', taskCode: '2' },
-  { line: 'KTL', taskNo: 'U1', track: 'UT', section: 'Mainline', stationStart: 'WHA', stationEnd: 'TIK', taskCode: '3' },
-  { line: 'KTL', taskNo: 'D1', track: 'DT', section: 'Mainline', stationStart: 'TIK', stationEnd: 'WHA', taskCode: '4' },
-  { line: 'ISL', taskNo: 'U1', track: 'UT', section: 'Mainline', stationStart: 'KET', stationEnd: 'CHW', taskCode: '5' },
-  { line: 'ISL', taskNo: 'D1', track: 'DT', section: 'Mainline', stationStart: 'CHW', stationEnd: 'KET', taskCode: '6' },
-  { line: 'TKL', taskNo: 'U1', track: 'UT', section: 'Mainline', stationStart: 'NOP', stationEnd: 'POA', taskCode: '7' },
-  { line: 'TKL', taskNo: 'U2', track: 'UT', section: 'TKS', stationStart: 'TKO', stationEnd: 'LHP', taskCode: '7' },
-  { line: 'TKL', taskNo: 'D1', track: 'DT', section: 'Mainline', stationStart: 'POA', stationEnd: 'NOP', taskCode: '8' },
-  { line: 'TKL', taskNo: 'D2', track: 'DT', section: 'TKS', stationStart: 'LHP', stationEnd: 'TKO', taskCode: '8' },
-  { line: 'AEL', taskNo: 'U1', track: 'UT', section: 'Mainline', stationStart: 'HOK', stationEnd: 'TSY', taskCode: '10A' },
-  { line: 'AEL', taskNo: 'U2', track: 'UT', section: 'Mainline', stationStart: 'TSY', stationEnd: 'SUN', taskCode: '11A' },
-  { line: 'AEL', taskNo: 'U3', track: 'UT', section: 'Mainline', stationStart: 'SHR', stationEnd: 'AWE', taskCode: '13A' },
-  { line: 'AEL', taskNo: 'D1', track: 'DT', section: 'Mainline', stationStart: 'TSY', stationEnd: 'HOK', taskCode: '10B' },
-  { line: 'AEL', taskNo: 'D2', track: 'DT', section: 'Mainline', stationStart: 'SUN', stationEnd: 'TSY', taskCode: '11B' },
-  { line: 'AEL', taskNo: 'D3', track: 'DT', section: 'Mainline', stationStart: 'AWE', stationEnd: 'SHR', taskCode: '13B' },
-  { line: 'TCL', taskNo: 'U1', track: 'UT', section: 'Mainline', stationStart: 'HOK', stationEnd: 'TSY', taskCode: '9A' },
-  { line: 'TCL', taskNo: 'U2', track: 'UT', section: 'Mainline', stationStart: 'SUN', stationEnd: 'TUC', taskCode: '12A' },
-  { line: 'TCL', taskNo: 'D1', track: 'DT', section: 'Mainline', stationStart: 'TSY', stationEnd: 'HOK', taskCode: '9B' },
-  { line: 'TCL', taskNo: 'D2', track: 'DT', section: 'Mainline', stationStart: 'TUC', stationEnd: 'SUN', taskCode: '12B' },
-  { line: 'DRL', taskNo: 'U1', track: 'UT', section: 'Mainline', stationStart: 'YOT', stationEnd: 'DIS', taskCode: '14' },
-  { line: 'DRL', taskNo: 'PL', track: 'DT', section: 'PL', stationStart: 'DIS', stationEnd: 'DIS', taskCode: '14P' },
-] as const;
+export const TOV1050_RUN_PRESETS: readonly Tov1050RunPreset[] = runPresets.map(
+  preset => ({ ...preset, track: preset.track as Tov1050Direction }),
+);
+
+export interface RunPreset extends Tov1050RunPreset {
+  id: string;
+  sourceSystem: 'TOV640' | 'TOV1050';
+  sourceLine: string;
+  sourceSheet: string;
+  sourceRow: number;
+  supported: boolean;
+  unsupportedReason: string | null;
+}
+
+// taskCode deliberately is not an identity: shared codes are valid source data.
+export const RUN_PRESETS: readonly RunPreset[] = runRegistry.runs.map(preset => ({
+  ...preset, sourceSystem: preset.sourceSystem as RunPreset['sourceSystem'],
+  track: preset.track as Tov1050Direction,
+}));
+export const TOV640_RUN_PRESETS = RUN_PRESETS.filter(preset => preset.sourceSystem === 'TOV640');
+export const ALL_TOV1050_RUN_PRESETS = RUN_PRESETS.filter(preset => preset.sourceSystem === 'TOV1050');
+export const RUN_LIST_SOURCE = runRegistry.sourceWorkbook;
+
+/** Adapt the workbook's Track to the established analysis request contract. */
+export const analysisContextForRun = (preset: RunPreset) => ({
+  line: preset.line,
+  section: preset.section,
+  track: preset.sourceSystem === 'TOV640' ? (preset.track === 'UT' ? 'UP' : 'DN') : preset.track,
+  taskNo: preset.taskNo,
+  stationStart: preset.stationStart,
+  stationEnd: preset.stationEnd,
+});
 
 export const TOV1050_METADATA_FILES = [
   'LAR_AEL metadata.xlsx',

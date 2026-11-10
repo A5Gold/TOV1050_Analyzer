@@ -284,10 +284,10 @@ def _evaluate_span(
 def _determine_overall_result(
     span_results: dict[str, dict[str, float | str | bool | None]]
 ) -> str:
-    results = [str(span_result["result"]) for span_result in span_results.values()]
+    results = [span_results.get(key, {}).get("result") for key in ("ai", "ib")]
     if any(result == "fail" for result in results):
         return "fail"
-    if any(result in {"pass", "pass_short_circuit"} for result in results):
+    if all(result in {"pass", "pass_short_circuit"} for result in results):
         return "pass"
     return "n/a"
 

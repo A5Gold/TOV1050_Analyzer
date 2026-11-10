@@ -1,0 +1,59 @@
+{
+  "production_changes": [
+    "api/wireJobs.ts bounded short requests, polling, same-job resume, cancel ownership, structured failures",
+    "Calculation/WireJobStatus.tsx stage/file counts/cancel/retry without detector prose",
+    "client.ts and tov1050Wear.ts preview/save/export job adapters",
+    "useWearStore.ts window-scoped owner and invalidation",
+    "WearCalculatorView.tsx remove specified long notice and job status",
+    "Tov1050WearPanel.tsx/Tov1050WearRecordsPanel.tsx job ownership and unmount handling"
+  ],
+  "commands": [
+    {
+      "cwd": "frontend",
+      "command": "NODE_USE_SYSTEM_CA=1 npm test -- --run src/api/__tests__/wireJobs.test.ts src/store/__tests__/useWearStore.test.ts src/components/Calculation/__tests__/WireJobStatus.test.tsx --pool=forks --maxWorkers=1 --testTimeout=20000",
+      "result": "27 passed (9+17+1), exit 0, 66.40s"
+    },
+    {
+      "cwd": "frontend",
+      "command": "NODE_USE_SYSTEM_CA=1 npm test -- --run src/api/__tests__/calculationApi.test.ts src/api/__tests__/wireJobs.test.ts src/api/__tests__/tov1050Wear.test.ts src/store/__tests__/useWearStore.test.ts src/components/Calculation/__tests__/Tov1050WearPanel.test.tsx src/views/__tests__/WearCalculatorView.test.tsx --pool=forks --maxWorkers=1 --testTimeout=20000",
+      "result": "View15/calculationApi12/TOV1050API3 passed; store1 and job1 failed (subsequently fixed and revalidated by final27); panel worker start timeout; overall exit1"
+    },
+    {
+      "cwd": "frontend",
+      "command": "NODE_USE_SYSTEM_CA=1 npm test -- --run src/store/__tests__/useWearStore.test.ts src/components/Calculation/__tests__/Tov1050WearPanel.test.tsx src/components/Calculation/__tests__/Tov1050WearRecordsPanel.test.tsx src/views/__tests__/WearCalculatorView.test.tsx --pool=forks --maxWorkers=1 --testTimeout=20000",
+      "result": "Records3/Store16 passed; 5 old expected owner/notice assertions failed, updated; successful rechecks View15 and Panel8 in subsequent runs"
+    },
+    {
+      "cwd": "frontend",
+      "command": "NODE_USE_SYSTEM_CA=1 npm test -- --run src/api/__tests__/wireJobs.test.ts src/store/__tests__/useWearStore.test.ts src/components/Calculation/__tests__/WireJobStatus.test.tsx src/components/Calculation/__tests__/Tov1050WearPanel.test.tsx --pool=threads --maxWorkers=1 --testTimeout=20000",
+      "result": "Panel8/job9 passed; slow threaded process manually interrupted to avoid concurrent resource pressure, overall exit1"
+    },
+    {
+      "cwd": "frontend",
+      "command": "NODE_USE_SYSTEM_CA=1 npm exec -- tsc --noEmit",
+      "result": "exit0 before final nonce/race production patch; final parent build/tsc to confirm"
+    },
+    {
+      "cwd": "frontend",
+      "command": "NODE_USE_SYSTEM_CA=1 npm exec -- tsc --noEmit; if exit0 then npm test -- --run src/components/Calculation/__tests__/Tov1050WearPanel.test.tsx --pool=forks --maxWorkers=1 --testTimeout=20000",
+      "result": "Final source TypeScript exit0; Panel8 passed, complete command exit0, 32.18s"
+    }
+  ],
+  "verification_limits": [
+    "First tsc attempted repository root printed help (no project); corrected frontend invocation passed.",
+    "One script edit invoked frontend cwd python path incorrectly; no source change from that command; rerun correctly from repo root.",
+    "No Vite/backend/DB services started by this frontend agent.",
+    "Source files, formal metadata and formal DB unchanged; no commits."
+  ],
+  "final_distinct_tests": {
+    "wireJobs": 9,
+    "useWearStore": 17,
+    "WireJobStatus": 1,
+    "WearCalculatorView": 15,
+    "calculationApi": 12,
+    "tov1050WearAPI": 3,
+    "Tov1050WearPanel": 8,
+    "Tov1050WearRecordsPanel": 3,
+    "total": 68
+  }
+}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { act, render, screen, within, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
@@ -124,6 +124,20 @@ describe('HistoryCompareView result toolbar', () => {
     expect(within(followUpGroup).getByRole('button', { name: /Save to DB/i })).toBeVisible();
   });
 
+  it('exports report metadata without legacy hidden naming overrides', async () => {
+    useAnalysisStore.getState().updateCompareSession('compare-1', {
+      taskNo: 'OLD-TASK', stationStart: 'OLD-START', stationEnd: 'OLD-END',
+      resultMetadata: { task_no: 'REPORT-TASK', station_start: 'TAP', station_end: 'HUH', line: 'EAL', track: 'UP' },
+    });
+    apiMocks.post.mockImplementationOnce(() => new Promise(() => {}));
+    render(<HistoryCompareView />);
+    fireEvent.click(screen.getByRole('button', { name: 'Export', exact: true }));
+    await waitFor(() => expect(apiMocks.post).toHaveBeenCalledWith('/export/compare/generate', expect.objectContaining({
+      metadata: expect.objectContaining({ task_no: 'REPORT-TASK', station_start: 'TAP', station_end: 'HUH' }),
+    }), { responseType: 'blob' }));
+    expect(comparisonDataGridSpy.mock.calls.at(-1)?.[0]?.metadata).not.toEqual(expect.objectContaining({ task_no: 'OLD-TASK' }));
+  });
+
   it('preserves disabled state for edit actions without selection or pending changes', () => {
     render(<HistoryCompareView />);
 
@@ -199,5 +213,54 @@ describe('HistoryCompareView result toolbar', () => {
       { params: { client_session_id: 'compare-1' } }));
     expect(useAnalysisStore.getState().compareSessions[0].repeatedData[0].id).toBe('EX-001');
     expect(apiMocks.get).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('HistoryCompareView idle workspace', () => {
+  beforeEach(() => {
+    apiMocks.post.mockReset(); apiMocks.get.mockReset();
+    useAnalysisStore.getState().resetCompareSessions();
+  });
+  it('opens one idle workspace in StrictMode without custom naming fields', () => {
+    render(<React.StrictMode><HistoryCompareView /></React.StrictMode>);
+    expect(useAnalysisStore.getState().compareSessions).toHaveLength(1);
+    expect(screen.getByText('Input Configuration')).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Comparison results placeholder' })).toHaveAttribute('aria-busy', 'false');
+    expect(screen.queryByText('No Comparison Active')).not.toBeInTheDocument();
+    expect(screen.queryByText('Optional: Custom File Naming')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Task Number/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Station Start/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Station End/)).not.toBeInTheDocument();
+  });
+  it('closing the final comparison recreates a blank workspace', () => {
+    render(<HistoryCompareView />);
+    const previous = useAnalysisStore.getState().activeCompareTabId;
+    fireEvent.click(screen.getByLabelText('Close Comparison 1'));
+    expect(useAnalysisStore.getState().compareSessions).toHaveLength(1);
+    expect(useAnalysisStore.getState().activeCompareTabId).not.toBe(previous);
+    expect(screen.getByRole('region', { name: 'Comparison results placeholder' })).toBeVisible();
+  });
+  it('reset recreates an idle workspace', () => {
+    vi.spyOn(window, 'confirm').mockReturnValueOnce(true);
+    render(<HistoryCompareView />);
+    fireEvent.click(screen.getByRole('button', { name: 'New', exact: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reset', exact: true }));
+    expect(useAnalysisStore.getState().compareSessions).toHaveLength(1);
+    expect(screen.getByRole('region', { name: 'Comparison results placeholder' })).toBeVisible();
+  });
+  it('keeps a completed zero-match result distinct from idle', () => {
+    useAnalysisStore.getState().addCompareSession({ ...buildCompareSession(), repeatedData: [] });
+    render(<HistoryCompareView />);
+    expect(screen.queryByLabelText('Comparison results placeholder')).not.toBeInTheDocument();
+    expect(screen.getByText('Grid rows: 0')).toBeInTheDocument();
+  });
+  it('preserves an existing comparison on remount', () => {
+    const session = buildCompareSession();
+    useAnalysisStore.getState().addCompareSession(session);
+    const view = render(<HistoryCompareView />); view.unmount();
+    render(<HistoryCompareView />);
+    expect(useAnalysisStore.getState().compareSessions).toEqual([session]);
+    expect(screen.getByText('Grid rows: 1')).toBeInTheDocument();
   });
 });

@@ -1,0 +1,191 @@
+{
+  "checks": [
+    {
+      "feature": "Analysis",
+      "width": 1366,
+      "scrollWidth": 1366,
+      "noHorizontalOverflow": true,
+      "noSourceSelector": true,
+      "noLongNotice": true
+    },
+    {
+      "feature": "Analysis",
+      "width": 600,
+      "scrollWidth": 600,
+      "noHorizontalOverflow": true,
+      "noSourceSelector": true,
+      "noLongNotice": true
+    },
+    {
+      "feature": "Analysis",
+      "width": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true,
+      "noSourceSelector": true,
+      "noLongNotice": true
+    },
+    {
+      "feature": "Wire Wear Records",
+      "width": 1366,
+      "scrollWidth": 1366,
+      "noHorizontalOverflow": true,
+      "noSourceSelector": true,
+      "noLongNotice": true
+    },
+    {
+      "feature": "Wire Wear Records",
+      "width": 600,
+      "scrollWidth": 600,
+      "noHorizontalOverflow": true,
+      "noSourceSelector": true,
+      "noLongNotice": true
+    },
+    {
+      "feature": "Wire Wear Records",
+      "width": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true,
+      "noSourceSelector": true,
+      "noLongNotice": true
+    },
+    {
+      "feature": "Dashboard",
+      "width": 1366,
+      "scrollWidth": 1366,
+      "noHorizontalOverflow": true,
+      "noSourceSelector": true,
+      "noLongNotice": true
+    },
+    {
+      "feature": "Dashboard",
+      "width": 600,
+      "scrollWidth": 600,
+      "noHorizontalOverflow": true,
+      "noSourceSelector": true,
+      "noLongNotice": true
+    },
+    {
+      "feature": "Dashboard",
+      "width": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true,
+      "noSourceSelector": true,
+      "noLongNotice": true
+    },
+    {
+      "feature": "Projection",
+      "width": 1366,
+      "scrollWidth": 1366,
+      "noHorizontalOverflow": true,
+      "noSourceSelector": true,
+      "noLongNotice": true
+    },
+    {
+      "feature": "Projection",
+      "width": 600,
+      "scrollWidth": 600,
+      "noHorizontalOverflow": true,
+      "noSourceSelector": true,
+      "noLongNotice": true
+    },
+    {
+      "feature": "Projection",
+      "width": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true,
+      "noSourceSelector": true,
+      "noLongNotice": true
+    },
+    {
+      "feature": "Remaining Life",
+      "width": 1366,
+      "scrollWidth": 1366,
+      "noHorizontalOverflow": true,
+      "noSourceSelector": true,
+      "noLongNotice": true
+    },
+    {
+      "feature": "Remaining Life",
+      "width": 600,
+      "scrollWidth": 600,
+      "noHorizontalOverflow": true,
+      "noSourceSelector": true,
+      "noLongNotice": true
+    },
+    {
+      "feature": "Remaining Life",
+      "width": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true,
+      "noSourceSelector": true,
+      "noLongNotice": true
+    }
+  ],
+  "pageErrors": [],
+  "badResponses": [],
+  "engineering": "Real HTTP/oracle evidence in unified-http-tov1050.json",
+  "passed": true,
+  "singleTwlBlankDateEnabled": true,
+  "analysisCharts": [
+    {
+      "count": 22,
+      "values": [
+        1.58,
+        2.23,
+        4.3,
+        1.5,
+        2.68,
+        2.04,
+        1.85,
+        1.94,
+        2.48,
+        2.43,
+        1.99,
+        2.18,
+        1.94,
+        2.18,
+        3.32,
+        2.68,
+        5.03,
+        3.32,
+        3.54,
+        1.9,
+        2.43,
+        2.43
+      ]
+    },
+    {
+      "count": 22,
+      "values": [
+        12.66,
+        12.52,
+        12.14,
+        12.68,
+        12.43,
+        12.56,
+        12.6,
+        12.58,
+        12.47,
+        12.48,
+        12.57,
+        12.53,
+        12.58,
+        12.53,
+        12.31,
+        12.43,
+        12.02,
+        12.31,
+        12.27,
+        12.59,
+        12.48,
+        12.48
+      ]
+    }
+  ],
+  "analysisTableCount": 22,
+  "uiRecordsExport": {
+    "rows": 2,
+    "columns": 23,
+    "tlValues": 22
+  }
+}

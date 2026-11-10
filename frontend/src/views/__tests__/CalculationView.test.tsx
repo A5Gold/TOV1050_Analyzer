@@ -166,7 +166,42 @@ describe('CalculationView', () => {
     expect(screen.getAllByText(/S >= 4B/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/P <= Allowable/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/IB did not pass/i)).toBeInTheDocument();
-    expect(screen.getByText(/AI P/i)).toBeInTheDocument();
-    expect(screen.getByText(/IB P/i)).toBeInTheDocument();
+    expect(screen.getByText('AI P：275.49')).toBeInTheDocument();
+    expect(screen.getByText('IB P：232.99')).toBeInTheDocument();
+    expect(screen.getAllByText('OR／任一成立即通過')).toHaveLength(2);
+    expect(screen.getByText(/AI Pass AND IB Pass/)).toBeInTheDocument();
+    const aiFormulaOne = screen.getByRole('region', { name: 'AI 公式一' });
+    const aiFormulaTwo = screen.getByRole('region', { name: 'AI 公式二' });
+    expect(within(aiFormulaOne).getByText('Pass')).toBeInTheDocument();
+    expect(within(aiFormulaTwo).getByText('Fail')).toBeInTheDocument();
+    expect(within(aiFormulaTwo).getByText('275.49 > -333.68')).toBeInTheDocument();
+    expect(within(aiFormulaTwo).getByText('Allowable：-333.68')).toBeInTheDocument();
+    expect(within(aiFormulaTwo).getByText('保留正負號直接比較，不取絕對值。')).toBeInTheDocument();
+    expect(screen.queryByText(/S >= 4B and P <= Allowable/i)).not.toBeInTheDocument();
+  });
+
+  test('keeps a missing side as n/a without claiming that both sides passed', () => {
+    useCalculationStore.setState((state) => ({
+      ...state,
+      cycles: state.cycles.map((cycle) => ({
+        ...cycle,
+        detailTab: 1,
+        results: [{
+          id: 'SG-PARTIAL', line: 'EAL', track: 'up', exception_type: 'Stagger Left',
+          max_location: 100, overall_result: 'n/a', trace_available: true, trace_status: 'partial',
+        } as any],
+        traces: [{ spans: { ai: { s: 100, b: 25, p: 10, allowable: -5, result: 'pass_short_circuit' } } }],
+        selectedResultId: 'SG-PARTIAL',
+      })),
+    }));
+
+    render(<CalculationView />);
+
+    expect(screen.getByText(/IB 資料不完整，最終判定為 n\/a/)).toBeInTheDocument();
+    const ibRegion = screen.getByRole('region', { name: 'IB 判定' });
+    expect(within(ibRegion).getAllByText('n/a')).toHaveLength(3);
+    expect(within(ibRegion).queryByText('Fail')).not.toBeInTheDocument();
+    expect(within(ibRegion).getAllByText('資料不足，無法比較')).toHaveLength(2);
+    expect(within(screen.getByRole('region', { name: 'AI 公式一' })).getByText('100.00 >= 100.00')).toBeInTheDocument();
   });
 });

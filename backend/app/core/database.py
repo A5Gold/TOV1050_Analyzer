@@ -676,6 +676,10 @@ class DatabaseManager:
                 FOREIGN KEY (cycle_id) REFERENCES wire_wear_cycles(cycle_id) ON DELETE CASCADE
             )
         """)
+        segment_columns = {row["name"] for row in conn.execute("PRAGMA table_info(wire_wear_cycle_segments)").fetchall()}
+        for column in ("uploaded_ranges", "expected_tension_lengths", "detected_tension_lengths", "missing_tension_lengths"):
+            if column not in segment_columns:
+                conn.execute(f"ALTER TABLE wire_wear_cycle_segments ADD COLUMN {column} TEXT NOT NULL DEFAULT '[]'")
         record_columns = {
             row["name"]
             for row in conn.execute("PRAGMA table_info(wire_wear_cycle_records)").fetchall()
@@ -737,9 +741,13 @@ class DatabaseManager:
                 "INSERT OR IGNORE INTO schema_migrations (version, description) VALUES (?, ?)",
                 ("1.7", "Add required line_class to normalized wire wear identity"),
             )
+            conn.execute(
+                "INSERT OR IGNORE INTO schema_migrations (version, description) VALUES (?, ?)",
+                ("1.8", "Preserve uploaded ranges and tension-length coverage evidence"),
+            )
         if self._table_exists(conn, "system_metadata"):
-            set_system_metadata(conn, "schema_version", "1.7")
-            set_system_metadata(conn, "last_migration", "1.7")
+            set_system_metadata(conn, "schema_version", "1.8")
+            set_system_metadata(conn, "last_migration", "1.8")
             conn.execute(
                 """
                 INSERT OR IGNORE INTO system_metadata (key, value, description)

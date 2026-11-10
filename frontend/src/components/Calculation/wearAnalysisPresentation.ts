@@ -1,3 +1,4 @@
+import { normalizeDirection } from '../../config/lineCatalog';
 import type { CSSProperties } from 'react';
 import type Plotly from 'plotly.js';
 import type { WearCycleRecord, WearResult } from '../../types/api';
@@ -7,12 +8,14 @@ export interface AnalysisChartSort {
   direction: 'asc' | 'desc';
 }
 
-export type AnalysisDirection = 'UP' | 'DN';
+export type AnalysisDirection = 'UP' | 'DN' | 'Siding';
 
 const recordHasDirection = (
   row: WearCycleRecord,
   direction: AnalysisDirection,
-): boolean => row.intervals.some(interval => interval.track === direction);
+): boolean => row.intervals.some(interval => direction === 'Siding'
+  ? interval.track.trim().toUpperCase() === 'SIDING'
+  : normalizeDirection(interval.track) === (direction === 'DN' ? 'DOWN' : direction));
 
 export const visibleAnalysisRows = (
   rows: WearCycleRecord[], directions: AnalysisDirection[], sort: AnalysisChartSort,

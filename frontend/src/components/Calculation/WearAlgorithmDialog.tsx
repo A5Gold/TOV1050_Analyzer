@@ -90,6 +90,17 @@ const WearAlgorithmDialog: React.FC<WearAlgorithmDialogProps> = ({ open, onClose
               系統先辨識上載檔案所屬路線與 segment，再以 metadata 驗證每筆量測的 Section、Track 及原始 Chainage。Cycle Date 可採用檔案推斷值，也可在預覽前由使用者修正。
             </Typography>
 
+            <Alert severity="info" sx={{ mb: 2 }}>
+              EAL／TML／LMC 沿用報表計算流程；其他 TOV1050 路線請切換「資料來源」至 TOV1050 Exception Report，並選取 Exception Generator 相同的任務。
+              路線與分支必須符合來源的實際內容；TKL／TKS 不能套用 EAL／TML 配置。
+            </Alert>
+            <Typography variant="body2" sx={{ mb: 2 }}>
+              所有路線均沿用 TOV640 EAL／TML 的線材幾何：原始厚度 13.2 mm、半徑 6.6 mm、截面積 120 mm²。TOV1050 報表計算讓重疊量測點同時計入各命中 TL；現行 EAL／TML 仍沿用既有 primary TL 解析流程。
+            </Typography>
+            <Alert severity="info" sx={{ mb: 2 }}>
+              TOV1050 依 Exception Report ChartData 每里程中位數計算 TL 平均，每個有效里程代表值等權計算。TOV640 報表流程使用 ChartData 中接受的 wear_min。只檢查本次上傳範圍內的 TL，不要求一次上傳整線所有任務。
+            </Alert>
+
             <Box
               component="ol"
               sx={{
@@ -104,7 +115,7 @@ const WearAlgorithmDialog: React.FC<WearAlgorithmDialogProps> = ({ open, onClose
               }}
             >
               {[
-                ['1', '辨識檔案與路線', '讀取 Exception Report，確認 EAL 或 TML，並辨識可處理的 segment。'],
+                ['1', '辨識檔案與路線', '讀取 Exception Report，確認來源系統、路線、分支及方向。'],
                 ['2', '驗證位置資料', '以 Section、Track 及原始 Chainage 對照該路線的 metadata。'],
                 ['3', '建立可保存預覽', '解析張力段、分類範圍、整理衝突，再計算聚合及主線覆蓋率。'],
               ].map(([number, title, detail], index) => (
@@ -144,7 +155,7 @@ const WearAlgorithmDialog: React.FC<WearAlgorithmDialogProps> = ({ open, onClose
               </Typography>
             </Stack>
             <Typography color="text.secondary" sx={{ mb: 2, maxWidth: '72ch' }}>
-              每筆資料先走 strict resolver。只有 strict Section 確認為真正缺口時，才可啟動受限制的 Section transition。
+              TOV640 每筆資料先走 strict resolver。只有 strict Section 確認為真正缺口時，才可啟動受限制的 Section transition。TOV1050 直接依正式 wide metadata 的區間與端點歸屬解析所有命中 TL。
             </Typography>
 
             <Stack
@@ -252,7 +263,7 @@ const WearAlgorithmDialog: React.FC<WearAlgorithmDialogProps> = ({ open, onClose
               </Typography>
             </Stack>
             <Typography color="text.secondary" sx={{ mb: 2, maxWidth: '72ch' }}>
-              Cycle Coverage 的 Expected TLs、已完成數量、Diagnostic Gaps 及匯出只計算 MAINLINE。SIDING 不會污染分母或缺口清單，UNKNOWN 則在更早階段阻止預覽完成。
+              覆蓋資訊只比較本次各路線、分支、方向的上傳里程範圍與正式 metadata。不同來源之間未上傳的區間不列缺漏。TOV640 的 Expected TLs 與 Diagnostic Gaps 只計算 MAINLINE；SIDING 不計入分母，UNKNOWN 保留診斷。
             </Typography>
 
             <Box sx={{ bgcolor: 'action.hover', borderRadius: 1, p: 2, mb: 2 }}>
@@ -272,7 +283,7 @@ const WearAlgorithmDialog: React.FC<WearAlgorithmDialogProps> = ({ open, onClose
               <Box sx={{ flex: 1 }}>
                 <Typography variant="subtitle2" gutterBottom>保存後匯出</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Excel 以已提交的 line group 與 Cycle Date 建立，內容沿用相同的 MAINLINE-only 合約。
+                  TOV640 Excel 以已提交的 line group 與 Cycle Date 建立；TOV1050 可匯出預覽與已保存結果，包含來源、統計模式及範圍覆蓋資訊。Wire Wear Records 可選擇兩種來源系統查閱。
                 </Typography>
               </Box>
             </Stack>

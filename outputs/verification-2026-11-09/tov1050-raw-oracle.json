@@ -1,0 +1,502 @@
+{
+  "statistics_mode": "full_raw",
+  "oracle": "independent provider.lookup per unique chainage, expanded to every original raw observation; numpy mean/sample SD",
+  "files": [
+    {
+      "filename": "20260907_TWL_UT.csv",
+      "source_sha256": "54ab7ede00922f56e29919518882381520d7181a9f233d4440b6726abea44e37",
+      "cleaning_summary": {
+        "raw_row_count": 843623,
+        "retained_row_count": 838859,
+        "trimmed_leading_count": 100,
+        "trimmed_trailing_count": 100,
+        "io_value_count": 5084046,
+        "invalid_chainage_count": 0,
+        "no_valid_measurement_count": 4564,
+        "delimiter": ",",
+        "chunk_size": 50000,
+        "chainage_unit": "m",
+        "chainage_scale": 1000.0
+      },
+      "audit": {
+        "input_rows": 838859,
+        "invalid_chainage_rows": 0,
+        "invalid_wear_rows": 0,
+        "unmapped_rows": 20,
+        "accepted_rows": 838839,
+        "expanded_tl_samples": 855779,
+        "overlap_rows": 16940
+      },
+      "provenance": {
+        "source_sha256": "54ab7ede00922f56e29919518882381520d7181a9f233d4440b6726abea44e37",
+        "source_filename": "20260907_TWL_UT.csv",
+        "source_row_identity": "source_row_number",
+        "metadata_sha256": "1c7a514390001690334ecb7fd7344d7372903efb94e353e485ddc13eeae3a2a0",
+        "metadata_path": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\TWL metadata.xlsx",
+        "metadata_source_sheet": "TWL UT",
+        "enrichment_version": "wide-excel-enrichment-2026-11-05-v1",
+        "statistics_mode": "full_raw",
+        "overlap_policy": "all_active_tension_lengths",
+        "chainage_unit": "m",
+        "geometry": {
+          "original_thickness_mm": 13.2,
+          "radius_mm": 6.6,
+          "area_mm2": 120.0
+        }
+      },
+      "load_seconds": 38.745,
+      "engine_seconds": 5.667,
+      "total_seconds": 49.422,
+      "tl_comparisons": [
+        {
+          "tension_length": "1",
+          "sample_count": 30715,
+          "engine_mean_exact": 12.663326290086276,
+          "oracle_mean_exact": 12.663326290086276,
+          "oracle_sample_sd_exact": 0.12661387490726367,
+          "engine_sample_sd_exact": 0.12661387490726367,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "11",
+          "sample_count": 35842,
+          "engine_mean_exact": 12.518578176441046,
+          "oracle_mean_exact": 12.518578176441046,
+          "oracle_sample_sd_exact": 0.2731839636812535,
+          "engine_sample_sd_exact": 0.2731839636812535,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "13",
+          "sample_count": 1510,
+          "engine_mean_exact": 12.138694701986754,
+          "oracle_mean_exact": 12.138694701986754,
+          "oracle_sample_sd_exact": 0.3743664816675859,
+          "engine_sample_sd_exact": 0.3743664816675859,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "15",
+          "sample_count": 67411,
+          "engine_mean_exact": 12.681489697527109,
+          "oracle_mean_exact": 12.681489697527109,
+          "oracle_sample_sd_exact": 0.09680761616075449,
+          "engine_sample_sd_exact": 0.09680761616075448,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "17",
+          "sample_count": 1840,
+          "engine_mean_exact": 12.434745108695653,
+          "oracle_mean_exact": 12.434745108695653,
+          "oracle_sample_sd_exact": 0.37392473024825923,
+          "engine_sample_sd_exact": 0.3739247302482593,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "19",
+          "sample_count": 18450,
+          "engine_mean_exact": 12.56017214092141,
+          "oracle_mean_exact": 12.560172140921408,
+          "oracle_sample_sd_exact": 0.13797663225262735,
+          "engine_sample_sd_exact": 0.13797663225262735,
+          "mean_error": 1.7763568394002505e-15
+        },
+        {
+          "tension_length": "21",
+          "sample_count": 48707,
+          "engine_mean_exact": 12.603019524914282,
+          "oracle_mean_exact": 12.603019524914282,
+          "oracle_sample_sd_exact": 0.21760805104084135,
+          "engine_sample_sd_exact": 0.21760805104084138,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "25",
+          "sample_count": 45598,
+          "engine_mean_exact": 12.581941554454144,
+          "oracle_mean_exact": 12.581941554454144,
+          "oracle_sample_sd_exact": 0.29206223682952864,
+          "engine_sample_sd_exact": 0.29206223682952864,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "27",
+          "sample_count": 37144,
+          "engine_mean_exact": 12.473124300021537,
+          "oracle_mean_exact": 12.473124300021537,
+          "oracle_sample_sd_exact": 0.3475546496236966,
+          "engine_sample_sd_exact": 0.3475546496236966,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "29",
+          "sample_count": 31338,
+          "engine_mean_exact": 12.483590082328163,
+          "oracle_mean_exact": 12.483590082328165,
+          "oracle_sample_sd_exact": 0.331157670153898,
+          "engine_sample_sd_exact": 0.331157670153898,
+          "mean_error": 1.7763568394002505e-15
+        },
+        {
+          "tension_length": "33",
+          "sample_count": 47306,
+          "engine_mean_exact": 12.5744167547457,
+          "oracle_mean_exact": 12.5744167547457,
+          "oracle_sample_sd_exact": 0.3134309295678561,
+          "engine_sample_sd_exact": 0.3134309295678561,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "35",
+          "sample_count": 41160,
+          "engine_mean_exact": 12.527586103012634,
+          "oracle_mean_exact": 12.527586103012634,
+          "oracle_sample_sd_exact": 0.29056083568416946,
+          "engine_sample_sd_exact": 0.29056083568416946,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "37",
+          "sample_count": 46769,
+          "engine_mean_exact": 12.577915734781586,
+          "oracle_mean_exact": 12.577915734781586,
+          "oracle_sample_sd_exact": 0.30498249414544654,
+          "engine_sample_sd_exact": 0.30498249414544654,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "39",
+          "sample_count": 49923,
+          "engine_mean_exact": 12.529205075816758,
+          "oracle_mean_exact": 12.529205075816758,
+          "oracle_sample_sd_exact": 0.36001190655635407,
+          "engine_sample_sd_exact": 0.36001190655635407,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "41",
+          "sample_count": 50421,
+          "engine_mean_exact": 12.30782521171734,
+          "oracle_mean_exact": 12.30782521171734,
+          "oracle_sample_sd_exact": 0.17420499139801435,
+          "engine_sample_sd_exact": 0.17420499139801432,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "45",
+          "sample_count": 45679,
+          "engine_mean_exact": 12.432277567372315,
+          "oracle_mean_exact": 12.432277567372315,
+          "oracle_sample_sd_exact": 0.41446783206885174,
+          "engine_sample_sd_exact": 0.41446783206885174,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "49",
+          "sample_count": 34452,
+          "engine_mean_exact": 12.022724428189946,
+          "oracle_mean_exact": 12.022724428189946,
+          "oracle_sample_sd_exact": 0.15402133578376143,
+          "engine_sample_sd_exact": 0.15402133578376143,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "51",
+          "sample_count": 45870,
+          "engine_mean_exact": 12.30737649880096,
+          "oracle_mean_exact": 12.307376498800961,
+          "oracle_sample_sd_exact": 0.24983598857621517,
+          "engine_sample_sd_exact": 0.24983598857621514,
+          "mean_error": 1.7763568394002505e-15
+        },
+        {
+          "tension_length": "53",
+          "sample_count": 24850,
+          "engine_mean_exact": 12.2670553722334,
+          "oracle_mean_exact": 12.2670553722334,
+          "oracle_sample_sd_exact": 0.214755074150127,
+          "engine_sample_sd_exact": 0.21475507415012704,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "55",
+          "sample_count": 52830,
+          "engine_mean_exact": 12.59408828317244,
+          "oracle_mean_exact": 12.594088283172443,
+          "oracle_sample_sd_exact": 0.2581815497370859,
+          "engine_sample_sd_exact": 0.25818154973708585,
+          "mean_error": 3.552713678800501e-15
+        },
+        {
+          "tension_length": "57",
+          "sample_count": 38881,
+          "engine_mean_exact": 12.479562356935263,
+          "oracle_mean_exact": 12.479562356935263,
+          "oracle_sample_sd_exact": 0.26921999792083445,
+          "engine_sample_sd_exact": 0.26921999792083445,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "59",
+          "sample_count": 59083,
+          "engine_mean_exact": 12.482456019497995,
+          "oracle_mean_exact": 12.482456019497995,
+          "oracle_sample_sd_exact": 0.2991134739922808,
+          "engine_sample_sd_exact": 0.2991134739922808,
+          "mean_error": 0.0
+        }
+      ],
+      "passed": true,
+      "source_unchanged": true
+    },
+    {
+      "filename": "20260630_TWL_UT.csv",
+      "source_sha256": "e2ab667196694f07023ceb273e4fe7014fcab6a76165b5a0fec592ea55fbe251",
+      "cleaning_summary": {
+        "raw_row_count": 837132,
+        "retained_row_count": 830792,
+        "trimmed_leading_count": 100,
+        "trimmed_trailing_count": 100,
+        "io_value_count": 5081355,
+        "invalid_chainage_count": 0,
+        "no_valid_measurement_count": 6140,
+        "delimiter": ",",
+        "chunk_size": 50000,
+        "chainage_unit": "m",
+        "chainage_scale": 1000.0
+      },
+      "audit": {
+        "input_rows": 830792,
+        "invalid_chainage_rows": 0,
+        "invalid_wear_rows": 0,
+        "unmapped_rows": 20,
+        "accepted_rows": 830772,
+        "expanded_tl_samples": 847281,
+        "overlap_rows": 16509
+      },
+      "provenance": {
+        "source_sha256": "e2ab667196694f07023ceb273e4fe7014fcab6a76165b5a0fec592ea55fbe251",
+        "source_filename": "20260630_TWL_UT.csv",
+        "source_row_identity": "source_row_number",
+        "metadata_sha256": "1c7a514390001690334ecb7fd7344d7372903efb94e353e485ddc13eeae3a2a0",
+        "metadata_path": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\TWL metadata.xlsx",
+        "metadata_source_sheet": "TWL UT",
+        "enrichment_version": "wide-excel-enrichment-2026-11-05-v1",
+        "statistics_mode": "full_raw",
+        "overlap_policy": "all_active_tension_lengths",
+        "chainage_unit": "m",
+        "geometry": {
+          "original_thickness_mm": 13.2,
+          "radius_mm": 6.6,
+          "area_mm2": 120.0
+        }
+      },
+      "load_seconds": 49.675,
+      "engine_seconds": 8.155,
+      "total_seconds": 68.236,
+      "tl_comparisons": [
+        {
+          "tension_length": "1",
+          "sample_count": 21457,
+          "engine_mean_exact": 12.654779512513398,
+          "oracle_mean_exact": 12.654779512513402,
+          "oracle_sample_sd_exact": 0.12541383581606402,
+          "engine_sample_sd_exact": 0.12541383581606402,
+          "mean_error": 3.552713678800501e-15
+        },
+        {
+          "tension_length": "11",
+          "sample_count": 50871,
+          "engine_mean_exact": 12.570040474926776,
+          "oracle_mean_exact": 12.570040474926776,
+          "oracle_sample_sd_exact": 0.25625991440781465,
+          "engine_sample_sd_exact": 0.25625991440781465,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "13",
+          "sample_count": 1450,
+          "engine_mean_exact": 12.722631034482758,
+          "oracle_mean_exact": 12.722631034482758,
+          "oracle_sample_sd_exact": 0.056337489913960266,
+          "engine_sample_sd_exact": 0.056337489913960266,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "15",
+          "sample_count": 67140,
+          "engine_mean_exact": 12.691384226988383,
+          "oracle_mean_exact": 12.691384226988383,
+          "oracle_sample_sd_exact": 0.11354241404931767,
+          "engine_sample_sd_exact": 0.11354241404931767,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "17",
+          "sample_count": 1830,
+          "engine_mean_exact": 12.46387431693989,
+          "oracle_mean_exact": 12.46387431693989,
+          "oracle_sample_sd_exact": 0.0799299758221847,
+          "engine_sample_sd_exact": 0.07992997582218471,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "19",
+          "sample_count": 18080,
+          "engine_mean_exact": 12.611526161504425,
+          "oracle_mean_exact": 12.611526161504424,
+          "oracle_sample_sd_exact": 0.15039189023907645,
+          "engine_sample_sd_exact": 0.15039189023907645,
+          "mean_error": 1.7763568394002505e-15
+        },
+        {
+          "tension_length": "21",
+          "sample_count": 49386,
+          "engine_mean_exact": 12.599268861620702,
+          "oracle_mean_exact": 12.599268861620702,
+          "oracle_sample_sd_exact": 0.22335662034805157,
+          "engine_sample_sd_exact": 0.22335662034805157,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "25",
+          "sample_count": 46229,
+          "engine_mean_exact": 12.595524173138072,
+          "oracle_mean_exact": 12.595524173138072,
+          "oracle_sample_sd_exact": 0.26766429656612195,
+          "engine_sample_sd_exact": 0.26766429656612195,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "27",
+          "sample_count": 37513,
+          "engine_mean_exact": 12.5266667022099,
+          "oracle_mean_exact": 12.5266667022099,
+          "oracle_sample_sd_exact": 0.31718207759933004,
+          "engine_sample_sd_exact": 0.31718207759933004,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "29",
+          "sample_count": 29848,
+          "engine_mean_exact": 12.52026584695792,
+          "oracle_mean_exact": 12.52026584695792,
+          "oracle_sample_sd_exact": 0.3299186865214388,
+          "engine_sample_sd_exact": 0.3299186865214388,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "33",
+          "sample_count": 47700,
+          "engine_mean_exact": 12.585639203354297,
+          "oracle_mean_exact": 12.585639203354297,
+          "oracle_sample_sd_exact": 0.3135764900519633,
+          "engine_sample_sd_exact": 0.3135764900519633,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "35",
+          "sample_count": 41205,
+          "engine_mean_exact": 12.563114257978402,
+          "oracle_mean_exact": 12.563114257978402,
+          "oracle_sample_sd_exact": 0.2678150912776258,
+          "engine_sample_sd_exact": 0.2678150912776258,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "37",
+          "sample_count": 46330,
+          "engine_mean_exact": 12.609346988992014,
+          "oracle_mean_exact": 12.609346988992016,
+          "oracle_sample_sd_exact": 0.2925140548250213,
+          "engine_sample_sd_exact": 0.2925140548250213,
+          "mean_error": 1.7763568394002505e-15
+        },
+        {
+          "tension_length": "39",
+          "sample_count": 49079,
+          "engine_mean_exact": 12.543917276228122,
+          "oracle_mean_exact": 12.543917276228122,
+          "oracle_sample_sd_exact": 0.32010736469276846,
+          "engine_sample_sd_exact": 0.32010736469276846,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "41",
+          "sample_count": 51500,
+          "engine_mean_exact": 12.348942718446603,
+          "oracle_mean_exact": 12.348942718446603,
+          "oracle_sample_sd_exact": 0.176279216590002,
+          "engine_sample_sd_exact": 0.176279216590002,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "45",
+          "sample_count": 44445,
+          "engine_mean_exact": 12.491420834739566,
+          "oracle_mean_exact": 12.491420834739566,
+          "oracle_sample_sd_exact": 0.2912940331058043,
+          "engine_sample_sd_exact": 0.2912940331058043,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "49",
+          "sample_count": 33093,
+          "engine_mean_exact": 12.226883600761491,
+          "oracle_mean_exact": 12.22688360076149,
+          "oracle_sample_sd_exact": 0.18564460044088402,
+          "engine_sample_sd_exact": 0.18564460044088402,
+          "mean_error": 1.7763568394002505e-15
+        },
+        {
+          "tension_length": "51",
+          "sample_count": 45025,
+          "engine_mean_exact": 12.239575347029428,
+          "oracle_mean_exact": 12.239575347029428,
+          "oracle_sample_sd_exact": 0.3059456459684125,
+          "engine_sample_sd_exact": 0.3059456459684125,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "53",
+          "sample_count": 24511,
+          "engine_mean_exact": 11.5216495451022,
+          "oracle_mean_exact": 11.5216495451022,
+          "oracle_sample_sd_exact": 0.657523753423008,
+          "engine_sample_sd_exact": 0.657523753423008,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "55",
+          "sample_count": 52850,
+          "engine_mean_exact": 11.733654418164617,
+          "oracle_mean_exact": 11.733654418164617,
+          "oracle_sample_sd_exact": 0.427760429977646,
+          "engine_sample_sd_exact": 0.427760429977646,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "57",
+          "sample_count": 31103,
+          "engine_mean_exact": 11.910384368067389,
+          "oracle_mean_exact": 11.910384368067389,
+          "oracle_sample_sd_exact": 0.34007953456446777,
+          "engine_sample_sd_exact": 0.3400795345644678,
+          "mean_error": 0.0
+        },
+        {
+          "tension_length": "59",
+          "sample_count": 56636,
+          "engine_mean_exact": 11.766852955717212,
+          "oracle_mean_exact": 11.76685295571721,
+          "oracle_sample_sd_exact": 0.46948039879841974,
+          "engine_sample_sd_exact": 0.46948039879841974,
+          "mean_error": 1.7763568394002505e-15
+        }
+      ],
+      "passed": true,
+      "source_unchanged": true
+    }
+  ]
+}

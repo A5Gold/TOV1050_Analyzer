@@ -82,7 +82,7 @@ describe('WearRecordsPanel staged workbench', () => {
     expect(screen.getByRole('button', { name: /save changes/i })).toBeDisabled();
 
     await user.click(screen.getByLabelText('Line'));
-    await user.click(screen.getByRole('option', { name: 'LMC' }));
+    await user.click(screen.getByRole('option', { name: 'EAL · LMC' }));
     expect(loadCycleWorkbench).toHaveBeenCalledWith({ lineGroup: 'EAL', lineClass: 'LMC', summaryOnly: false });
 
     await user.click(screen.getByRole('button', { name: /add records/i }));
@@ -226,4 +226,37 @@ describe('WearRecordsPanel staged workbench', () => {
     expect(scroller.scrollLeft).toBe(80);
     expect(scroller).toHaveStyle({ overflowX: 'scroll' });
   });
+
+  it('protects pending legacy edits when switching the record system', () => {
+    useWearRecordsStore.getState().stageAdd({ lineGroup: 'EAL', lineClass: 'EAL', cycleDate: '2026-05-28', tensionLength: 'X2' }, 11.2);
+    render(<WearRecordsPanel />);
+    expect(screen.queryByLabelText('紀錄系統')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Line')).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByTestId('history-cell-2026-05-28-X2')).toBeInTheDocument();
+    expect(useWearRecordsStore.getState().pendingChanges).toHaveLength(1);
+  });
+  it('updates only the matching legacy mode series while staging the true TL key', async () => {
+    const column = workbench.columns[0];
+    const record = workbench.records[0];
+    const full = {
+      ...workbench, lineClass: 'EAL',
+      columns: [
+        { ...column, matrixKey: 'raw-series', seriesId: 'raw-series', statisticsMode: 'legacy_unknown', editable: true },
+        { ...column, matrixKey: 'median-series', seriesId: 'median-series', statisticsMode: 'report_chainage_median', editable: true },
+      ],
+      matrixRows: [{ cycleDate: '2026-05-28', values: { 'raw-series': 11.45, 'median-series': null } }],
+      records: [{ ...record, matrixKey: 'raw-series', seriesId: 'raw-series', key: { ...record.key, lineClass: 'EAL' } }],
+    };
+    useWearRecordsStore.getState().hydrate(full as any);
+    render(<WearRecordsPanel />);
+    fireEvent.doubleClick(screen.getByText('11.450'));
+    fireEvent.change(screen.getByLabelText('Avg Wear Min'), { target: { value: '10.8' } });
+    fireEvent.click(screen.getByRole('button', { name: /stage edit/i }));
+    await waitFor(() => expect(screen.getByText('10.800')).toBeInTheDocument());
+    expect(document.querySelectorAll('td[data-pending="edit"]')).toHaveLength(1);
+    expect(useWearRecordsStore.getState().pendingChanges[0]).toMatchObject({ kind: 'edit', key: { tensionLength: '28', lineClass: 'EAL' } });
+    expect(useWearRecordsStore.getState().optimisticMatrixRows[0].values['raw-series']).toBe(10.8);
+    expect(useWearRecordsStore.getState().optimisticMatrixRows[0].values['median-series']).toBeNull();
+  });
+
 });

@@ -9,6 +9,45 @@ from app.core.calculation.stagger_metadata import RangeValue, SupportPoint
 from app.core.calculation.stagger_types import SelectedSummaryRecord
 
 
+@pytest.mark.parametrize("ai,ib,expected", [
+    ("pass", "pass", "pass"),
+    ("pass_short_circuit", "pass", "pass"),
+    ("pass", "pass_short_circuit", "pass"),
+    ("pass_short_circuit", "pass_short_circuit", "pass"),
+    ("pass", "fail", "fail"),
+    ("fail", "pass", "fail"),
+    ("fail", "n/a", "fail"),
+    ("pass", "n/a", "n/a"),
+    ("n/a", "pass", "n/a"),
+    ("n/a", "n/a", "n/a"),
+    ("pass", None, "n/a"),
+    (None, "pass", "n/a"),
+    (None, None, "n/a"),
+    ("pass", "pending", "n/a"),
+])
+def test_overall_result_requires_both_named_sides_to_pass(ai, ib, expected):
+    from app.core.calculation.stagger_service import _determine_overall_result
+
+    spans = {key: {"result": value} for key, value in (("ai", ai), ("ib", ib)) if value is not None}
+    assert _determine_overall_result(spans) == expected
+
+
+@pytest.mark.parametrize("stg_x,stg_i,expected,s_pass,p_pass", [
+    (500.0, -300.0, "pass_short_circuit", True, False),
+    (100.0, 100.0, "pass", False, True),
+    (500.0, 500.0, "fail", False, False),
+])
+def test_span_uses_or_with_signed_allowable(stg_x, stg_i, expected, s_pass, p_pass):
+    from app.core.calculation.stagger_service import _evaluate_span
+
+    span = _evaluate_span(50.0, stg_x, stg_i, 0.0, 1.2, 13.8)
+    assert span["result"] == expected
+    assert (span["s"] >= 4 * span["b"]) is s_pass
+    assert (span["p"] <= span["allowable"]) is p_pass
+    if expected == "pass_short_circuit":
+        assert span["allowable"] < 0
+
+
 def test_compute_stagger_result_for_record_returns_summary_and_trace():
     from app.core.calculation.stagger_service import compute_stagger_result_for_record
 

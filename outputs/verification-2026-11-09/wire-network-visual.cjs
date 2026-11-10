@@ -1,0 +1,73 @@
+const { chromium } = require('../../frontend/node_modules/@playwright/test');
+const fs = require('fs');
+const path = require('path');
+let activeBrowser;
+(async () => {
+  const browser = activeBrowser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 1366, height: 1000 } });
+  page.setDefaultTimeout(60000);
+  const errors = [], checks = [], requests = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', req => { if (req.method() === 'POST' && /\/api\//.test(req.url())) requests.push(req.url()); });
+  page.on('dialog', dialog => dialog.accept());
+  await page.goto('http://127.0.0.1:5192/', { waitUntil: 'domcontentloaded', timeout: 120000 });
+  const capture = async (surface) => {
+    for (const width of [1366, 600, 390]) {
+      await page.setViewportSize({ width, height: 1100 });
+      await page.screenshot({ path: path.join(__dirname, `wire-network-${surface}-${width}.png`), fullPage: true });
+      const metrics = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth }));
+      checks.push({ surface, ...metrics });
+      if (metrics.scrollWidth > metrics.width) throw Error(`${surface} overflows at ${width}`);
+    }
+    await page.setViewportSize({ width: 1366, height: 1000 });
+  };
+  await page.getByRole('button', { name: 'Exception Generator', exact: true }).click();
+  await page.getByRole('region', { name: 'Analysis results placeholder', exact: true }).waitFor();
+  if (await page.getByRole('button', { name: 'Start New Analysis', exact: true }).count()) throw Error('Generator launch gate remains');
+  await page.getByRole('complementary', { name: 'Input Configuration', exact: true }).waitFor();
+  await page.getByLabel('Data File Path', { exact: true }).fill('C:\\verification\\preserved.datac');
+  await page.getByRole('button', { name: 'New Analysis', exact: true }).click();
+  if (await page.getByRole('tab', { name: /Analysis/ }).count() !== 2) throw Error('New analysis did not add exactly one session');
+  await page.getByRole('tab', { name: /Analysis 1/ }).click();
+  if (await page.getByLabel('Data File Path', { exact: true }).inputValue() !== 'C:\\verification\\preserved.datac') throw Error('Session input lost');
+  await capture('generator');
+  await page.setViewportSize({ width: 390, height: 1100 });
+  await page.getByRole('button', { name: 'Start Analysis', exact: true }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(__dirname, 'wire-network-generator-actions-390.png'), fullPage: true });
+  await page.getByRole('region', { name: 'Analysis results placeholder', exact: true }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(__dirname, 'wire-network-generator-results-390.png'), fullPage: true });
+  await page.setViewportSize({ width: 1366, height: 1000 });
+  await page.getByRole('button', { name: 'History Compare', exact: true }).click();
+  const idle = page.getByRole('region', { name: 'Comparison results placeholder', exact: true });
+  await idle.waitFor();
+  if (await idle.getAttribute('aria-busy') !== 'false') throw Error('Idle comparison is marked busy');
+  if (await page.getByText('Optional: Custom File Naming', { exact: true }).count()) throw Error('Custom naming remains');
+  for (const field of ['Task Number', 'Station Start', 'Station End']) {
+    if (await page.getByLabel(field, { exact: true }).count()) throw Error(`History naming field remains: ${field}`);
+  }
+  await capture('history');
+  await page.setViewportSize({ width: 390, height: 1100 });
+  await idle.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(__dirname, 'wire-network-history-results-390.png'), fullPage: true });
+  await page.setViewportSize({ width: 1366, height: 1000 });
+  await page.getByRole('button', { name: 'Exception Generator', exact: true }).click();
+  if (await page.getByLabel('Data File Path', { exact: true }).inputValue() !== 'C:\\verification\\preserved.datac') throw Error('Navigation lost input');
+  await page.getByLabel('Close Analysis 2', { exact: true }).click();
+  await page.getByLabel('Close Analysis 1', { exact: true }).click();
+  await page.getByRole('region', { name: 'Analysis results placeholder', exact: true }).waitFor();
+  if (await page.getByRole('tab', { name: /Analysis/ }).count() !== 1) throw Error('Closing final analysis did not restore one session');
+  await page.getByRole('button', { name: 'New Analysis', exact: true }).click();
+  await page.getByRole('button', { name: 'Reset All', exact: true }).click();
+  if (await page.getByRole('tab', { name: /Analysis/ }).count() !== 1) throw Error('Reset did not restore one analysis session');
+  await page.getByRole('button', { name: 'History Compare', exact: true }).click();
+  await page.getByLabel('Close Comparison 1', { exact: true }).click();
+  await page.getByRole('region', { name: 'Comparison results placeholder', exact: true }).waitFor();
+  if (await page.getByRole('tab', { name: /Comparison 1/ }).count() !== 1) throw Error('Closing final comparison did not restore one session');
+  await page.getByRole('button', { name: 'Wear Calculator', exact: true }).click();
+  if (await page.getByText(/TOV640 使用 EAL／TML／LMC Exception Report/).count()) throw Error('Wire long notice remains');
+  await capture('wire');
+  if (requests.length) throw Error(`Cold launches unexpectedly submitted work: ${requests}`);
+  if (errors.length) throw Error(`Page errors: ${errors}`);
+  fs.writeFileSync(path.join(__dirname, 'wire-network-visual.json'), JSON.stringify({ passed: true, checks, errors, analysisPosts: requests }, null, 2));
+  await browser.close();
+})().catch(async error => { console.error(error); if (activeBrowser) await activeBrowser.close(); process.exitCode = 1; });

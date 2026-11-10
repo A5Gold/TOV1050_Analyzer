@@ -5,21 +5,21 @@ import type { WearRemainingLifeRow } from '../../types/api';
 
 interface Props { rows: WearRemainingLifeRow[] }
 
-const LINE_COLORS = { EAL: '#64b5f6', TML: '#8d6e63' } as const;
+import { wearLineColor, wearSeriesLabel } from './wearIdentity';
 
-const chartRows = (rows: WearRemainingLifeRow[], lineGroup: 'EAL' | 'TML') => rows.filter(row => row.lineGroup === lineGroup && row.curve.length > 0);
+const chartRows = (rows: WearRemainingLifeRow[], lineGroup: string) => rows.filter(row => row.lineGroup === lineGroup && row.curve.length > 0);
 
-const buildTraces = (rows: WearRemainingLifeRow[], lineGroup: 'EAL' | 'TML') => chartRows(rows, lineGroup).map(row => ({
+const buildTraces = (rows: WearRemainingLifeRow[], lineGroup: string) => chartRows(rows, lineGroup).map(row => ({
   x: row.curve.map(point => point.date),
   y: row.curve.map(point => point.remaining_days == null ? null : point.remaining_days / 365.25),
   type: 'scatter' as const,
   mode: 'lines+markers' as const,
-  name: `${row.lineGroup} ${row.tensionLength}`,
-  line: { color: LINE_COLORS[lineGroup] },
-  marker: { color: LINE_COLORS[lineGroup] },
+  name: wearSeriesLabel(row),
+  line: { color: wearLineColor(lineGroup) },
+  marker: { color: wearLineColor(lineGroup) },
 }));
 
-function LineChart({ lineGroup, rows }: { lineGroup: 'EAL' | 'TML'; rows: WearRemainingLifeRow[] }) {
+function LineChart({ lineGroup, rows }: { lineGroup: string; rows: WearRemainingLifeRow[] }) {
   const traces = buildTraces(rows, lineGroup);
   return <Paper variant="outlined" sx={{ p: 2, minWidth: 0 }}>
     <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>{lineGroup} remaining life curve</Typography>
@@ -40,8 +40,7 @@ function LineChart({ lineGroup, rows }: { lineGroup: 'EAL' | 'TML'; rows: WearRe
 export default function RemainingLifeCurve({ rows }: Props) {
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
-      <LineChart lineGroup="EAL" rows={rows} />
-      <LineChart lineGroup="TML" rows={rows} />
+      {[...new Set(rows.map(row => row.lineGroup))].map(line => <LineChart key={line} lineGroup={line} rows={rows} />)}
     </Box>
   );
 }

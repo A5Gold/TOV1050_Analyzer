@@ -1,0 +1,279 @@
+{
+  "isolated_database": true,
+  "results": [
+    {
+      "source": "20260907_TWL_UT_MAINLINE_CEN_TSW_Exception_Report.xlsx",
+      "sha256": "f1bc6365ec49f8de4b669e7ddefd96ee8de20a7779a629f0bd853bac7cd1e8af",
+      "statistics_mode": "report_chainage_median",
+      "report_rows": 83963,
+      "unique_chainages": 82144,
+      "unmapped": 2,
+      "overlap": 1696,
+      "metadata_sha256": "1c7a514390001690334ecb7fd7344d7372903efb94e353e485ddc13eeae3a2a0",
+      "tl_count": 22,
+      "oracle_all_tl_pass": true,
+      "preview_status": 200,
+      "save_status": 200,
+      "history_matches": true,
+      "excel_status": 200,
+      "excel_values_match": true,
+      "source_unchanged": true,
+      "coverage": [
+        {
+          "line": "TWL",
+          "branch": "Mainline",
+          "track": "UT",
+          "uploaded_ranges": [
+            {
+              "from_m": 146.2,
+              "to_m": 16851.0
+            }
+          ],
+          "expected_tension_lengths": [
+            "1",
+            "11",
+            "13",
+            "15",
+            "17",
+            "19",
+            "21",
+            "25",
+            "27",
+            "29",
+            "33",
+            "35",
+            "37",
+            "39",
+            "41",
+            "45",
+            "49",
+            "51",
+            "53",
+            "55",
+            "57",
+            "59"
+          ],
+          "detected_tension_lengths": [
+            "1",
+            "11",
+            "13",
+            "15",
+            "17",
+            "19",
+            "21",
+            "25",
+            "27",
+            "29",
+            "33",
+            "35",
+            "37",
+            "39",
+            "41",
+            "45",
+            "49",
+            "51",
+            "53",
+            "55",
+            "57",
+            "59"
+          ],
+          "missing_tension_lengths": [],
+          "coverage_percentage": 100.0,
+          "complete": true,
+          "expected_tasks": [],
+          "observed_tasks": [
+            "U1"
+          ],
+          "missing_tasks": []
+        }
+      ],
+      "oracle": {
+        "59": {
+          "count": 5936,
+          "mean": 12.482776954177897,
+          "sample_sd": 0.2988460143638376
+        },
+        "57": {
+          "count": 3897,
+          "mean": 12.479565563253784,
+          "sample_sd": 0.2691257871263033
+        },
+        "55": {
+          "count": 5283,
+          "mean": 12.594076660988074,
+          "sample_sd": 0.2582234531402328
+        },
+        "53": {
+          "count": 2487,
+          "mean": 12.267564937675916,
+          "sample_sd": 0.21541976017589912
+        },
+        "51": {
+          "count": 4588,
+          "mean": 12.307432868352222,
+          "sample_sd": 0.24984602553923663
+        },
+        "49": {
+          "count": 3448,
+          "mean": 12.022524651972159,
+          "sample_sd": 0.15428241288497974
+        },
+        "45": {
+          "count": 4574,
+          "mean": 12.431734149540883,
+          "sample_sd": 0.4150677957069005
+        },
+        "41": {
+          "count": 5042,
+          "mean": 12.307685045616818,
+          "sample_sd": 0.17425381703118703
+        },
+        "39": {
+          "count": 4989,
+          "mean": 12.529095409901783,
+          "sample_sd": 0.3601240343064897
+        },
+        "37": {
+          "count": 4677,
+          "mean": 12.57817190506735,
+          "sample_sd": 0.3047307853454931
+        },
+        "35": {
+          "count": 4120,
+          "mean": 12.527385922330097,
+          "sample_sd": 0.2905353090640428
+        },
+        "33": {
+          "count": 4733,
+          "mean": 12.574520600042256,
+          "sample_sd": 0.3133793687358175
+        },
+        "29": {
+          "count": 3140,
+          "mean": 12.483758280254776,
+          "sample_sd": 0.3307916246338641
+        },
+        "27": {
+          "count": 3719,
+          "mean": 12.47297149771444,
+          "sample_sd": 0.34774856009567734
+        },
+        "25": {
+          "count": 4563,
+          "mean": 12.581838264299803,
+          "sample_sd": 0.2920882007521767
+        },
+        "21": {
+          "count": 4878,
+          "mean": 12.602951824518245,
+          "sample_sd": 0.2177898148694981
+        },
+        "19": {
+          "count": 1843,
+          "mean": 12.56020238741183,
+          "sample_sd": 0.13816183037739876
+        },
+        "17": {
+          "count": 183,
+          "mean": 12.42673224043716,
+          "sample_sd": 0.3746100087826241
+        },
+        "15": {
+          "count": 6742,
+          "mean": 12.681470186888163,
+          "sample_sd": 0.09681346028423204
+        },
+        "13": {
+          "count": 151,
+          "mean": 12.138794701986756,
+          "sample_sd": 0.375140548201707
+        },
+        "11": {
+          "count": 3590,
+          "mean": 12.518590250696379,
+          "sample_sd": 0.2730357363185018
+        },
+        "1": {
+          "count": 3074,
+          "mean": 12.663227716330514,
+          "sample_sd": 0.1266576576895584
+        }
+      },
+      "elapsed_seconds": 349.17
+    },
+    {
+      "source": "20261105_TKL_DT_TKS_LHP_TKO_Exception_Report.xlsx",
+      "sha256": "c5efd5529220e7208cfb3ca3f110902b19ad1668e5e15f32066b64d4d854a866",
+      "statistics_mode": "report_chainage_median",
+      "report_rows": 13088,
+      "unique_chainages": 12953,
+      "unmapped": 87,
+      "overlap": 1075,
+      "metadata_sha256": "536ceeec00d6526ffc264613570d58f778d97b2f3b00c614f97082e74a0ede31",
+      "tl_count": 4,
+      "oracle_all_tl_pass": true,
+      "preview_status": 200,
+      "save_status": 200,
+      "history_matches": true,
+      "excel_status": 200,
+      "excel_values_match": true,
+      "source_unchanged": true,
+      "coverage": [
+        {
+          "line": "TKL",
+          "branch": "TKS",
+          "track": "DT",
+          "uploaded_ranges": [
+            {
+              "from_m": 63258.6,
+              "to_m": 65867.8
+            }
+          ],
+          "expected_tension_lengths": [
+            "580",
+            "582",
+            "584",
+            "590"
+          ],
+          "detected_tension_lengths": [
+            "580",
+            "582",
+            "584",
+            "590"
+          ],
+          "missing_tension_lengths": [],
+          "coverage_percentage": 100.0,
+          "complete": true,
+          "expected_tasks": [],
+          "observed_tasks": [
+            "D2"
+          ],
+          "missing_tasks": []
+        }
+      ],
+      "oracle": {
+        "590": {
+          "count": 2909,
+          "mean": 12.692029563423857,
+          "sample_sd": 0.12897292329840138
+        },
+        "584": {
+          "count": 5341,
+          "mean": 12.842016663546152,
+          "sample_sd": 0.07741119536583269
+        },
+        "582": {
+          "count": 2659,
+          "mean": 12.920725460699511,
+          "sample_sd": 0.0444846740473397
+        },
+        "580": {
+          "count": 3167,
+          "mean": 12.910785601515629,
+          "sample_sd": 0.08381615757234634
+        }
+      },
+      "elapsed_seconds": 60.58
+    }
+  ]
+}

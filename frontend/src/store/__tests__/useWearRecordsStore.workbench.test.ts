@@ -71,6 +71,7 @@ describe('useWearRecordsStore workbench actions', () => {
   });
 
   it('exports and imports offline sync packages', async () => {
+    useWearRecordsStore.getState().setSelectedLineClass('EAL');
     const syncBlob = new Blob(['{"package_type":"tov640-wire-wear-sync"}'], { type: 'application/json' });
     vi.mocked(client.exportWireWearSyncPackage).mockResolvedValue(syncBlob);
     vi.mocked(client.importWireWearSyncPackage).mockResolvedValue({

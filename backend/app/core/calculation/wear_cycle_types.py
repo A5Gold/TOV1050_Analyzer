@@ -108,6 +108,10 @@ class SegmentCoverage:
     diagnostic_gaps: tuple[str, ...]
     source_file_names: tuple[str, ...]
     acquisition_dates: tuple[date, ...]
+    uploaded_ranges: tuple[PhysicalInterval, ...] = ()
+    expected_tension_lengths: tuple[str, ...] = ()
+    missing_tension_lengths: tuple[str, ...] = ()
+    detected_tension_lengths: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

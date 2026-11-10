@@ -4,8 +4,8 @@ import WearAnalysisCharts from '../WearAnalysisCharts';
 import type { WearCycleRecord, WearTrack } from '../../../types/api';
 
 vi.mock('react-plotly.js', () => ({
-  default: ({ data }: { data: Array<{ x?: string[] }> }) => (
-    <div data-testid="plot">{JSON.stringify(data[0]?.x ?? [])}</div>
+  default: ({ layout }: { layout: { xaxis?: { ticktext?: string[] } } }) => (
+    <div data-testid="plot">{JSON.stringify(layout.xaxis?.ticktext ?? [])}</div>
   ),
 }));
 
@@ -49,5 +49,11 @@ describe('WearAnalysisCharts', () => {
     for (const plot of screen.getAllByTestId('plot')) {
       expect(plot).toHaveTextContent('["2","3"]');
     }
+  });
+  it('offers a separate filter for actual siding intervals', () => {
+    render(<WearAnalysisCharts rows={[record('1', 'UP', ['UP']), record('2', 'Siding', ['Siding'])]} />);
+    expect(screen.getByRole('checkbox', { name: 'Siding' })).toBeChecked();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Siding' }));
+    for (const plot of screen.getAllByTestId('plot')) expect(plot).toHaveTextContent('["1"]');
   });
 });

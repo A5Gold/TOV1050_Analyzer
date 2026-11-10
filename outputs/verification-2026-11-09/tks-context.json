@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "status": 422,
+  "diagnostic": "Wear report context mismatch in 20261105_TKL_DT_TKS_LHP_TKO_Exception_Report.xlsx: actual TKL/TKS/DT; selected line group EAL. Do not substitute EAL/TML for another route. TL intervals may be present, but the wear consumer and complete-cycle coverage are not yet implemented for this route; full raw measurement input is required.",
+  "source": "02 Output Document\\TKS\\20261105_TKL_DT_TKS_LHP_TKO_Exception_Report.xlsx",
+  "mode": "read-only preflight; no metadata calculation or database write"
+}

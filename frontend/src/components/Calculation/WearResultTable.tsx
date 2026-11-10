@@ -1,3 +1,4 @@
+import { wearSeriesKey } from './wearIdentity';
 import React, { useMemo } from 'react';
 import { Box, Chip, Tooltip } from '@mui/material';
 import { DataGrid, type GridColDef, type GridRenderCellParams } from '@mui/x-data-grid';
@@ -9,6 +10,7 @@ interface Props { rows: WearCycleRecord[] }
 const columns: GridColDef[] = [
   { field: 'cycleDate', headerName: 'Cycle Date', width: 112 },
   { field: 'lineGroup', headerName: 'Line', width: 72 },
+  { field: 'branch', headerName: 'Branch', width: 110 },
   { field: 'track', headerName: 'Track', width: 90 },
   { field: 'tensionLength', headerName: 'Tension Length', minWidth: 130, flex: 1, sortComparator: naturalTensionLengthComparator, renderCell: (p: GridRenderCellParams) => <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>{p.value}{p.row.hasDataConflict && <Chip size="small" color="warning" label="Data Conflict" />}</Box> },
   { field: 'fromM', headerName: 'From (m)', width: 100 },
@@ -28,7 +30,7 @@ const columns: GridColDef[] = [
 
 const WearResultTable: React.FC<Props> = ({ rows }) => {
   const gridRows = useMemo(() => rows.slice().sort((a, b) => a.fromM - b.fromM).map(row => ({
-    ...row, id: `${row.key.lineGroup}-${row.key.cycleDate}-${row.key.tensionLength}`,
+    ...row, id: `${wearSeriesKey({ ...row.key, ...row, tensionLength: row.key.tensionLength, lineGroup: row.key.lineGroup })}-${row.key.cycleDate}`,
     lineGroup: row.key.lineGroup, cycleDate: row.key.cycleDate, tensionLength: row.key.tensionLength,
   })), [rows]);
   return <DataGrid rows={gridRows} columns={columns} autoHeight disableRowSelectionOnClick pageSizeOptions={[25, 50, 100]} />;

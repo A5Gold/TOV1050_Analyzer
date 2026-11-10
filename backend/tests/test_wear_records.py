@@ -69,6 +69,10 @@ def test_complete_cycle_schema_fresh_database_has_normalized_tables_indexes_and_
                     "source_file_names",
                     "acquisition_date_from",
                     "acquisition_date_to",
+                    "uploaded_ranges",
+                    "expected_tension_lengths",
+                    "detected_tension_lengths",
+                    "missing_tension_lengths",
                 },
                 "wire_wear_cycle_records": {
                     "record_id",
@@ -461,8 +465,8 @@ def test_migration_1_7_initializes_line_class_metadata(tmp_path):
         DatabaseManager.reset_instance()
 
     assert metadata == {
-        "schema_version": "1.7",
-        "last_migration": "1.7",
+        "schema_version": "1.8",
+        "last_migration": "1.8",
         "wire_wear_data_version": "0",
     }
     assert migration is not None

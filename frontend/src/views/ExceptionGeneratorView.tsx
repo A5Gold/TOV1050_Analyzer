@@ -27,19 +27,19 @@ import { isActiveJob, jobErrorMessage, JOB_REQUEST_TIMEOUT, waitForJob } from '.
 import ChartComponent from '../components/ChartComponent';
 import ExceptionList from '../components/ExceptionList';
 import ExceptionTable from '../components/ExceptionTable';
-import { useAnalysisStore, AnalysisSession } from '../store/useAnalysisStore';
+import { useAnalysisStore, createAnalysisSession } from '../store/useAnalysisStore';
 // useDatabaseStore removed - Sub-module 1 (Exception Record) deprecated
 import ExceptionAlgorithmDialog from '../components/ExceptionGenerator/ExceptionAlgorithmDialog';
 import TaskLoadingState from '../components/TaskLoadingState';
+import AnalysisWorkspaceSkeleton from '../components/AnalysisWorkspaceSkeleton';
 import { fillDataRegionSx, scrollablePageSx } from '../utils/pageLayout';
-import { TOV1050_DIRECTIONS, TOV1050_LINES, TOV1050_RUN_PRESETS, Tov1050RunPreset } from '../config/tov1050';
+import { RUN_PRESETS, RunPreset, analysisContextForRun } from '../config/tov1050';
 import { PARENT_LINES, sectionsForLine, sectionOptionsForLine, lineDefinition } from '../config/lineCatalog';
 
 // Enable custom parsing for dayjs
 dayjs.extend(customParseFormat);
 
 // Section Options Configuration
-const generateId = () => Date.now().toString(36) + Math.random().toString(36).substr(2);
 
 const ExceptionGeneratorView = () => {
   const {
@@ -49,7 +49,7 @@ const ExceptionGeneratorView = () => {
     removeAnalysisSession,
     updateAnalysisSession,
     setActiveAnalysisTab,
-    resetAnalysisSessions
+    resetAnalysisSessions, ensureAnalysisSession
   } = useAnalysisStore();
 
   // Sub-module 1 (Save to DB) deprecated - removed saveExceptionRecords
@@ -61,26 +61,7 @@ const ExceptionGeneratorView = () => {
   const handleCloseToast = () => setToast({ ...toast, open: false });
 
   const handleAddTab = () => {
-    const newId = generateId();
-    const newSession: AnalysisSession = {
-      id: newId,
-      label: `Analysis ${analysisSessions.length + 1}`,
-      filePath: '',
-      line: TOV1050_LINES[0],
-      section: 'Mainline',
-      track: TOV1050_DIRECTIONS[0],
-      dateStr: new Date().toISOString().slice(0, 10).replace(/-/g, ''),
-      // Initialize optional fields as undefined
-      taskNo: undefined,
-      stationStart: undefined,
-      stationEnd: undefined,
-      result: null,
-      loading: false,
-      error: null,
-      viewMode: 'graph',
-      selectedExceptionId: null
-    };
-    addAnalysisSession(newSession);
+    addAnalysisSession(createAnalysisSession(`Analysis ${analysisSessions.length + 1}`));
   };
 
   const handleCloseTab = (e: React.MouseEvent, id: string) => {
@@ -107,32 +88,27 @@ const ExceptionGeneratorView = () => {
 
   // --- Active Session Handlers ---
 
+  useEffect(() => { ensureAnalysisSession(); }, [analysisSessions.length, activeAnalysisTabId, ensureAnalysisSession]);
   const activeSession = analysisSessions.find(s => s.id === activeAnalysisTabId);
   const exporting = !!activeSession?.exporting;
   const rawOverview = activeSession?.result?.analysis_mode === 'raw_overview';
 
-  const runPresetsForLine = activeSession
-    ? TOV1050_RUN_PRESETS.filter(preset => preset.line === activeSession.line)
-    : [];
   const selectedRunPreset = activeSession
-    ? runPresetsForLine.find(preset => (
-      preset.track === activeSession.track
-      && preset.section === activeSession.section
-      && preset.taskNo === activeSession.taskNo
-      && preset.stationStart === activeSession.stationStart
-      && preset.stationEnd === activeSession.stationEnd
-    )) || null
+    ? RUN_PRESETS.find(preset => {
+      const context = analysisContextForRun(preset);
+      return preset.supported && context.line === activeSession.line
+        && context.track === activeSession.track
+        && context.section === activeSession.section
+        && context.taskNo === activeSession.taskNo
+        && context.stationStart === activeSession.stationStart
+        && context.stationEnd === activeSession.stationEnd;
+    }) || null
     : null;
 
-  const applyRunPreset = (preset: Tov1050RunPreset | null) => {
-    if (!activeSession || !preset) return;
+  const applyRunPreset = (preset: RunPreset | null) => {
+    if (!activeSession || !preset || !preset.supported) return;
     updateAnalysisSession(activeSession.id, {
-      line: preset.line,
-      track: preset.track,
-      section: preset.section,
-      taskNo: preset.taskNo,
-      stationStart: preset.stationStart,
-      stationEnd: preset.stationEnd,
+      ...analysisContextForRun(preset),
       result: null,
       error: null,
     });
@@ -147,8 +123,7 @@ const ExceptionGeneratorView = () => {
           updateAnalysisSession(activeSession.id, { filePath: path, label: fileName });
       }
     } else {
-      const mockPath = "C:\\Mock\\Path\\Data.csv";
-      updateAnalysisSession(activeSession.id, { filePath: mockPath, label: "Data.csv" });
+      updateAnalysisSession(activeSession.id, { error: '請在 Data File Path 輸入本機檔案的完整路徑，或使用桌面版 Browse 選取檔案。' });
     }
   };
 
@@ -175,6 +150,8 @@ const ExceptionGeneratorView = () => {
     if (filePath) {
       const fileName = filePath.split('\\').pop()?.split('/').pop() || filePath;
       updateAnalysisSession(activeSession.id, { filePath, label: fileName });
+    } else {
+      updateAnalysisSession(activeSession.id, { error: '瀏覽器無法提供完整檔案路徑；請輸入 Data File Path 或使用桌面版 Browse。' });
     }
   };
 
@@ -344,6 +321,250 @@ const ExceptionGeneratorView = () => {
     }
   }, [activeSession?.line]); // Only run when line changes
 
+  const renderConfiguration = () => activeSession ? (
+                <Box sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'stretch',
+                    height: { xs: 'auto', lg: '100%' }, minHeight: 0, overflowY: { lg: 'auto' },
+                    pb: 2,
+                    gap: 3,
+                }}>
+                    <Box sx={{
+                        position: { xs: 'static', lg: 'sticky' }, top: 0, zIndex: 1,
+                        bgcolor: 'background.default', width: '100%', flexShrink: 0,
+                        py: 1.5, borderBottom: 1, borderColor: 'divider',
+                    }}>
+                        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}
+                            alignItems={{ xs: 'stretch', sm: 'center' }} justifyContent="space-between">
+                            <Typography variant="h6" component="h1">Input Configuration</Typography>
+                        </Stack>
+                        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                            例外判定及報表使用完整清理後資料；圖表以同 Km 中位實測樣本顯示，不另加噪訊濾波。
+                        </Typography>
+                        {activeSession.error && !activeSession.result && <Alert severity="error" sx={{ mt: 1 }}>{activeSession.error}</Alert>}
+                    </Box>
+
+                    {(activeSession.loading || isActiveJob(activeSession.analysisJob)) && <TaskLoadingState stage="detecting" progress={activeSession.analysisJob} />}
+                    {activeSession.analysisJob && <Stack direction="row" spacing={1}>
+                      {isActiveJob(activeSession.analysisJob) && <Button onClick={() => cancelJob(activeSession.id, activeSession.analysisJob!, 'analysisJob')}>取消分析</Button>}
+                      {!activeSession.loading && (isActiveJob(activeSession.analysisJob) || activeSession.analysisJob.status === 'ready') && <Button onClick={() => observeAnalysis(activeSession.id, activeSession.analysisJob!)}>重試查詢</Button>}
+                    </Stack>}
+
+                    <Card variant="outlined" sx={{ minWidth: 0, width: '100%', flexShrink: 0, boxShadow: 'none' }}>
+                        <CardContent component="fieldset" disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)} sx={{ border: 0, m: 0, p: { xs: 2, sm: 3 }, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                            {/* File Selection */}
+                            <Box component="section" aria-labelledby="generator-file-title">
+                            <Typography id="generator-file-title" variant="h6" component="h2" sx={{ mb: 1.5 }}>資料檔案</Typography>
+                            <Box
+                                onDragOver={handleDragOver}
+                                onDragLeave={handleDragLeave}
+                                onDrop={handleDrop}
+                                sx={{
+                                    border: '1px dashed',
+                                    borderColor: isDragActive ? 'primary.main' : 'divider',
+                                    borderRadius: 1,
+                                    transition: 'border-color 0.15s ease',
+                                    bgcolor: isDragActive ? 'action.hover' : 'background.default',
+                                    p: { xs: 2, sm: 3 },
+                                }}
+                            >
+                                <Typography variant="body2" sx={{ mb: 1.5 }}>拖放 CSV／DATAC 至此，或選取本機原始量測檔案。</Typography>
+                                <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1, alignItems: 'stretch' }}>
+                                    <TextField
+                                        fullWidth
+                                        label="Data File Path"
+                                        value={activeSession.filePath}
+                                        InputProps={{ readOnly: Boolean(window.electronAPI) }}
+                                        onChange={event => updateAnalysisSession(activeSession.id, { filePath: event.target.value, error: null })}
+                                        size="small"
+                                        error={!activeSession.filePath && !!activeSession.error}
+                                    />
+                                    <Button
+                                        variant="outlined"
+                                        startIcon={<UploadFileIcon />}
+                                        onClick={handleOpenFile}
+                                        sx={{ whiteSpace: 'nowrap' }}
+                                    >
+                                        Browse
+                                    </Button>
+                                </Box>
+                                {!activeSession.filePath && (
+                                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5, textAlign: 'center' }}>
+                                        Drop .csv or .datac file here or click Browse
+                                    </Typography>
+                                )}
+                            </Box>
+                            </Box>
+                            <Box component="section" aria-labelledby="generator-context-title">
+                            <Typography id="generator-context-title" variant="h6" component="h2" sx={{ mb: 1.5 }}>路線與任務</Typography>
+                            <Alert severity="info">
+                                請確認 Line／Track／Section。分析及 Exception Report 使用下方選擇值，覆蓋原檔的路線與方向標籤。
+                            </Alert>
+                            {/* Parameters */}
+                            <Box sx={{ mt: 2, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2 }}>
+                            <Box sx={{ gridColumn: '1 / -1' }}>
+                                <Autocomplete
+                                    disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)}
+                                    size="small"
+                                    options={RUN_PRESETS}
+                                    groupBy={option => option.sourceSystem}
+                                    value={selectedRunPreset}
+                                    onChange={(_, value) => applyRunPreset(value)}
+                                    getOptionLabel={(option) => `${option.sourceLine} · ${option.taskNo} · ${option.track} · ${option.section} · ${option.stationStart} → ${option.stationEnd}${option.supported ? '' : '（未支援）'}`}
+                                    getOptionDisabled={option => !option.supported}
+                                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                                    renderOption={(props, option) => <li {...props} key={option.id} title={option.unsupportedReason ?? undefined}>{`${option.sourceLine} · ${option.taskNo} · ${option.track} · ${option.section} · ${option.stationStart} → ${option.stationEnd}`}{!option.supported && ' — 尚無正式 metadata'}</li>}
+                                    renderInput={(params) => (
+                                        <TextField {...params} label="Quick select run (TOV640 / TOV1050)" placeholder="搜尋路線、任務、方向或車站" />
+                                    )}
+                                    noOptionsText="No standard run for this line"
+                                />
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.75 }}>
+                                    <Typography variant="caption" color="text.secondary">
+                                        快選依最新版 Run List 填入設定；下方欄位仍可手動調整。SIL 尚無正式 metadata，暫停分析。
+                                    </Typography>
+                                    {!selectedRunPreset && (activeSession.taskNo || activeSession.stationStart || activeSession.stationEnd) && (
+                                        <Chip size="small" variant="outlined" color="warning" label="Custom override" />
+                                    )}
+                                </Box>
+                            </Box>
+                                <FormControl fullWidth size="small">
+                                    <InputLabel id="analysis-line-label">Line</InputLabel>
+                                    <Select
+                                        labelId="analysis-line-label"
+                                        disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)}
+                                        value={activeSession.line}
+                                        label="Line"
+                                        onChange={(e) => {
+                                            const nextLine = e.target.value;
+                                            updateAnalysisSession(activeSession.id, {
+                                                line: nextLine,
+                                                section: sectionsForLine(nextLine)[0] || '',
+                                                track: lineDefinition(nextLine)?.directions[0] || '',
+                                                taskNo: undefined,
+                                                stationStart: undefined,
+                                                stationEnd: undefined,
+                                                result: null,
+                                                loading: false,
+                                                error: null,
+                                                selectedExceptionId: null,
+                                            });
+                                        }}
+                                    >
+                                        {PARENT_LINES.map((line) => <MenuItem key={line} value={line}>{line}</MenuItem>)}
+                                    </Select>
+                                </FormControl>
+
+                                <FormControl fullWidth size="small">
+                                    <InputLabel id="analysis-section-label">Section</InputLabel>
+                                    <Select
+                                        labelId="analysis-section-label"
+                                        disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)}
+                                        value={activeSession.section}
+                                        label="Section"
+                                        onChange={(e) => updateAnalysisSession(activeSession.id, { section: e.target.value })}
+                                    >
+                                        {sectionOptionsForLine(activeSession.line).map((opt) => (
+                                            <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+
+                                <FormControl fullWidth size="small">
+                                    <InputLabel id="analysis-track-label">Track</InputLabel>
+                                    <Select
+                                        labelId="analysis-track-label"
+                                        disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)}
+                                        value={activeSession.track}
+                                        label="Track"
+                                        onChange={(e) => updateAnalysisSession(activeSession.id, { track: e.target.value })}
+                                    >
+                                        {(lineDefinition(activeSession.line)?.directions ?? []).map((direction) => <MenuItem key={direction} value={direction}>{direction}</MenuItem>)}
+                                    </Select>
+                                </FormControl>
+
+                                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                    <DatePicker
+                                        disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)}
+                                        label="Date"
+                                        format="YYYYMMDD"
+                                        value={activeSession.dateStr ? dayjs(activeSession.dateStr, 'YYYYMMDD') : null}
+                                        onChange={(newValue) => {
+                                            if (newValue) {
+                                                updateAnalysisSession(activeSession.id, { dateStr: newValue.format('YYYYMMDD') });
+                                            }
+                                        }}
+                                        slotProps={{ textField: { size: 'small', fullWidth: true } }}
+                                    />
+                                </LocalizationProvider>
+                            </Box>
+
+                            {/* TOV1050 output context */}
+                            <Box sx={{ mt: 2, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2 }}>
+                                <TextField
+                                    disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)}
+                                    label="Task Number (Optional)"
+                                    placeholder="e.g., inspection task code"
+                                    size="small"
+                                    fullWidth
+                                    value={activeSession.taskNo || ''}
+                                    onChange={(e) => updateAnalysisSession(activeSession.id, {
+                                        taskNo: e.target.value.trim() || undefined
+                                    })}
+                                    helperText="For custom naming"
+                                />
+
+                                <TextField
+                                    disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)}
+                                    label="Station Start"
+                                    placeholder="e.g., HUH, LOW"
+                                    size="small"
+                                    fullWidth
+                                    value={activeSession.stationStart || ''}
+                                    onChange={(e) => updateAnalysisSession(activeSession.id, {
+                                        stationStart: e.target.value.trim().toUpperCase() || undefined
+                                    })}
+                                    helperText="報表起點車站"
+                                />
+
+                                <TextField
+                                    disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)}
+                                    label="Station End"
+                                    placeholder="e.g., TAP, KSR"
+                                    size="small"
+                                    fullWidth
+                                    value={activeSession.stationEnd || ''}
+                                    onChange={(e) => updateAnalysisSession(activeSession.id, {
+                                        stationEnd: e.target.value.trim().toUpperCase() || undefined
+                                    })}
+                                    helperText="報表終點車站"
+                                />
+                            </Box>
+                            </Box>
+                            <Box component="section" aria-labelledby="generator-review-title" sx={{ pt: 2, borderTop: 1, borderColor: 'divider' }}>
+                              <Typography id="generator-review-title" variant="h6" component="h2">確認並分析</Typography>
+                              <Typography variant="body2" sx={{ mt: 1, overflowWrap: 'anywhere' }}>
+                                {activeSession.line} ／ {activeSession.section} ／ {activeSession.track} · {activeSession.taskNo || '自訂任務'} · {activeSession.stationStart || '起點未設定'} → {activeSession.stationEnd || '終點未設定'} · {activeSession.dateStr}
+                              </Typography>
+                              {selectedRunPreset && <Typography variant="caption" color="text.secondary">{selectedRunPreset.sourceSystem} · Task Code {selectedRunPreset.taskCode}</Typography>}
+                              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mt: 2 }}>
+                                <Button variant="contained" startIcon={activeSession.loading ? <CircularProgress size={20} color="inherit" /> : <PlayArrowIcon />}
+                                  onClick={() => handleAnalyze('median')}
+                                  disabled={activeSession.loading || isActiveJob(activeSession.analysisJob) || !activeSession.filePath}>
+                                  {activeSession.loading ? 'Analyzing...' : 'Start Analysis'}
+                                </Button>
+                                <Button variant="outlined" onClick={() => handleAnalyze('raw_overview')}
+                                  disabled={activeSession.loading || isActiveJob(activeSession.analysisJob) || !activeSession.filePath}>
+                                  原始資料概覽
+                                </Button>
+                              </Stack>
+                            </Box>
+                        </CardContent>
+                    </Card>
+                </Box>
+  ) : null;
+
   // --- Render ---
 
   return (
@@ -368,6 +589,7 @@ const ExceptionGeneratorView = () => {
                             </Typography>
                             <Box
                                 component="span"
+                                aria-label={`Close ${session.label}`}
                                 onClick={(e) => handleCloseTab(e, session.id)}
                                 sx={{
                                     display: 'flex',
@@ -418,22 +640,10 @@ const ExceptionGeneratorView = () => {
       </Paper>
 
       {/* Main Content Area */}
-      <Box sx={{ ...fillDataRegionSx, flexGrow: 1, position: 'relative', overflowY: activeSession?.result && activeSession.viewMode === 'graph' ? 'auto' : 'hidden' }}>
-        {analysisSessions.length === 0 ? (
-            <Box sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                height: '100%',
-                color: 'text.secondary'
-            }}>
-                <Typography variant="h5" gutterBottom>No Active Analysis</Typography>
-                <Button variant="contained" startIcon={<AddIcon />} onClick={handleAddTab}>
-                    Start New Analysis
-                </Button>
-            </Box>
-        ) : activeSession ? (
+      <Box sx={{ ...fillDataRegionSx, flexGrow: 1, flexDirection: { xs: 'column', lg: 'row' }, overflowY: { xs: 'auto', lg: 'hidden' } }}>
+        <Box component="aside" aria-label="Input Configuration" sx={{ width: { xs: '100%', lg: 360 }, flexShrink: 0, minHeight: { lg: 0 }, overflowY: { lg: 'auto' }, borderRight: { lg: 1 }, borderColor: 'divider' }}>{renderConfiguration()}</Box>
+        <Box sx={{ flexGrow: 1, minWidth: 0, minHeight: 400, overflowY: 'auto' }}>
+        {activeSession ? (
             // Show Active Session
             activeSession.result ? (
                 // Result View
@@ -546,237 +756,14 @@ const ExceptionGeneratorView = () => {
                     </Box>
                 </Box>
             ) : (
-                // Config View
-                <Box sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    height: '100%', minHeight: 0, overflowY: 'auto',
-                    pb: 2,
-                    gap: 3,
-                }}>
-                    <Box sx={{
-                        position: 'sticky', top: 0, zIndex: 1,
-                        bgcolor: 'background.default', width: '100%', flexShrink: 0,
-                        py: 1.5, borderBottom: 1, borderColor: 'divider',
-                    }}>
-                        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}
-                            alignItems={{ xs: 'stretch', sm: 'center' }} justifyContent="space-between">
-                            <Typography variant="h4" component="h1">Configuration</Typography>
-                            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ ml: { sm: 'auto' } }}>
-                                <Button variant="outlined" onClick={() => handleAnalyze('raw_overview')}
-                                  disabled={activeSession.loading || isActiveJob(activeSession.analysisJob) || !activeSession.filePath}>
-                                  原始資料概覽
-                                </Button>
-                                <Button
-                                    variant="contained"
-                                    size="large"
-                                    sx={{ minHeight: 40, bgcolor: '#b84f00', color: '#fff', '&:hover': { bgcolor: '#943f00' } }}
-                                    startIcon={activeSession.loading ? <CircularProgress size={20} color="inherit" /> : <PlayArrowIcon />}
-                                    onClick={() => handleAnalyze('median')}
-                                    disabled={activeSession.loading || isActiveJob(activeSession.analysisJob) || !activeSession.filePath}
-                                >
-                                    {activeSession.loading ? 'Analyzing...' : 'Start Analysis'}
-                                </Button>
-                            </Stack>
-                        </Stack>
-                        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                            例外判定及報表使用完整清理後資料；圖表以同 Km 中位實測樣本顯示，不另加噪訊濾波。
-                        </Typography>
-                        {activeSession.error && <Alert severity="error" sx={{ mt: 1 }}>{activeSession.error}</Alert>}
-                    </Box>
-
-                    {(activeSession.loading || isActiveJob(activeSession.analysisJob)) && <TaskLoadingState stage="detecting" progress={activeSession.analysisJob} />}
-                    {activeSession.analysisJob && <Stack direction="row" spacing={1}>
-                      {isActiveJob(activeSession.analysisJob) && <Button onClick={() => cancelJob(activeSession.id, activeSession.analysisJob!, 'analysisJob')}>取消分析</Button>}
-                      {!activeSession.loading && (isActiveJob(activeSession.analysisJob) || activeSession.analysisJob.status === 'ready') && <Button onClick={() => observeAnalysis(activeSession.id, activeSession.analysisJob!)}>重試查詢</Button>}
-                    </Stack>}
-
-                    <Card sx={{ minWidth: 0, maxWidth: 600, width: '100%', flexShrink: 0 }}>
-                        <CardContent component="fieldset" disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)} sx={{ border: 0, m: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
-                            {/* File Selection */}
-                            <Box
-                                onDragOver={handleDragOver}
-                                onDragLeave={handleDragLeave}
-                                onDrop={handleDrop}
-                                sx={{
-                                    border: '2px dashed',
-                                    borderColor: isDragActive ? 'primary.main' : 'transparent',
-                                    borderRadius: 1,
-                                    transition: 'border-color 0.15s ease',
-                                    p: isDragActive ? 1 : 0,
-                                }}
-                            >
-                                <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1, alignItems: 'stretch' }}>
-                                    <TextField
-                                        fullWidth
-                                        label="Data File Path"
-                                        value={activeSession.filePath}
-                                        InputProps={{ readOnly: true }}
-                                        size="small"
-                                        error={!activeSession.filePath && !!activeSession.error}
-                                    />
-                                    <Button
-                                        variant="contained"
-                                        startIcon={<UploadFileIcon />}
-                                        onClick={handleOpenFile}
-                                        sx={{ whiteSpace: 'nowrap' }}
-                                    >
-                                        Browse
-                                    </Button>
-                                </Box>
-                                {!activeSession.filePath && (
-                                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5, textAlign: 'center' }}>
-                                        Drop .csv or .datac file here or click Browse
-                                    </Typography>
-                                )}
-                            </Box>
-
-                            <Alert severity="info">
-                                請確認 Line／Track／Section。分析及 Exception Report 使用下方選擇值，覆蓋原檔的路線與方向標籤。
-                            </Alert>
-                            {/* Parameters */}
-                            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
-                            <Box sx={{ gridColumn: '1 / -1' }}>
-                                <Autocomplete
-                                    disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)}
-                                    size="small"
-                                    options={runPresetsForLine}
-                                    value={selectedRunPreset}
-                                    onChange={(_, value) => applyRunPreset(value)}
-                                    getOptionLabel={(option) => `${option.taskNo} · ${option.track} · ${option.stationStart} -> ${option.stationEnd}`}
-                                    isOptionEqualToValue={(option, value) => option.taskCode === value.taskCode}
-                                    renderInput={(params) => (
-                                        <TextField {...params} label="Quick select run (from TOV1050 Run List)" placeholder="Choose a standard run or enter fields below" />
-                                    )}
-                                    noOptionsText="No standard run for this line"
-                                />
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.75 }}>
-                                    <Typography variant="caption" color="text.secondary">
-                                        Quick select fills the context; fields remain editable for special cases.
-                                    </Typography>
-                                    {!selectedRunPreset && (activeSession.taskNo || activeSession.stationStart || activeSession.stationEnd) && (
-                                        <Chip size="small" variant="outlined" color="warning" label="Custom override" />
-                                    )}
-                                </Box>
-                            </Box>
-                                <FormControl fullWidth size="small">
-                                    <InputLabel id="analysis-line-label">Line</InputLabel>
-                                    <Select
-                                        labelId="analysis-line-label"
-                                        disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)}
-                                        value={activeSession.line}
-                                        label="Line"
-                                        onChange={(e) => {
-                                            const nextLine = e.target.value;
-                                            updateAnalysisSession(activeSession.id, {
-                                                line: nextLine,
-                                                section: sectionsForLine(nextLine)[0] || '',
-                                                track: lineDefinition(nextLine)?.directions[0] || '',
-                                                result: null,
-                                                loading: false,
-                                                error: null,
-                                                selectedExceptionId: null,
-                                            });
-                                        }}
-                                    >
-                                        {PARENT_LINES.map((line) => <MenuItem key={line} value={line}>{line}</MenuItem>)}
-                                    </Select>
-                                </FormControl>
-
-                                <FormControl fullWidth size="small">
-                                    <InputLabel id="analysis-section-label">Section</InputLabel>
-                                    <Select
-                                        labelId="analysis-section-label"
-                                        disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)}
-                                        value={activeSession.section}
-                                        label="Section"
-                                        onChange={(e) => updateAnalysisSession(activeSession.id, { section: e.target.value })}
-                                    >
-                                        {sectionOptionsForLine(activeSession.line).map((opt) => (
-                                            <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
-                                        ))}
-                                    </Select>
-                                </FormControl>
-
-                                <FormControl fullWidth size="small">
-                                    <InputLabel id="analysis-track-label">Track</InputLabel>
-                                    <Select
-                                        labelId="analysis-track-label"
-                                        disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)}
-                                        value={activeSession.track}
-                                        label="Track"
-                                        onChange={(e) => updateAnalysisSession(activeSession.id, { track: e.target.value })}
-                                    >
-                                        {(lineDefinition(activeSession.line)?.directions ?? []).map((direction) => <MenuItem key={direction} value={direction}>{direction}</MenuItem>)}
-                                    </Select>
-                                </FormControl>
-
-                                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                    <DatePicker
-                                        disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)}
-                                        label="Date"
-                                        format="YYYYMMDD"
-                                        value={activeSession.dateStr ? dayjs(activeSession.dateStr, 'YYYYMMDD') : null}
-                                        onChange={(newValue) => {
-                                            if (newValue) {
-                                                updateAnalysisSession(activeSession.id, { dateStr: newValue.format('YYYYMMDD') });
-                                            }
-                                        }}
-                                        slotProps={{ textField: { size: 'small', fullWidth: true } }}
-                                    />
-                                </LocalizationProvider>
-                            </Box>
-
-                            {/* TOV1050 output context */}
-                            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(3, minmax(0, 1fr))' }, gap: 2 }}>
-                                <TextField
-                                    disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)}
-                                    label="Task Number (Optional)"
-                                    placeholder="e.g., inspection task code"
-                                    size="small"
-                                    fullWidth
-                                    value={activeSession.taskNo || ''}
-                                    onChange={(e) => updateAnalysisSession(activeSession.id, {
-                                        taskNo: e.target.value.trim() || undefined
-                                    })}
-                                    helperText="For custom naming"
-                                />
-
-                                <TextField
-                                    disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)}
-                                    label="Station Start"
-                                    placeholder="e.g., HUH, LOW"
-                                    size="small"
-                                    fullWidth
-                                    value={activeSession.stationStart || ''}
-                                    onChange={(e) => updateAnalysisSession(activeSession.id, {
-                                        stationStart: e.target.value.trim().toUpperCase() || undefined
-                                    })}
-                                    helperText="Required for TOV1050 output context"
-                                />
-
-                                <TextField
-                                    disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)}
-                                    label="Station End"
-                                    placeholder="e.g., TAP, KSR"
-                                    size="small"
-                                    fullWidth
-                                    value={activeSession.stationEnd || ''}
-                                    onChange={(e) => updateAnalysisSession(activeSession.id, {
-                                        stationEnd: e.target.value.trim().toUpperCase() || undefined
-                                    })}
-                                    helperText="Required for TOV1050 output context"
-                                />
-                            </Box>
-
-                        </CardContent>
-                    </Card>
-                </Box>
+              activeSession.loading || isActiveJob(activeSession.analysisJob) ? (
+                <Box role="region" aria-label="Analysis results working" aria-busy={true} sx={{ p: 3 }}><Typography color="text.secondary">正在分析資料，完成後結果會顯示於此。</Typography></Box>
+              ) : <AnalysisWorkspaceSkeleton />
             )
         ) : (
              <Box sx={{ p: 3 }}>Select a tab</Box>
         )}
+        </Box>
       </Box>
 
       <ExceptionAlgorithmDialog

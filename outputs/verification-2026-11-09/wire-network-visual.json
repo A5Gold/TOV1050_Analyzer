@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "surface": "generator",
+      "width": 1366,
+      "scrollWidth": 1366
+    },
+    {
+      "surface": "generator",
+      "width": 600,
+      "scrollWidth": 600
+    },
+    {
+      "surface": "generator",
+      "width": 390,
+      "scrollWidth": 390
+    },
+    {
+      "surface": "history",
+      "width": 1366,
+      "scrollWidth": 1366
+    },
+    {
+      "surface": "history",
+      "width": 600,
+      "scrollWidth": 600
+    },
+    {
+      "surface": "history",
+      "width": 390,
+      "scrollWidth": 390
+    },
+    {
+      "surface": "wire",
+      "width": 1366,
+      "scrollWidth": 1366
+    },
+    {
+      "surface": "wire",
+      "width": 600,
+      "scrollWidth": 600
+    },
+    {
+      "surface": "wire",
+      "width": 390,
+      "scrollWidth": 390
+    }
+  ],
+  "errors": [],
+  "analysisPosts": []
+}

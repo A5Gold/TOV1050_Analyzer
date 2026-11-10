@@ -865,7 +865,11 @@ def build_segment_coverage(
     sources: Iterable[ParsedWearSource],
     intervals: Iterable[MetadataInterval],
 ) -> tuple[SegmentCoverage, ...]:
-    """Build advisory segment coverage in the line's required segment order."""
+    """Build TL coverage only for the uploaded source ranges.
+
+    Segments retain source provenance/order; an unuploaded segment has no
+    denominator and must never be presented as missing railway coverage.
+    """
     line = normalize_line_group(line_group)
     source_items = tuple(sources)
     source_ranges: dict[int, tuple[Decimal, Decimal]] = {}
@@ -878,6 +882,9 @@ def build_segment_coverage(
         source_ranges[id(source)] = (source_from, source_to)
 
     interval_items = tuple(intervals)
+    physical_by_tl: dict[str, list[MetadataInterval]] = {}
+    for interval in interval_items:
+        physical_by_tl.setdefault(normalize_tension_length(interval.tension_length), []).append(interval)
     canonical = {
         tension_length: item
         for tension_length, item in _canonical_by_tl(line, interval_items).items()
@@ -886,23 +893,34 @@ def build_segment_coverage(
     }
     coverage: list[SegmentCoverage] = []
 
-    for segment_name in EXPECTED_SEGMENTS[line]:
-        segment_sources = tuple(
-            item
-            for item in source_items
-            if segment_name in declared_segments(item.segment_name)
-        )
-        if not segment_sources:
-            coverage.append(SegmentCoverage(segment_name, False, 0.0, ("segment_missing",), (), ()))
-            continue
-
-        required_track = _required_track(segment_name)
+    context_sources: dict[tuple[str, str | None], list[ParsedWearSource]] = {}
+    for source in source_items:
+        for segment in declared_segments(source.segment_name):
+            if segment not in EXPECTED_SEGMENTS[line]:
+                continue
+            key = (section_for_segments(line, (segment,)), _required_track(segment))
+            bucket = context_sources.setdefault(key, [])
+            if not any(item is source for item in bucket):
+                bucket.append(source)
+    for (section, required_track), grouped_sources in sorted(context_sources.items(),
+            key=lambda item: (natural_key(item[0][0]), {"UP": 0, "DN": 1, None: 2}[item[0][1]])):
+        segment_sources = tuple(grouped_sources)
+        segment_name = f"{section} {required_track}" if required_track else section
+        merged_ranges: list[tuple[Decimal, Decimal]] = []
+        for left, right in sorted(source_ranges[id(source)] for source in segment_sources):
+            if merged_ranges and left <= merged_ranges[-1][1]:
+                merged_ranges[-1] = (merged_ranges[-1][0], max(right, merged_ranges[-1][1]))
+            else:
+                merged_ranges.append((left, right))
+        uploaded_ranges = tuple(PhysicalInterval(required_track or "Siding", left, right) for left, right in merged_ranges)
         denominator = {
             tl
             for tl, item in canonical.items()
-            if _track_is_compatible(item.track, required_track)
-            and any(
-                _ranges_intersect(item.from_m, item.to_m, source_ranges[id(source)])
+            if any(
+                interval.section == section
+                and _track_is_compatible(interval.track, required_track)
+                and _ranges_intersect(interval.from_m, interval.to_m, source_ranges[id(source)])
+                for interval in physical_by_tl.get(tl, ())
                 for source in segment_sources
             )
         }
@@ -925,6 +943,7 @@ def build_segment_coverage(
                     ("metadata_denominator_empty",),
                     filenames,
                     acquisition_dates,
+                    uploaded_ranges=uploaded_ranges,
                 )
             )
             continue
@@ -965,6 +984,10 @@ def build_segment_coverage(
                 missing,
                 filenames,
                 acquisition_dates,
+                uploaded_ranges=uploaded_ranges,
+                expected_tension_lengths=tuple(sorted(denominator, key=natural_key)),
+                missing_tension_lengths=missing,
+                detected_tension_lengths=tuple(sorted(numerator, key=natural_key)),
             )
         )
     return tuple(coverage)

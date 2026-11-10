@@ -86,17 +86,26 @@ const isPassingSpanResult = (result: unknown) => {
 };
 
 const describeFailingCriteria = (spans: Record<string, any> | undefined) => {
-  const failedKeys = (['ai', 'ib'] as const).filter((key) => {
-    const result = spans?.[key]?.result;
-    return result && !isPassingSpanResult(result);
-  });
-
-  if (!failedKeys.length) {
-    return 'AI and IB passed the stagger criteria. Short-circuit spans may pass by S >= 4B even when P > Allowable.';
+  const keys = ['ai', 'ib'] as const;
+  const failedKeys = keys.filter((key) => spans?.[key]?.result === 'fail');
+  if (failedKeys.length) {
+    return `${failedKeys.map((key) => key.toUpperCase()).join(' and ')} did not pass the stagger criteria.`;
   }
-
-  return `${failedKeys.map((key) => key.toUpperCase()).join(' and ')} did not pass the stagger criteria.`;
+  const incompleteKeys = keys.filter((key) => !isPassingSpanResult(spans?.[key]?.result));
+  if (incompleteKeys.length) {
+    return `${incompleteKeys.map((key) => key.toUpperCase()).join(' / ')} 資料不完整，最終判定為 n/a；兩側均通過才可判為 Pass。`;
+  }
+  return 'AI 與 IB 均通過。每側任一公式成立即通過；即使 P > Allowable，仍可由 S >= 4B 通過。';
 };
+
+const finiteTraceValue = (value: unknown): number | null => (
+  typeof value === 'number' && Number.isFinite(value) ? value : null
+);
+
+const criterionLabel = (passed: boolean | null) => passed == null ? 'n/a' : passed ? 'Pass' : 'Fail';
+const criterionColor = (passed: boolean | null): 'default' | 'success' | 'error' => (
+  passed == null ? 'default' : passed ? 'success' : 'error'
+);
 
 const CalculationView: React.FC = () => {
   const {
@@ -583,9 +592,9 @@ const CalculationView: React.FC = () => {
 
                       <Paper variant="outlined" sx={{ p: 1.5, flex: 1 }}>
                         <Typography variant="caption" color="text.secondary">Formula</Typography>
-                        <Typography variant="subtitle1" fontWeight={700}>S &gt;= 4B and P &lt;= Allowable</Typography>
+                        <Typography variant="subtitle1" fontWeight={700}>每側：S &gt;= 4B OR P &lt;= Allowable</Typography>
                         <Typography variant="body2" color="text.secondary">
-                          Each span first checks the short-circuit criterion S &gt;= 4B. When it is not met, P must be no greater than Allowable.
+                          AI Pass AND IB Pass → Final Pass。每側任一公式成立即通過；必要資料缺失時保留 n/a。
                         </Typography>
                       </Paper>
                     </Stack>
@@ -597,33 +606,37 @@ const CalculationView: React.FC = () => {
                       <Grid container spacing={1.5}>
                         {(['ai', 'ib'] as const).map((key) => {
                           const span = selectedTrace.spans?.[key];
-                          const threshold = typeof span?.b === 'number' ? 4 * span.b : null;
-                          const sValue = typeof span?.s === 'number' ? span.s : null;
-                          const pValue = typeof span?.p === 'number' ? span.p : null;
-                          const allowable = typeof span?.allowable === 'number' ? span.allowable : null;
-                          const maxValue = Math.max(sValue ?? 0, threshold ?? 0, Math.abs(pValue ?? 0), Math.abs(allowable ?? 0), 1);
-                          const sWidth = `${Math.max(6, ((sValue ?? 0) / maxValue) * 100)}%`;
-                          const thresholdWidth = `${Math.max(6, ((threshold ?? 0) / maxValue) * 100)}%`;
-                          const pWidth = `${Math.max(6, (Math.abs(pValue ?? 0) / maxValue) * 100)}%`;
-                          const allowableWidth = `${Math.max(6, (Math.abs(allowable ?? 0) / maxValue) * 100)}%`;
-                          const passed = isPassingSpanResult(span?.result);
-                          const pPassed = pValue != null && allowable != null ? pValue <= allowable : false;
+                          const bValue = finiteTraceValue(span?.b);
+                          const threshold = bValue == null ? null : finiteTraceValue(4 * bValue);
+                          const sValue = finiteTraceValue(span?.s);
+                          const pValue = finiteTraceValue(span?.p);
+                          const allowable = finiteTraceValue(span?.allowable);
+                          const sPassed = sValue != null && threshold != null ? sValue >= threshold : null;
+                          const pPassed = pValue != null && allowable != null ? pValue <= allowable : null;
+                          const maxValue = Math.max(sValue ?? 0, threshold ?? 0, 1);
+                          const sWidth = `${Math.max(0, ((sValue ?? 0) / maxValue) * 100)}%`;
+                          const thresholdWidth = `${Math.max(0, ((threshold ?? 0) / maxValue) * 100)}%`;
+                          const spanPassed = isPassingSpanResult(span?.result) ? true : span?.result === 'fail' ? false : null;
 
                           return (
                             <Grid item xs={12} md={6} key={key}>
-                              <Paper variant="outlined" sx={{ p: 1.5 }}>
+                              <Paper variant="outlined" sx={{ p: 1.5 }} role="region" aria-label={`${key.toUpperCase()} 判定`}>
                                 <Stack spacing={1}>
                                   <Stack direction="row" justifyContent="space-between" alignItems="center">
                                     <Typography variant="subtitle2" fontWeight={700}>{key.toUpperCase()}</Typography>
                                     <Chip
                                       size="small"
-                                      color={passed ? 'success' : 'error'}
-                                      label={passed ? 'Pass' : 'Fail'}
+                                      color={criterionColor(spanPassed)}
+                                      label={criterionLabel(spanPassed)}
                                       variant="outlined"
                                     />
                                   </Stack>
-                                  <Box>
-                                    <Stack direction="row" spacing={1} alignItems="center">
+                                  <Box role="region" aria-label={`${key.toUpperCase()} 公式一`}>
+                                    <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+                                      <Typography variant="body2" fontWeight={700}>公式一：S &gt;= 4B</Typography>
+                                      <Chip size="small" variant="outlined" color={criterionColor(sPassed)} label={criterionLabel(sPassed)} />
+                                    </Stack>
+                                    <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 1 }}>
                                       <Typography variant="caption" sx={{ width: 28 }}>S</Typography>
                                       <Box sx={{ flex: 1, bgcolor: 'action.hover', borderRadius: 1, overflow: 'hidden' }}>
                                         <Box sx={{ width: sWidth, height: 10, bgcolor: 'primary.main' }} />
@@ -633,31 +646,29 @@ const CalculationView: React.FC = () => {
                                     <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.75 }}>
                                       <Typography variant="caption" sx={{ width: 28 }}>4B</Typography>
                                       <Box sx={{ flex: 1, bgcolor: 'action.hover', borderRadius: 1, overflow: 'hidden' }}>
-                                        <Box sx={{ width: thresholdWidth, height: 10, bgcolor: passed ? 'success.main' : 'error.main' }} />
+                                        <Box sx={{ width: thresholdWidth, height: 10, bgcolor: sPassed == null ? 'text.disabled' : sPassed ? 'success.main' : 'error.main' }} />
                                       </Box>
-                                    <Typography variant="caption" sx={{ width: 64, textAlign: 'right' }}>{formatTraceNumber(threshold)}</Typography>
-                                  </Stack>
-                                  <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 1.25 }}>
-                                    <Typography variant="caption" sx={{ width: 28 }}>{key.toUpperCase()} P</Typography>
-                                    <Box sx={{ flex: 1, bgcolor: 'action.hover', borderRadius: 1, overflow: 'hidden' }}>
-                                      <Box sx={{ width: pWidth, height: 10, bgcolor: pPassed ? 'success.main' : 'warning.main' }} />
-                                    </Box>
-                                    <Typography variant="caption" sx={{ width: 64, textAlign: 'right' }}>{formatTraceNumber(pValue)}</Typography>
-                                  </Stack>
-                                  <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.75 }}>
-                                    <Typography variant="caption" sx={{ width: 28 }}>Allow</Typography>
-                                    <Box sx={{ flex: 1, bgcolor: 'action.hover', borderRadius: 1, overflow: 'hidden' }}>
-                                      <Box sx={{ width: allowableWidth, height: 10, bgcolor: pPassed ? 'success.main' : 'error.main' }} />
-                                    </Box>
-                                    <Typography variant="caption" sx={{ width: 64, textAlign: 'right' }}>{formatTraceNumber(allowable)}</Typography>
-                                  </Stack>
+                                      <Typography variant="caption" sx={{ width: 64, textAlign: 'right' }}>{formatTraceNumber(threshold)}</Typography>
+                                    </Stack>
+                                    <Typography variant="body2" sx={{ mt: 1 }}>
+                                      {sPassed == null ? '資料不足，無法比較' : `${formatTraceNumber(sValue)} ${sPassed ? '>=' : '<'} ${formatTraceNumber(threshold)}`}
+                                    </Typography>
                                   </Box>
-                                  <Typography variant="body2" color="text.secondary">
-                                    {key.toUpperCase()}: {formatTraceNumber(sValue)} {sValue != null && threshold != null && sValue >= threshold ? '>=' : '<'} {formatTraceNumber(threshold)}
+                                  <Typography variant="body2" fontWeight={700} sx={{ py: 0.5, borderTop: 1, borderBottom: 1, borderColor: 'divider' }}>
+                                    OR／任一成立即通過
                                   </Typography>
-                                  <Typography variant="body2" color="text.secondary">
-                                    P &lt;= Allowable: {formatTraceNumber(pValue)} {pPassed ? '<=' : '>'} {formatTraceNumber(allowable)}
-                                  </Typography>
+                                  <Box role="region" aria-label={`${key.toUpperCase()} 公式二`}>
+                                    <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+                                      <Typography variant="body2" fontWeight={700}>公式二：P &lt;= Allowable</Typography>
+                                      <Chip size="small" variant="outlined" color={criterionColor(pPassed)} label={criterionLabel(pPassed)} />
+                                    </Stack>
+                                    <Typography variant="body2" sx={{ mt: 1 }}>{key.toUpperCase()} P：{formatTraceNumber(pValue)}</Typography>
+                                    <Typography variant="body2">Allowable：{formatTraceNumber(allowable)}</Typography>
+                                    <Typography variant="body2" sx={{ mt: 0.5 }}>
+                                      {pPassed == null ? '資料不足，無法比較' : `${formatTraceNumber(pValue)} ${pPassed ? '<=' : '>'} ${formatTraceNumber(allowable)}`}
+                                    </Typography>
+                                    <Typography variant="caption" color="text.secondary">保留正負號直接比較，不取絕對值。</Typography>
+                                  </Box>
                                 </Stack>
                               </Paper>
                             </Grid>

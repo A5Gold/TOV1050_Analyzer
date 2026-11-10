@@ -308,7 +308,7 @@ class TestDatabaseInitialization:
             schema_version = get_system_metadata(conn, 'schema_version')
             db_version = get_db_version(conn)
         
-        assert schema_version == '1.7'
+        assert schema_version == '1.8'
         assert db_version >= 1
 
     def test_migration_adds_repeated_record_columns(self, temp_db_path):

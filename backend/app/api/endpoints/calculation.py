@@ -10,6 +10,8 @@ from dataclasses import asdict, replace
 from decimal import Decimal, InvalidOperation
 from typing import Dict, List, Optional
 
+from app.core.wear_job_context import wear_progress
+
 import pandas as pd
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from openpyxl.utils.exceptions import InvalidFileException
@@ -64,8 +66,8 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/calculation")
 
 MAX_WEAR_UPLOAD_FILES = 24
-MAX_WEAR_FILE_BYTES = 32 * 1024 * 1024
-MAX_WEAR_TOTAL_BYTES = 128 * 1024 * 1024
+MAX_WEAR_FILE_BYTES = 256 * 1024 * 1024
+MAX_WEAR_TOTAL_BYTES = 512 * 1024 * 1024
 MAX_WEAR_ZIP_UNCOMPRESSED_BYTES = 512 * 1024 * 1024
 MAX_WEAR_ZIP_COMPRESSION_RATIO = 100.0
 MAX_WEAR_ARCHIVE_MEMBERS = 2048
@@ -108,7 +110,7 @@ def _parse_accepted_conflict_ids(raw_value: str) -> set[str]:
     return set(values)
 
 
-def _validate_wear_zip_declarations(filename: str, content: bytes) -> None:
+def _validate_wear_zip_declarations(filename: str, content: bytes, *, required_sheets=None) -> None:
     stream = io.BytesIO(content)
     if not zipfile.is_zipfile(stream):
         logger.warning("Wear upload %s is not an OOXML ZIP workbook", filename)
@@ -159,7 +161,7 @@ def _validate_wear_zip_declarations(filename: str, content: bytes) -> None:
         sheet.attrib.get("name")
         for sheet in workbook_root.findall(f".//{{{workbook_namespace}}}sheet")
     }
-    if not {"Wire Wear", "ChartData"}.issubset(sheet_names):
+    if not ({"Wire Wear", "ChartData"} if required_sheets is None else set(required_sheets)).issubset(sheet_names):
         logger.warning("Wear upload %s is missing required worksheets", filename)
         raise MetadataValidationError(f"Invalid wear upload: {filename}")
 
@@ -192,6 +194,39 @@ async def _read_complete_cycle_uploads(
     return payloads
 
 
+def _require_wear_report_line(context, line_group: str, filename: str) -> None:
+    """Keep a report's real parent/branch identity ahead of engineering checks."""
+    selected = normalize_report_row({"line": line_group}, source="selected wear line")
+    if context.line and context.line != selected.line:
+        actual = "/".join(
+            value for value in (context.line, context.branch, context.track or context.direction)
+            if value
+        )
+        capability = (
+            " Use the TOV1050 Exception Report workflow for this route."
+            if context.line not in {"EAL", "TML"} else ""
+        )
+        raise MetadataValidationError(
+            f"Wear report context mismatch in {filename}: actual {actual}; "
+            f"selected line group {line_group}. Do not substitute EAL/TML for another route."
+            + capability
+        )
+    if selected.branch:
+        ensure_compatible_scopes([context, selected], source=f"{filename}: selected wear line")
+
+
+def _preflight_complete_cycle_report(filename: str, content: bytes, line_group: str) -> None:
+    workbook = load_report_preflight(content)
+    try:
+        context = read_report_context(workbook, filename)
+        ensure_compatible_scopes([context, filename_context(filename)], source=filename)
+        _require_wear_report_line(context, line_group, filename)
+    except ReportContextError as exc:
+        raise MetadataValidationError(f"Invalid wear report context in {filename}: {exc}") from exc
+    finally:
+        workbook.close()
+
+
 def _parse_complete_cycle_source(
     filename: str,
     content: bytes,
@@ -199,7 +234,21 @@ def _parse_complete_cycle_source(
     metadata=(),
 ) -> ParsedWearSource:
     try:
-        _wire_wear, chart_data = parse_exception_report(content)
+        _wire_wear, chart_data = parse_exception_report(content, filename=filename)
+        # ChartData can be the only identity source in a legacy workbook.
+        # Check it before segment detection or UP/DN measurement validation.
+        identities = {
+            (record.line, record.branch, record.track, record.section)
+            for record in chart_data
+        }
+        contexts = [
+            normalize_report_row(dict(zip(("line", "branch", "track", "section"), identity)), source="ChartData")
+            for identity in identities
+        ]
+        report_scope = ensure_compatible_scopes(contexts)
+        _require_wear_report_line(report_scope, line_group, filename)
+    except ReportContextError as exc:
+        raise MetadataValidationError(f"Invalid wear report context in {filename}: {exc}") from exc
     except _EXPECTED_WEAR_FORMAT_ERRORS as exc:
         logger.warning("Invalid wear upload %s", filename, exc_info=exc)
         raise MetadataValidationError(f"Invalid wear upload: {filename}") from exc
@@ -216,10 +265,43 @@ def _parse_complete_cycle_source(
             record.station_end,
         )
     ]
-    segments = detect_segments(line_group, filename, source_fields)
+    # Task codes can repeat on mainline and branches. Explicit report scope
+    # identifies the physical section; U1/D3 filename tokens only identify a task.
+    explicit_sections = {
+        normalize_section(line_group, record.section)
+        for record in chart_data if str(record.section or "").strip()
+    }
+    if line_group == "EAL" and report_scope.branch == "LMC":
+        explicit_sections.add("LMC")
+    if len(explicit_sections) > 1:
+        raise MetadataValidationError(f"Conflicting wear report sections in {filename}: {sorted(explicit_sections)}")
+    explicit_section = next(iter(explicit_sections), None)
+    if line_group == "EAL" and explicit_section in {"LMC", "RAC", "LOW S1"}:
+        if report_scope.direction not in {"UP", "DOWN"}:
+            raise MetadataValidationError(f"Branch wear report requires an explicit UP/DN track: {filename}")
+        direction = "UP" if report_scope.direction == "UP" else "DN"
+        segments = ("LOW S1",) if explicit_section == "LOW S1" else (f"{explicit_section} {direction}",)
+    else:
+        segments = detect_segments(line_group, filename, source_fields)
     source_section = section_for_segments(line_group, segments)
     measurements = []
     source_chainages = []
+    # Legacy measurement parsing discards blank wear rows. Coverage still
+    # reflects the complete uploaded chainage range, including those rows.
+    # Byte-only test doubles have no workbook; real uploads were ZIP-validated.
+    if zipfile.is_zipfile(io.BytesIO(content)):
+        workbook = load_report_preflight(content, sheet_names={"ChartData"})
+        try:
+            for row in sheet_records(workbook["ChartData"]):
+                value = next((value for key, value in row.items() if str(key).strip().lower() == "chainage"), None)
+                try:
+                    position = Decimal(str(value))
+                except (InvalidOperation, ValueError):
+                    continue
+                if position.is_finite():
+                    source_chainages.append(position)
+        finally:
+            workbook.close()
     for record in chart_data:
         track = str(record.track or "").strip().upper()
         raw_section = str(record.section or "").strip()
@@ -277,7 +359,10 @@ def _parse_complete_cycle_source(
             ) from exc
         measurements.append(measurement)
     if not measurements:
-        raise MetadataValidationError(f"No wear measurements found in {filename}")
+        raise MetadataValidationError(f"No valid wear measurements found in {filename}; check ChartData wear values")
+    from app.core.calculation.wear_report_identity import capture_legacy_identity
+    capture_legacy_identity(filename, line_group, report_scope, source_section, measurements,
+                            min(source_chainages), max(source_chainages))
     return ParsedWearSource(
         filename,
         ",".join(segments),
@@ -299,10 +384,12 @@ def _build_complete_cycle_preview(
         normalize_cycle_date(cycle_date)
     for filename, content in file_payloads:
         _validate_wear_zip_declarations(filename, content)
+        _preflight_complete_cycle_report(filename, content, line)
     metadata = load_line_metadata(_metadata_manager(line), line)
     resolution_index = build_measurement_resolution_index(line, metadata)
     sources = []
-    for filename, content in file_payloads:
+    for index, (filename, content) in enumerate(file_payloads):
+        wear_progress("parsing_reports", index, len(file_payloads), "files")
         sources.append(
             _parse_complete_cycle_source(
                 filename,
@@ -311,6 +398,7 @@ def _build_complete_cycle_preview(
                 metadata=resolution_index,
             )
         )
+    wear_progress("aggregating", len(sources), len(sources), "files")
     return build_cycle_preview(
         line_group=line,
         requested_cycle_date=cycle_date,
@@ -401,6 +489,8 @@ async def upload_wear(
     for f in files:
         try:
             file_bytes = await f.read()
+            if line:
+                _preflight_complete_cycle_report(f.filename or "", file_bytes, line.strip().upper())
             _, chart_data = parse_exception_report(file_bytes, filename=f.filename or '')
             all_chart_data.extend(chart_data)
         except ReportContextError as exc:
@@ -483,6 +573,8 @@ async def upload_combined(
     for f in files:
         try:
             file_bytes = await f.read()
+            if line:
+                _preflight_complete_cycle_report(f.filename or "", file_bytes, line.strip().upper())
             wire_wear, chart_data = parse_exception_report(file_bytes, filename=f.filename or '')
             all_wire_wear.extend(wire_wear)
             for rec in chart_data:

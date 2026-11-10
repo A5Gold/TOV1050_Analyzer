@@ -1,3 +1,4 @@
+import { runWireJob } from './wireJobs';
 import axios from 'axios';
 import type {
   ApiSuccessResponse,
@@ -156,12 +157,13 @@ const first = (record: Record<string, any>, ...keys: string[]) => {
 
 export const mapWireWearBusinessKey = (value: unknown): WearBusinessKey => {
   const record = asRecord(value);
-  const lineGroup = first(record, 'line_group', 'lineGroup') as 'EAL' | 'TML';
+  const lineGroup = first(record, 'line_group', 'lineGroup') as string;
   return {
     lineGroup,
-    lineClass: (first(record, 'line_class', 'lineClass') ?? lineGroup) as 'EAL' | 'LMC' | 'TML',
+    lineClass: (first(record, 'line_class', 'lineClass') ?? lineGroup) as string,
     cycleDate: String(first(record, 'cycle_date', 'cycleDate') ?? ''),
     tensionLength: String(first(record, 'tension_length', 'tensionLength') ?? ''),
+    seriesId: record.series_id ?? record.seriesId, namespace: record.namespace, sourceId: record.source_id ?? record.sourceId, branch: record.branch, statisticsMode: record.statistics_mode ?? record.statisticsMode,
   };
 };
 
@@ -185,7 +187,9 @@ export const mapWireWearCycleRecord = (value: unknown): WearCycleRecord => {
         toM: Number(first(record, 'to_m', 'toM') ?? 0),
       }];
   return {
-    key: mapWireWearBusinessKey(key ?? record),
+    editable: record.editable, matrixKey: record.matrix_key,
+    key: mapWireWearBusinessKey(key ? { ...record, ...asRecord(key) } : record),
+    seriesId: record.series_id ?? record.seriesId, namespace: record.namespace, sourceId: record.source_id ?? record.sourceId, branch: record.branch, statisticsMode: record.statistics_mode ?? record.statisticsMode,
     track: (first(record, 'track', 'track_name', 'trackName') ?? 'UP') as WearCycleRecord['track'],
     fromM: Number(first(record, 'from_m', 'fromM') ?? 0),
     toM: Number(first(record, 'to_m', 'toM') ?? 0),
@@ -213,6 +217,10 @@ export const mapWireWearCycleSegment = (value: unknown): WearCycleSegment => {
     acquisitionDates: Array.isArray(first(record, 'acquisition_dates', 'acquisitionDates')) ? first(record, 'acquisition_dates', 'acquisitionDates') : undefined,
     acquisitionDateFrom: first(record, 'acquisition_date_from', 'acquisitionDateFrom') ?? null,
     acquisitionDateTo: first(record, 'acquisition_date_to', 'acquisitionDateTo') ?? null,
+    uploadedRanges: Array.isArray(record.uploaded_ranges) ? record.uploaded_ranges.map((range: any) => ({ fromM: Number(range.from_m), toM: Number(range.to_m) })) : undefined,
+    expectedTensionLengths: Array.isArray(record.expected_tension_lengths) ? record.expected_tension_lengths : undefined,
+    detectedTensionLengths: Array.isArray(record.detected_tension_lengths) ? record.detected_tension_lengths : Array.isArray(record.expected_tension_lengths) ? record.expected_tension_lengths.filter((tl: string) => !(record.missing_tension_lengths ?? []).includes(tl)) : undefined,
+    missingTensionLengths: Array.isArray(record.missing_tension_lengths) ? record.missing_tension_lengths : undefined,
   };
 };
 
@@ -235,15 +243,17 @@ export const mapWireWearCyclePreview = (value: WireWearCyclePreview): WearCycleP
   const segments = first(record, 'segments') ?? [];
   const conflicts = first(record, 'conflicts') ?? [];
   return {
-    lineGroup: first(record, 'line_group', 'lineGroup') as 'EAL' | 'TML',
+    lineGroup: first(record, 'line_group', 'lineGroup') as string,
     lineClass: (first(record, 'line_class', 'lineClass')
-      ?? first(record, 'line_group', 'lineGroup')) as 'EAL' | 'LMC' | 'TML',
+      ?? first(record, 'line_group', 'lineGroup')) as string,
     cycleDate: String(first(record, 'cycle_date', 'cycleDate') ?? ''),
     records: Array.isArray(records) ? records.map(mapWireWearCycleRecord) : [],
     segments: Array.isArray(segments) ? segments.map(mapWireWearCycleSegment) : [],
     conflicts: Array.isArray(conflicts) ? conflicts.map(mapWireWearCycleConflict) : [],
     unresolved: Array.isArray(first(record, 'unresolved')) ? first(record, 'unresolved') : [],
     blockingReasons: Array.isArray(first(record, 'blocking_reasons', 'blockingReasons')) ? first(record, 'blocking_reasons', 'blockingReasons') : [],
+    namespace: record.namespace,
+    sourceContexts: record.source_contexts ?? record.sourceContexts ?? [],
     canSave: Boolean(first(record, 'can_save', 'canSave')),
     previewDigest: String(first(record, 'preview_digest', 'previewDigest') ?? ''),
     expectedDataVersion: Number(first(record, 'expected_data_version', 'expectedDataVersion') ?? 0),
@@ -271,10 +281,11 @@ export const mapWearRecordChangeToWire = (change: WearRecordChange): WireWearCha
 };
 
 export interface WearCyclePreviewOptions {
-  lineGroup: 'EAL' | 'TML';
-  lineClass?: 'EAL' | 'LMC' | 'TML';
+  lineGroup: string;
+  lineClass?: string;
   cycleDate?: string;
   acceptedConflictIds?: string[];
+  jobSessionId?: string;
 }
 
 /** Parse complete-cycle files without mutating the database. */
@@ -285,13 +296,10 @@ export const previewWearCycle = async (
   const formData = new FormData();
   files.forEach(file => formData.append('files', file));
   formData.append('line_group', options.lineGroup);
-  formData.append('line_class', options.lineClass ?? options.lineGroup);
   if (options.cycleDate) formData.append('cycle_date', options.cycleDate);
   formData.append('accepted_conflict_ids', JSON.stringify(options.acceptedConflictIds ?? []));
-  const response = await apiClient.post<WireWearCyclePreview>('/calculation/wear', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  });
-  return mapWireWearCyclePreview(response.data);
+  const value = await runWireJob<WireWearCyclePreview>('unified', 'preview', formData, options.jobSessionId);
+  return mapWireWearCyclePreview(value);
 };
 
 /** Commit a previously previewed cycle, guarded by digest and data version. */
@@ -305,17 +313,14 @@ export const saveWearCycle = async (
   const formData = new FormData();
   files.forEach(file => formData.append('files', file));
   formData.append('line_group', options.lineGroup);
-  formData.append('line_class', options.lineClass ?? options.lineGroup);
   formData.append('cycle_date', options.cycleDate ?? '');
   formData.append('accepted_conflict_ids', JSON.stringify(options.acceptedConflictIds ?? []));
   formData.append('expected_preview_digest', options.expectedPreviewDigest);
   formData.append('expected_data_version', String(options.expectedDataVersion));
-  const response = await apiClient.post<WireWearCycleSaveResponse>('/calculation/wear-records/cycles', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  });
-  const value = response.data;
+  const value = await runWireJob<WireWearCycleSaveResponse>('unified', 'save', formData, options.jobSessionId);
   return {
     cycleId: value.cycle_id,
+    namespace: value.namespace as string | undefined,
     lineGroup: value.line_group,
     lineClass: value.line_class ?? value.line_group,
     cycleDate: value.cycle_date,
@@ -499,10 +504,11 @@ export const mapWireWearMetadataCatalogItem = (value: WireWearMetadataCatalogIte
         toM: Number(record.to_m ?? record.toM ?? 0),
       }];
   return {
-    lineGroup: (record.line_group ?? record.lineGroup) as 'EAL' | 'TML',
+    lineGroup: (record.line_group ?? record.lineGroup) as string,
     lineClass: (record.line_class ?? record.lineClass
-      ?? record.line_group ?? record.lineGroup) as 'EAL' | 'LMC' | 'TML',
+      ?? record.line_group ?? record.lineGroup) as string,
     tensionLength: String(record.tension_length ?? record.tensionLength ?? ''),
+    matrixKey: record.matrix_key, seriesId: record.series_id, namespace: record.namespace, branch: record.branch, editable: record.editable, statisticsMode: record.statistics_mode,
     track: (record.track ?? 'UP') as 'UP' | 'DN' | 'Siding',
     fromM: Number(record.from_m ?? record.fromM ?? 0),
     toM: Number(record.to_m ?? record.toM ?? 0),
@@ -551,6 +557,7 @@ export const mapWireWearWorkbenchColumn = (value: Record<string, unknown>): Wear
   const mapped = mapWireWearMetadataCatalogItem(value);
   return {
     tensionLength: mapped.tensionLength,
+    matrixKey: value.matrix_key as string | undefined, seriesId: value.series_id as string | undefined, namespace: value.namespace as string | undefined, branch: value.branch as string | undefined, editable: value.editable as boolean | undefined, statisticsMode: value.statistics_mode as string | undefined,
     track: mapped.track,
     fromM: mapped.fromM,
     toM: mapped.toM,
@@ -561,6 +568,7 @@ export const mapWireWearWorkbenchColumn = (value: Record<string, unknown>): Wear
 
 export const mapWireWearLatestSummary = (value: Record<string, unknown>): WearLatestSummary => ({
   tensionLength: String(value.tension_length ?? value.tensionLength ?? ''),
+  matrixKey: value.matrix_key as string | undefined, seriesId: value.series_id as string | undefined, namespace: value.namespace as string | undefined, branch: value.branch as string | undefined, track: value.track as string | undefined, statisticsMode: value.statistics_mode as string | undefined,
   latestCycleDate: (value.latest_cycle_date ?? value.latestCycleDate ?? null) as string | null,
   latestAvgWearMin: (value.latest_avg_wear_min ?? value.latestAvgWearMin) == null ? null : Number(value.latest_avg_wear_min ?? value.latestAvgWearMin),
   latestWearPercentage: (value.latest_wear_percentage ?? value.latestWearPercentage) == null ? null : Number(value.latest_wear_percentage ?? value.latestWearPercentage),
@@ -572,12 +580,12 @@ export const mapWireWearLatestSummary = (value: Record<string, unknown>): WearLa
 });
 
 export const fetchWearMetadataPreview = async (
-  lineGroup: 'EAL' | 'TML',
+  lineGroup: string,
   tensionLength = '',
-  lineClass: 'EAL' | 'LMC' | 'TML' = lineGroup,
+  lineClass: string = lineGroup,
 ): Promise<{
-  lineGroup: 'EAL' | 'TML';
-  lineClass: 'EAL' | 'LMC' | 'TML';
+  lineGroup: string;
+  lineClass: string;
   catalog: WearMetadataCatalogItem[];
 }> => {
   const response = await apiClient.get<WireWearMetadataPreviewResponse>('/calculation/wear-records/metadata-preview', {
@@ -595,8 +603,8 @@ export const fetchWearMetadataPreview = async (
 };
 
 export const mapWireWearCycleWorkbench = (value: WireWearCycleWorkbenchResponse): WearCycleWorkbenchResponse => {
-  const lineGroup = (value.line_group ?? 'EAL') as 'EAL' | 'TML';
-  const lineClass = (value.line_class ?? lineGroup) as 'EAL' | 'LMC' | 'TML';
+  const lineGroup = (value.line_group ?? 'EAL') as string;
+  const lineClass = (value.data_scope === 'ALL' ? 'ALL' : value.line_class ?? lineGroup) as string;
   const matrixRows = (value.matrix_rows ?? []).map(row => ({
     cycleDate: row.cycle_date,
     values: { ...row.values },
@@ -606,6 +614,7 @@ export const mapWireWearCycleWorkbench = (value: WireWearCycleWorkbenchResponse)
   return {
     lineGroup,
     lineClass,
+    dataScope: value.data_scope, unifiedDataVersion: value.unified_data_version, dataVersions: value.data_versions,
     columns: (value.columns ?? []).map(mapWireWearWorkbenchColumn),
     matrixRows,
     latestSummary,
@@ -625,20 +634,21 @@ export const mapWireWearCycleWorkbench = (value: WireWearCycleWorkbenchResponse)
 
 export const exportWearCycleExcel = async (
   options: {
-    lineGroup?: 'EAL' | 'TML';
-    lineClass?: 'EAL' | 'LMC' | 'TML';
+    lineGroup?: string;
+    lineClass?: string;
     cycleDate?: string;
+    jobSessionId?: string;
+    cycleId?: number;
+    namespace?: string;
   } = {},
 ): Promise<Blob> => {
-  const response = await apiClient.get<Blob>('/calculation/wear-records/export.xlsx', {
-    responseType: 'blob',
-    params: {
-      line_group: options.lineGroup,
-      line_class: options.lineClass ?? options.lineGroup,
-      cycle_date: options.cycleDate,
-    },
-  });
-  return response.data;
+  const form = new FormData();
+  if (options.cycleId != null) form.append('cycle_id', String(options.cycleId));
+  if (options.namespace) form.append('namespace', options.namespace);
+  if (options.lineGroup) form.append('line_group', options.lineGroup);
+  if (options.lineClass ?? options.lineGroup) form.append('line_class', (options.lineClass ?? options.lineGroup)!);
+  if (options.cycleDate) form.append('cycle_date', options.cycleDate);
+  return runWireJob<Blob>('unified', 'export_saved', form, options.jobSessionId);
 };
 
 export const exportWearCycleSyncJson = async (
@@ -655,8 +665,8 @@ export const exportWearSyncJson = exportWearCycleSyncJson;
 
 export const fetchWearCycleWorkbench = async (
   params: {
-    lineGroup?: 'EAL' | 'TML';
-    lineClass?: 'EAL' | 'LMC' | 'TML';
+    lineGroup?: string;
+    lineClass?: string;
     tensionLengthQuery?: string;
     selectedTensionLength?: string;
     summaryOnly?: boolean;
@@ -858,6 +868,7 @@ export const fetchWireWearProjection = async (
     lineGroup: record.line_group,
     lineClass: record.line_class ?? record.line_group,
     tensionLength: record.tension_length,
+    seriesId: record.series_id, namespace: record.namespace, sourceId: record.source_id, branch: record.branch ?? record.section, statisticsMode: record.statistics_mode,
     track: record.track ?? null,
     fromM: record.from_m ?? null,
     toM: record.to_m ?? null,
@@ -887,10 +898,7 @@ export const fetchWireWearProjection = async (
     thresholdMm: response.data.threshold_mm,
     thresholdPercentage: response.data.threshold_percentage,
     horizonYears: response.data.horizon_years ?? response.data.years,
-    lineGroups: {
-      EAL: mapGroup(response.data.line_groups.EAL),
-      TML: mapGroup(response.data.line_groups.TML),
-    },
+    lineGroups: Object.fromEntries(Object.entries(response.data.line_groups ?? {}).map(([line, group]) => [line, mapGroup(group)])),
   };
 };
 
@@ -904,6 +912,7 @@ export const fetchWireWearRemainingLife = async (
     lineGroup: record.line_group,
     lineClass: record.line_class ?? record.line_group,
     tensionLength: record.tension_length,
+    seriesId: record.series_id, namespace: record.namespace, sourceId: record.source_id, branch: record.branch ?? record.section, statisticsMode: record.statistics_mode,
     track: record.track ?? null,
     fromM: record.from_m ?? null,
     toM: record.to_m ?? null,

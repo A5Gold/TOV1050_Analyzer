@@ -61,6 +61,8 @@ import type {
   WireWearSyncPreviewRow,
   WireWearSyncStatusFilter,
 } from './WireWearSyncPreviewTable';
+import { PARENT_LINES } from '../../config/lineCatalog';
+import { wearMatrixKey, wearColumnLabel } from './wearIdentity';
 
 type DialogState = {
   mode: 'add' | 'edit'
@@ -81,7 +83,7 @@ const newBatchRow = (): BatchAddRecordRow => ({
 });
 
 const lineGroupForClass = (lineClass: WireWearLineClass) => (
-  lineClass === 'TML' ? 'TML' : 'EAL'
+  ['LMC', 'ALL'].includes(lineClass) ? 'EAL' : lineClass
 );
 
 const filterTensionLengths = createFilterOptions<WearCycleWorkbenchResponse['catalog'][number]>({
@@ -94,7 +96,7 @@ const csvCell = (value: unknown) => {
   return `"${text.replace(/"/g, '""')}"`;
 };
 
-const WearRecordsPanel: React.FC = () => {
+const LegacyWearRecordsPanel: React.FC = () => {
   const store = useWearRecordsStore();
   const {
     cycleWorkbench,
@@ -208,9 +210,14 @@ const WearRecordsPanel: React.FC = () => {
     [cycleWorkbench?.columns, cycleWorkbench?.summaryOnly],
   );
   const records = cycleWorkbench?.records ?? [];
-  const catalog = React.useMemo(() => cycleWorkbench?.catalog ?? [], [cycleWorkbench?.catalog]);
+  const readOnly = activeLineClass === 'ALL' || records.some(record => record.namespace === 'tov1050' || record.editable === false) || !['EAL', 'LMC', 'TML'].includes(activeLineClass);
+  const catalog = React.useMemo(() => {
+    const items = new Map((cycleWorkbench?.catalog ?? []).map(item => [wearMatrixKey(item), item]));
+    for (const column of cycleWorkbench?.columns ?? []) if (column.matrixKey || column.seriesId) items.set(wearMatrixKey(column), { ...column, lineGroup: selectedLineGroup, lineClass: activeLineClass });
+    return [...items.values()];
+  }, [cycleWorkbench?.catalog, cycleWorkbench?.columns, selectedLineGroup, activeLineClass]);
   const selectedCatalogItem = React.useMemo(
-    () => catalog.find(item => item.tensionLength === selectedTensionLength) ?? null,
+    () => catalog.find(item => wearMatrixKey(item) === selectedTensionLength) ?? null,
     [catalog, selectedTensionLength],
   );
   const rows = React.useMemo(() => {
@@ -225,10 +232,11 @@ const WearRecordsPanel: React.FC = () => {
         row = { cycleDate: change.key.cycleDate, values: {} };
         result.push(row);
       }
-      row.values[change.key.tensionLength] = change.avgWearMin;
+      const record = cycleWorkbench?.records.find(item => item.key.cycleDate === change.key.cycleDate && item.key.tensionLength === change.key.tensionLength && item.key.lineClass === change.key.lineClass);
+      row.values[record ? wearMatrixKey({ ...record, tensionLength: record.key.tensionLength }) : change.key.tensionLength] = change.avgWearMin;
     }
     return result.sort((a, b) => b.cycleDate.localeCompare(a.cycleDate));
-  }, [committedSnapshot, pendingChanges]);
+  }, [committedSnapshot, pendingChanges, cycleWorkbench?.records]);
   const newCycleDates = React.useMemo(() => {
     const committedDates = new Set((committedSnapshot?.matrixRows ?? []).map(row => row.cycleDate));
     return new Set(
@@ -236,7 +244,7 @@ const WearRecordsPanel: React.FC = () => {
         .filter(change => change.kind === 'add' && !committedDates.has(change.key.cycleDate))
         .map(change => change.kind === 'add' ? change.key.cycleDate : ''),
     );
-  }, [committedSnapshot, pendingChanges]);
+  }, [committedSnapshot, pendingChanges, cycleWorkbench?.records]);
 
   const importRows = React.useMemo<ExcelImportPreviewRow[]>(() => {
     if (!historicalPreview) return [];
@@ -425,7 +433,8 @@ const WearRecordsPanel: React.FC = () => {
         const values = { ...row.values };
         pendingChanges.forEach(change => {
           if (change.kind === 'delete_cell' && change.key.cycleDate === row.cycleDate) {
-            values[change.key.tensionLength] = null;
+            const record = findRecord(change.key.cycleDate, change.key.tensionLength);
+            values[record ? wearMatrixKey({ ...record, tensionLength: record.key.tensionLength }) : change.key.tensionLength] = null;
           }
         });
         return { ...row, values };
@@ -477,19 +486,18 @@ const WearRecordsPanel: React.FC = () => {
             loadCycleWorkbench({ lineGroup, lineClass, summaryOnly: false });
           }}
         >
-          <MenuItem value="EAL">EAL</MenuItem>
-          <MenuItem value="LMC">LMC</MenuItem>
-          <MenuItem value="TML">TML</MenuItem>
+          {PARENT_LINES.map(line => <MenuItem key={line} value={line === 'EAL' ? 'ALL' : line}>{line}</MenuItem>)}
+          <MenuItem value="EAL">EAL · Mainline</MenuItem><MenuItem value="LMC">EAL · LMC</MenuItem>
         </TextField>
         <Autocomplete
           size="small"
           options={catalog}
           value={selectedCatalogItem}
           filterOptions={filterTensionLengths}
-          getOptionLabel={option => option.tensionLength}
-          isOptionEqualToValue={(option, value) => option.tensionLength === value.tensionLength}
+          getOptionLabel={wearColumnLabel}
+          isOptionEqualToValue={(option, value) => wearMatrixKey(option) === wearMatrixKey(value)}
           onChange={(_event, value) => {
-            const tensionLength = value?.tensionLength ?? null;
+            const tensionLength = value ? wearMatrixKey(value) : null;
             setSelectedTensionLength(tensionLength);
             void loadCycleWorkbench({
               lineGroup: selectedLineGroup,
@@ -507,16 +515,17 @@ const WearRecordsPanel: React.FC = () => {
           )}
           sx={{ width: { xs: '100%', sm: 280 } }}
         />
-        <Button variant="contained" startIcon={<AddIcon />} onClick={openBatch} disabled={isLoading}>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={openBatch} disabled={isLoading || readOnly}>
           Add Records
         </Button>
-        <Button variant="outlined" startIcon={<UploadFileIcon />} onClick={() => setImportOpen(true)} disabled={isLoading}>
+        <Button variant="outlined" startIcon={<UploadFileIcon />} onClick={() => setImportOpen(true)} disabled={isLoading || readOnly}>
           Import Excel
         </Button>
         <Box sx={{ flex: 1 }} />
         <Button
           variant="outlined"
           startIcon={<StorageIcon />}
+          disabled={readOnly}
           onClick={event => setDatabaseAnchor(event.currentTarget)}
           aria-haspopup="menu"
           aria-expanded={Boolean(databaseAnchor)}
@@ -533,6 +542,7 @@ const WearRecordsPanel: React.FC = () => {
       </Stack>
     </Paper>
 
+    {readOnly && <Typography variant="body2" color="text.secondary">{activeLineClass === 'ALL' ? '跨分支總覽；選擇單一分支以編輯。' : '來源報表紀錄為唯讀；可查閱矩陣及匯出 Excel。編輯、匯入及資料套件同步暫不適用。'}</Typography>}
     {error && !commitErrors.length && <Alert severity="error">{error}</Alert>}
     <Box>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems={{ sm: 'center' }} sx={{ mb: 1 }}>
@@ -559,6 +569,8 @@ const WearRecordsPanel: React.FC = () => {
         selectedTensionLength={selectedTensionLength}
         pendingChanges={pendingChanges}
         newCycleDates={newCycleDates}
+        readOnly={readOnly}
+        recordMatrixKeys={Object.fromEntries(records.map(record => [`${record.key.cycleDate}:${record.key.tensionLength}`, record.matrixKey ?? record.key.tensionLength]))}
         onAdd={openAdd}
         onEdit={openEdit}
         onDeleteCell={(cycleDate, tensionLength) => setDeleting({ kind: 'cell', cycleDate, tensionLength })}
@@ -714,4 +726,4 @@ const WearRecordsPanel: React.FC = () => {
   </Stack>;
 };
 
-export default WearRecordsPanel;
+export default LegacyWearRecordsPanel;

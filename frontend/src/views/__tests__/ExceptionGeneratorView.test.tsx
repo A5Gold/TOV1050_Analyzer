@@ -34,55 +34,40 @@ describe('ExceptionGeneratorView Multi-Tab', () => {
     useAnalysisStore.getState().resetAnalysisSessions();
   });
   
-  test('renders initial empty state', () => {
-    render(<ExceptionGeneratorView />);
-    expect(screen.getByText('No Active Analysis')).toBeInTheDocument();
-    expect(screen.getByText('Start New Analysis')).toBeInTheDocument();
+  test('opens one usable idle workspace under StrictMode', () => {
+    render(<React.StrictMode><ExceptionGeneratorView /></React.StrictMode>);
+    expect(screen.getByRole('heading', { name: 'Input Configuration' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Analysis results placeholder' })).toHaveAttribute('aria-busy', 'false');
+    expect(useAnalysisStore.getState().analysisSessions).toHaveLength(1);
+    expect(screen.queryByText('No Active Analysis')).not.toBeInTheDocument();
   });
 
-  test('adds a new tab when clicking Start New Analysis', () => {
+  test('adds tabs and preserves the first configuration when switching', () => {
     render(<ExceptionGeneratorView />);
-    
-    const startBtn = screen.getByText('Start New Analysis');
-    fireEvent.click(startBtn);
-
-    // Should see Tab Label "Analysis 1"
-    expect(screen.getByText('Analysis 1')).toBeInTheDocument();
-    
-    // Should see Config Form
-    expect(screen.getByText('Configuration')).toBeInTheDocument();
-  });
-
-  test('adds multiple tabs and switches between them', () => {
-    render(<ExceptionGeneratorView />);
-    
-    // Add Tab 1
-    fireEvent.click(screen.getByText('Start New Analysis'));
-    expect(screen.getByText('Analysis 1')).toBeInTheDocument();
-
-    // Add Tab 2
-    fireEvent.click(screen.getByText('New Analysis'));
-    expect(screen.getByText('Analysis 2')).toBeInTheDocument();
-
-    // Verify Tab 2 is active (should be bold or have specific style, but we check content logic)
-    // Both tabs present
+    fireEvent.change(screen.getByLabelText('Task Number (Optional)'), { target: { value: 'TASK-1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'New Analysis' }));
     expect(screen.getAllByRole('tab')).toHaveLength(2);
+    expect(screen.getByLabelText('Task Number (Optional)')).toHaveValue('');
+    fireEvent.click(screen.getByRole('tab', { name: /Analysis 1/ }));
+    expect(screen.getByLabelText('Task Number (Optional)')).toHaveValue('TASK-1');
   });
 
-  test('closes a tab', () => {
+  test('closing the last tab creates another usable blank workspace', () => {
     render(<ExceptionGeneratorView />);
-    
-    // Add Tab 1
-    fireEvent.click(screen.getByText('Start New Analysis'));
-    
-    // Find Close Button (it's inside the tab)
-    const tab1 = screen.getByText('Analysis 1').closest('button');
-    // Note: The close icon is a separate span inside the label, but we can search for the icon or use within
-    // Our implementation: <CloseIcon ... /> inside the label
-    
-    // Since we can't easily select the Close Icon by text, let's look for testid or similar if added, 
-    // or just assume the click on the icon wrapper works.
-    // In real testing we might add data-testid to the close button.
+    const previous = useAnalysisStore.getState().activeAnalysisTabId;
+    fireEvent.click(screen.getByLabelText('Close Analysis 1'));
+    expect(useAnalysisStore.getState().analysisSessions).toHaveLength(1);
+    expect(useAnalysisStore.getState().activeAnalysisTabId).not.toBe(previous);
+    expect(screen.getByRole('region', { name: 'Analysis results placeholder' })).toBeVisible();
+  });
+
+  test('reset returns to a blank workspace', () => {
+    vi.spyOn(window, 'confirm').mockReturnValueOnce(true);
+    render(<ExceptionGeneratorView />);
+    fireEvent.click(screen.getByRole('button', { name: 'New Analysis' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reset All' }));
+    expect(useAnalysisStore.getState().analysisSessions).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: 'Input Configuration' })).toBeVisible();
   });
 });
 
@@ -120,6 +105,8 @@ test('disables the visible action while analysis is pending and restores it on f
   render(<ExceptionGeneratorView />);
   fireEvent.click(screen.getByRole('button', { name: 'Start Analysis' }));
   expect(screen.getByRole('button', { name: 'Analyzing...' })).toBeDisabled();
+  expect(screen.queryByLabelText('Analysis results placeholder')).not.toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Analysis results working' })).toHaveAttribute('aria-busy', 'true');
   expect(screen.getByLabelText('Task Number (Optional)')).toBeDisabled();
   expect(screen.getByLabelText('Station Start')).toBeDisabled();
   expect(screen.getByLabelText('Station End')).toBeDisabled();
@@ -198,4 +185,46 @@ test('offers original data overview at import with explicit raw mode', async () 
   await waitFor(() => expect(apiClient.post).toHaveBeenCalledWith('/analysis/jobs', expect.objectContaining({
     analysis_mode: 'raw_overview', chart_data_mode: 'raw',
   }), { timeout: 30_000 }));
+});
+
+test('selects distinct TOV640 runs sharing a task code and sends legacy direction', async () => {
+  vi.clearAllMocks();
+  useAnalysisStore.getState().resetAnalysisSessions();
+  useAnalysisStore.getState().addAnalysisSession(createSession('legacy-run'));
+  render(<ExceptionGeneratorView />);
+  const quick = screen.getByRole('combobox', { name: 'Quick select run (TOV640 / TOV1050)' });
+  fireEvent.change(quick, { target: { value: 'EAL' } });
+  fireEvent.keyDown(quick, { key: 'ArrowDown' });
+  fireEvent.click(await screen.findByRole('option', { name: 'EAL · U2 · UT · Mainline · FOT → TAP' }));
+  expect(useAnalysisStore.getState().analysisSessions[0]).toMatchObject({
+    line: 'EAL', taskNo: 'U2', track: 'UP', section: 'Mainline', stationStart: 'FOT', stationEnd: 'TAP',
+  });
+  fireEvent.change(quick, { target: { value: 'RAC U' } });
+  fireEvent.keyDown(quick, { key: 'ArrowDown' });
+  fireEvent.click(await screen.findByRole('option', { name: 'EAL · RAC U · UT · RAC · RAC → RAC' }));
+  expect(useAnalysisStore.getState().analysisSessions[0]).toMatchObject({
+    line: 'EAL', taskNo: 'RAC U', track: 'UP', section: 'RAC', stationStart: 'RAC', stationEnd: 'RAC',
+  });
+  expect(screen.getByText('TOV640 · Task Code NS3')).toBeInTheDocument();
+  vi.mocked(apiClient.post).mockResolvedValueOnce({ data: ready });
+  vi.mocked(apiClient.get).mockResolvedValueOnce({ data: result });
+  fireEvent.click(screen.getByRole('button', { name: 'Start Analysis' }));
+  await waitFor(() => expect(apiClient.post).toHaveBeenCalledWith('/analysis/jobs', expect.objectContaining({
+    line: 'EAL', track: 'UP', section: 'RAC', task_no: 'RAC U',
+  }), { timeout: 30_000 }));
+}, 15000);
+
+test('shows unsupported SIL suggestions disabled without making them analysis options', async () => {
+  vi.clearAllMocks();
+  useAnalysisStore.getState().resetAnalysisSessions();
+  useAnalysisStore.getState().addAnalysisSession(createSession('unsupported-run'));
+  render(<ExceptionGeneratorView />);
+  const quick = screen.getByRole('combobox', { name: 'Quick select run (TOV640 / TOV1050)' });
+  fireEvent.change(quick, { target: { value: 'SIL' } });
+  fireEvent.keyDown(quick, { key: 'ArrowDown' });
+  const unsupported = await screen.findAllByRole('option', { name: /^SIL ·/ });
+  expect(unsupported).toHaveLength(2);
+  expect(unsupported.every(option => option.getAttribute('aria-disabled') === 'true')).toBe(true);
+  expect(useAnalysisStore.getState().analysisSessions[0].line).toBe('TWL');
+  expect(apiClient.post).not.toHaveBeenCalled();
 });

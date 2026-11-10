@@ -35,6 +35,24 @@ from app.core.calculation.wear_tl_scope import (
 client = TestClient(app)
 
 
+def test_tov640_source_range_includes_chainage_with_blank_wear():
+    from app.api.endpoints.calculation import _parse_complete_cycle_source
+    workbook = Workbook()
+    workbook.active.title = 'Wire Wear'
+    workbook.active.append(['ID', 'Run Date', 'Tension Length'])
+    sheet = workbook.create_sheet('ChartData')
+    sheet.append(['task_run_date', 'line', 'track', 'Section', 'task_no', 'Chainage', 'Tension Length', 'wear_min'])
+    for position, wear in [(0, None), (50, 11), (100, None)]:
+        sheet.append(['2026-09-07', 'EAL', 'UP', 'Mainline', 'U1', position, '1', wear])
+    content = io.BytesIO()
+    workbook.save(content)
+    source = _parse_complete_cycle_source('20260907_EAL_U1_Exception_Report.xlsx', content.getvalue(), 'EAL',
+        (MetadataInterval('1', 'UP', Decimal('0'), Decimal('100'), 'EAL UP'),))
+    assert source.from_m == 0
+    assert source.to_m == 100
+    assert len(source.measurements) == 1
+
+
 def _complete_cycle_preview(cycle_date="2026-05-28"):
     record = AggregatedWearRecord(
         key=BusinessKey("EAL", date.fromisoformat(cycle_date), "28"),
@@ -186,7 +204,7 @@ def test_complete_cycle_source_skips_blank_tl_but_preserves_source_range(monkeyp
     monkeypatch.setattr(
         calculation_endpoint,
         "parse_exception_report",
-        lambda _content: ([], rows),
+        lambda _content, **_kwargs: ([], rows),
     )
 
     source = calculation_endpoint._parse_complete_cycle_source(
@@ -224,7 +242,7 @@ def test_complete_cycle_source_preserves_combined_segment_membership_without_cop
             overlap=None,
         ),
     ]
-    monkeypatch.setattr(calculation_endpoint, "parse_exception_report", lambda _content: ([], rows))
+    monkeypatch.setattr(calculation_endpoint, "parse_exception_report", lambda _content, **_kwargs: ([], rows))
 
     source = calculation_endpoint._parse_complete_cycle_source(
         "20260511_TML_D5-D3_TUM-HUH_Exception_Report.xlsx",
@@ -248,7 +266,7 @@ def test_complete_cycle_source_maps_compound_raw_tl_by_unique_chainage(monkeypat
         tension_length="M07,M05", chainage=115.0, wear_min=11.4,
         track_type="Tangent", overlap="Y",
     )]
-    monkeypatch.setattr(calculation_endpoint, "parse_exception_report", lambda _content: ([], rows))
+    monkeypatch.setattr(calculation_endpoint, "parse_exception_report", lambda _content, **_kwargs: ([], rows))
     metadata = (
         MetadataInterval("M05", "DN", Decimal("100"), Decimal("120"), "TML DN"),
         MetadataInterval("M07", "DN", Decimal("120.1"), Decimal("140"), "TML DN"),
@@ -358,7 +376,7 @@ def test_complete_cycle_source_resolves_section_specific_primary_tl(
             overlap="Y",
         )
     ]
-    monkeypatch.setattr(calculation_endpoint, "parse_exception_report", lambda _content: ([], rows))
+    monkeypatch.setattr(calculation_endpoint, "parse_exception_report", lambda _content, **_kwargs: ([], rows))
 
     source = calculation_endpoint._parse_complete_cycle_source(
         filename, b"source", line_group, metadata=metadata
@@ -376,7 +394,7 @@ def test_complete_cycle_source_falls_back_to_detected_segment_when_section_is_bl
         tension_length="70,L02", chainage=130170.25, wear_min=11.4,
         track_type="Tangent", overlap="Y",
     )]
-    monkeypatch.setattr(calculation_endpoint, "parse_exception_report", lambda _content: ([], rows))
+    monkeypatch.setattr(calculation_endpoint, "parse_exception_report", lambda _content, **_kwargs: ([], rows))
 
     source = calculation_endpoint._parse_complete_cycle_source(
         "20260617_EAL_D3_Exception_Report.xlsx",
@@ -395,31 +413,28 @@ def test_complete_cycle_source_falls_back_to_detected_segment_when_section_is_bl
     assert source.measurements[0].tension_length == "70"
 
 
-def test_complete_cycle_source_rejects_report_section_that_conflicts_with_segment(monkeypatch):
+@pytest.mark.parametrize(("task", "track", "section", "expected_segment"), [
+    ("D3", "DN", "LMC", "LMC DN"),
+    ("U1", "UP", "LMC", "LMC UP"),
+    ("U1", "UP", "RAC", "RAC UP"),
+])
+def test_complete_cycle_source_explicit_branch_takes_precedence_over_task_code(monkeypatch, task, track, section, expected_segment):
     import app.api.endpoints.calculation as calculation_endpoint
 
     rows = [ChartDataRecord(
-        task_run_date="2026-06-17", line="EAL", track="DN", section="LMC",
-        task_no="D3", station_start="START", station_end="END",
-        tension_length="L02", chainage=130170.25, wear_min=11.4,
+        task_run_date="2026-06-17", line="EAL", track=track, section=section,
+        task_no=task, station_start="START", station_end="END",
+        tension_length="L02" if section == "LMC" else "28", chainage=130170.25, wear_min=11.4,
         track_type="Tangent", overlap=None,
     )]
-    monkeypatch.setattr(calculation_endpoint, "parse_exception_report", lambda _content: ([], rows))
-
-    with pytest.raises(
-        calculation_endpoint.MetadataValidationError,
-        match=r"section LMC.*source segments.*D3.*Mainline",
-    ):
-        calculation_endpoint._parse_complete_cycle_source(
-            "20260617_EAL_D3_Exception_Report.xlsx",
-            b"source",
-            "EAL",
-            metadata=(
-                MetadataInterval(
-                    "L02", "DN", Decimal("130100"), Decimal("130200"), "LMC DN", "LMC"
-                ),
-            ),
-        )
+    monkeypatch.setattr(calculation_endpoint, "parse_exception_report", lambda _content, **_kwargs: ([], rows))
+    source = calculation_endpoint._parse_complete_cycle_source(
+        f"20260617_EAL_{task}_Exception_Report.xlsx", b"source", "EAL",
+        metadata=(MetadataInterval(rows[0].tension_length, track, Decimal("130100"),
+            Decimal("130200"), expected_segment, section),),
+    )
+    assert source.segment_name == expected_segment
+    assert source.measurements[0].tension_length == rows[0].tension_length
 
 
 def test_complete_cycle_preview_groups_measurement_metadata_once_for_all_files(monkeypatch):
@@ -436,7 +451,7 @@ def test_complete_cycle_preview_groups_measurement_metadata_once_for_all_files(m
         calls["group"] += 1
         return original_group(*args, **kwargs)
 
-    def parsed_rows(content):
+    def parsed_rows(content, **_kwargs):
         task_no = content.decode("ascii")
         rows = [ChartDataRecord(
             task_run_date="2026-06-17", line="EAL", track="UP", section="Mainline",
@@ -448,6 +463,7 @@ def test_complete_cycle_preview_groups_measurement_metadata_once_for_all_files(m
 
     monkeypatch.setattr(metadata_module, "_group_intervals_by_tl", counted_group)
     monkeypatch.setattr(calculation_endpoint, "_validate_wear_zip_declarations", lambda *_args: None)
+    monkeypatch.setattr(calculation_endpoint, "_preflight_complete_cycle_report", lambda *_args: None)
     monkeypatch.setattr(calculation_endpoint, "_metadata_manager", lambda _line: object())
     monkeypatch.setattr(calculation_endpoint, "load_line_metadata", lambda *_args: metadata)
     monkeypatch.setattr(calculation_endpoint, "parse_exception_report", parsed_rows)
@@ -486,7 +502,7 @@ def test_complete_cycle_source_excludes_siding_primary_without_losing_mainline_r
         )
         for index, (tension_length, chainage) in enumerate((("1", 110), ("X1", 130)))
     ]
-    monkeypatch.setattr(calculation_endpoint, "parse_exception_report", lambda _content: ([], rows))
+    monkeypatch.setattr(calculation_endpoint, "parse_exception_report", lambda _content, **_kwargs: ([], rows))
 
     source = calculation_endpoint._parse_complete_cycle_source(
         "20260617_EAL_U1_Exception_Report.xlsx",
@@ -518,7 +534,7 @@ def test_complete_cycle_source_rejects_unknown_primary_with_actionable_context(m
         track_type="Tangent",
         overlap=None,
     )]
-    monkeypatch.setattr(calculation_endpoint, "parse_exception_report", lambda _content: ([], rows))
+    monkeypatch.setattr(calculation_endpoint, "parse_exception_report", lambda _content, **_kwargs: ([], rows))
 
     with pytest.raises(calculation_endpoint.MetadataValidationError) as exc_info:
         calculation_endpoint._parse_complete_cycle_source(
@@ -565,11 +581,12 @@ def test_complete_cycle_preview_uses_full_source_for_resolution_and_split_canoni
         track_type="Tangent", overlap="Y",
     )]
     monkeypatch.setattr(calculation_endpoint, "_validate_wear_zip_declarations", lambda *_args: None)
+    monkeypatch.setattr(calculation_endpoint, "_preflight_complete_cycle_report", lambda *_args: None)
     monkeypatch.setattr(
         calculation_endpoint, "_metadata_manager", lambda _line: SourceMetadataManager()
     )
     monkeypatch.setattr(
-        calculation_endpoint, "parse_exception_report", lambda _content: ([], rows)
+        calculation_endpoint, "parse_exception_report", lambda _content, **_kwargs: ([], rows)
     )
 
     preview = calculation_endpoint._build_complete_cycle_preview(
@@ -596,7 +613,7 @@ def test_complete_cycle_source_reports_file_raw_tl_track_and_chainage_on_ambiguo
         tension_length="M21,MX9", chainage=84160.75, wear_min=11.4,
         track_type="Tangent", overlap=None,
     )]
-    monkeypatch.setattr(calculation_endpoint, "parse_exception_report", lambda _content: ([], rows))
+    monkeypatch.setattr(calculation_endpoint, "parse_exception_report", lambda _content, **_kwargs: ([], rows))
     metadata = (
         MetadataInterval("M21", "DN", Decimal("84054"), Decimal("84625.9"), "TML DN"),
         MetadataInterval("MX9", "DN", Decimal("84137.9"), Decimal("84160.95"), "TML DN"),
@@ -646,7 +663,7 @@ def test_upload_wear_maps_invalid_parser_exception_to_422_with_filename(monkeypa
     monkeypatch.setattr(
         calculation_endpoint,
         "parse_exception_report",
-        lambda _content: (_ for _ in ()).throw(zipfile.BadZipFile("invalid archive")),
+        lambda _content, **_kwargs: (_ for _ in ()).throw(zipfile.BadZipFile("invalid archive")),
     )
     with TestClient(app, raise_server_exceptions=False) as error_client:
         response = error_client.post(
@@ -699,7 +716,7 @@ def test_upload_wear_rejects_real_xlsx_missing_required_worksheet_before_parse(m
     monkeypatch.setattr(calculation_endpoint, "_metadata_manager", lambda _line: object())
     monkeypatch.setattr(calculation_endpoint, "load_line_metadata", lambda _manager, _line: ())
 
-    def parser_spy(_content):
+    def parser_spy(_content, **_kwargs):
         parser_calls.append(True)
         raise RuntimeError("parser must not inspect a structurally invalid workbook")
 
@@ -724,7 +741,7 @@ def test_upload_wear_leaves_unexpected_parser_exception_as_500(monkeypatch):
     monkeypatch.setattr(
         calculation_endpoint,
         "parse_exception_report",
-        lambda _content: (_ for _ in ()).throw(RuntimeError("unexpected parser defect")),
+        lambda _content, **_kwargs: (_ for _ in ()).throw(RuntimeError("unexpected parser defect")),
     )
     with TestClient(app, raise_server_exceptions=False) as error_client:
         response = error_client.post(
@@ -745,7 +762,7 @@ def test_upload_wear_leaves_generic_parser_errors_as_500(monkeypatch, parser_err
     monkeypatch.setattr(calculation_endpoint, "_metadata_manager", lambda _line: object())
     monkeypatch.setattr(calculation_endpoint, "load_line_metadata", lambda _manager, _line: ())
 
-    def fail_parser(_content):
+    def fail_parser(_content, **_kwargs):
         raise parser_error
 
     monkeypatch.setattr(calculation_endpoint, "parse_exception_report", fail_parser)
@@ -780,8 +797,8 @@ def test_complete_cycle_upload_limits_are_desktop_safe():
     import app.api.endpoints.calculation as calculation_endpoint
 
     assert calculation_endpoint.MAX_WEAR_UPLOAD_FILES == 24
-    assert calculation_endpoint.MAX_WEAR_FILE_BYTES == 32 * 1024 * 1024
-    assert calculation_endpoint.MAX_WEAR_TOTAL_BYTES == 128 * 1024 * 1024
+    assert calculation_endpoint.MAX_WEAR_FILE_BYTES == 256 * 1024 * 1024
+    assert calculation_endpoint.MAX_WEAR_TOTAL_BYTES == 512 * 1024 * 1024
     assert calculation_endpoint.MAX_WEAR_ZIP_UNCOMPRESSED_BYTES == 512 * 1024 * 1024
     assert calculation_endpoint.MAX_WEAR_ZIP_COMPRESSION_RATIO == 100.0
     assert calculation_endpoint.MAX_WEAR_ARCHIVE_MEMBERS == 2048
@@ -961,7 +978,7 @@ def test_health_endpoint():
 def test_app_health_endpoint_includes_expected_version():
     resp = client.get('/api/health')
     assert resp.status_code == 200
-    assert resp.json() == {'status': 'ok', 'version': '2.0.0'}
+    assert resp.json() == {'status': 'ok', 'version': '2.0.1'}
 
 
 def test_upload_endpoint_no_files():
@@ -1069,6 +1086,7 @@ def test_upload_wear_partitions_dedupe_and_metadata_lookup_by_identity(monkeypat
             }])
 
     monkeypatch.setattr(calculation_endpoint, 'parse_exception_report', fake_parse_exception_report)
+    monkeypatch.setattr(calculation_endpoint, '_preflight_complete_cycle_report', lambda *_args: None)
     monkeypatch.setattr(calculation_endpoint, 'MetadataManager', FakeMetadataManager)
 
     response = client.post(

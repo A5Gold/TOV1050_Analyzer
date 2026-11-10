@@ -515,7 +515,7 @@ def test_missing_segments_unknown_segments_and_unresolved_tls_block_save():
     assert preview.can_save is False
 
 
-def test_missing_expected_segment_is_diagnostic_but_allows_partial_save():
+def test_unuploaded_segment_does_not_warn_or_block_partial_save():
     sources = complete_sources("TML")[:-1]
     preview = build_cycle_preview(
         line_group="TML",
@@ -524,7 +524,7 @@ def test_missing_expected_segment_is_diagnostic_but_allows_partial_save():
         metadata=metadata_for_a(),
         accepted_conflict_ids=set(),
     )
-    assert preview.blocking_reasons == ("segment_missing",)
+    assert preview.blocking_reasons == ()
     assert preview.records
     assert preview.can_save is True
 
@@ -579,7 +579,7 @@ def test_coverage_below_100_percent_is_advisory_when_all_segments_are_present():
         ),
         accepted_conflict_ids=set(),
     )
-    assert tuple(item.segment_name for item in preview.segments) == EXPECTED_SEGMENTS["TML"]
+    assert tuple(item.segment_name for item in preview.segments) == ("Mainline UP", "Mainline DN")
     assert any(item.coverage_percentage < 100 for item in preview.segments)
     assert preview.can_save is True
 

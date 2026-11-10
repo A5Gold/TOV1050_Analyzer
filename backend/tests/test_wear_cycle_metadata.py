@@ -771,10 +771,38 @@ def test_resolve_canonical_tl_rejects_unknown_reversed_and_nonfinite_ranges():
         )
 
 
-def test_build_segment_coverage_always_returns_expected_order_and_missing_diagnostics():
-    result = build_segment_coverage("EAL", (), ())
-    assert tuple(item.segment_name for item in result) == EXPECTED_SEGMENTS["EAL"]
-    assert all(item == SegmentCoverage(item.segment_name, False, 0.0, ("segment_missing",), (), ()) for item in result)
+def test_build_segment_coverage_unuploaded_segments_are_not_missing():
+    assert build_segment_coverage("EAL", (), ()) == ()
+
+
+def test_upload_coverage_merges_same_context_and_keeps_discontinuous_ranges():
+    intervals = (
+        MetadataInterval('1', 'UP', Decimal('0'), Decimal('100'), 'UP'),
+        MetadataInterval('2', 'UP', Decimal('200'), Decimal('300'), 'UP'),
+        MetadataInterval('3', 'UP', Decimal('400'), Decimal('500'), 'UP'),
+    )
+    sources = (
+        _source('U1', 'first.xlsx', '0', '100', _measurement('1')),
+        _source('U2', 'second.xlsx', '50', '100'),
+        _source('U3', 'third.xlsx', '450', '460', _measurement('3', chainage='455')),
+    )
+    coverage = build_segment_coverage('EAL', sources, intervals)
+    assert len(coverage) == 1
+    assert coverage[0].segment_name == 'Mainline UP'
+    assert coverage[0].expected_tension_lengths == ('1', '3')
+    assert coverage[0].missing_tension_lengths == ()
+    assert coverage[0].coverage_percentage == 100
+    assert [(item.from_m, item.to_m) for item in coverage[0].uploaded_ranges] == [(Decimal('0'), Decimal('100')), (Decimal('450'), Decimal('460'))]
+
+
+def test_upload_coverage_does_not_fill_disjoint_metadata_envelope():
+    intervals = (
+        MetadataInterval('1', 'UP', Decimal('0'), Decimal('100'), 'UP'),
+        MetadataInterval('1', 'UP', Decimal('400'), Decimal('500'), 'UP'),
+    )
+    coverage = build_segment_coverage('EAL', (_source('U1', 'gap.xlsx', '200', '300'),), intervals)[0]
+    assert coverage.expected_tension_lengths == ()
+    assert coverage.diagnostic_gaps == ('metadata_denominator_empty',)
 
 
 def test_build_segment_coverage_reports_present_percentage_and_natural_missing_tls():
@@ -831,10 +859,10 @@ def test_build_segment_coverage_counts_one_combined_source_for_each_declared_seg
 
     coverage = build_segment_coverage("TML", (source,), intervals)
 
-    for segment in ("D3", "D4", "D5"):
-        item = coverage[EXPECTED_SEGMENTS["TML"].index(segment)]
-        assert item.is_present is True
-        assert item.source_file_names == ("TML_D5-D3.xlsx",)
+    assert len(coverage) == 1
+    assert coverage[0].segment_name == "Mainline DN"
+    assert coverage[0].is_present is True
+    assert coverage[0].source_file_names == ("TML_D5-D3.xlsx",)
 
 
 def test_build_segment_coverage_counts_disjoint_metadata_as_one_tl_with_a_gap_detail():
@@ -855,9 +883,10 @@ def test_build_segment_coverage_counts_disjoint_metadata_as_one_tl_with_a_gap_de
 def test_build_segment_coverage_reports_empty_metadata_denominator():
     source = _source("U1", "u1.xlsx", "1000", "1100", _measurement("A", chainage="1050"))
     coverage = build_segment_coverage("EAL", (source,), ()) [0]
-    assert coverage == SegmentCoverage(
-        "U1", False, 0.0, ("metadata_denominator_empty",), ("u1.xlsx",), (date(2026, 7, 1),)
-    )
+    assert coverage.segment_name == "Mainline UP"
+    assert not coverage.is_present
+    assert coverage.diagnostic_gaps == ("metadata_denominator_empty",)
+    assert coverage.uploaded_ranges[0].from_m == Decimal("1000")
 
 
 def test_build_segment_coverage_deduplicates_overlapping_ranges_files_dates_and_tls():
@@ -882,6 +911,8 @@ def test_build_segment_coverage_deduplicates_overlapping_ranges_files_dates_and_
 
 def test_build_segment_coverage_enforces_segment_track_compatibility_and_low_s1_accepts_both():
     intervals = (
+        MetadataInterval("1", "UP", Decimal("0"), Decimal("100"), "LOW UP", section="LOW S1"),
+        MetadataInterval("2", "DN", Decimal("0"), Decimal("100"), "LOW DN", section="LOW S1"),
         MetadataInterval("1", "UP", Decimal("0"), Decimal("100"), "EAL UP"),
         MetadataInterval("2", "DN", Decimal("0"), Decimal("100"), "EAL DN"),
     )
@@ -891,9 +922,10 @@ def test_build_segment_coverage_enforces_segment_track_compatibility_and_low_s1_
         _measurement("1", track="UP"), _measurement("2", track="DN"),
     )
     result = build_segment_coverage("EAL", (up, low), intervals)
-    assert result[0].coverage_percentage == 0.0
-    assert result[0].diagnostic_gaps == ("1",)
-    low_coverage = result[EXPECTED_SEGMENTS["EAL"].index("LOW S1")]
+    up_coverage = next(item for item in result if item.segment_name == "Mainline UP")
+    assert up_coverage.coverage_percentage == 0.0
+    assert up_coverage.diagnostic_gaps == ("1",)
+    low_coverage = next(item for item in result if item.segment_name == "LOW S1")
     assert low_coverage.is_present is True
     assert low_coverage.coverage_percentage == 100.0
 
@@ -912,9 +944,9 @@ def test_build_segment_coverage_directional_track_matrix_excludes_wrong_metadata
     segment_name, compatible_track, wrong_track
 ):
     intervals = (
-        MetadataInterval("1", compatible_track, Decimal("0"), Decimal("100"), "good"),
+        MetadataInterval("1", compatible_track, Decimal("0"), Decimal("100"), "good", section=section_for_segments("EAL", (segment_name,))),
         MetadataInterval(
-            "2", compatible_track, Decimal("0"), Decimal("100"), "misdirected"
+            "2", compatible_track, Decimal("0"), Decimal("100"), "misdirected", section=section_for_segments("EAL", (segment_name,))
         ),
         MetadataInterval("3", wrong_track, Decimal("0"), Decimal("100"), "wrong"),
     )
@@ -928,9 +960,7 @@ def test_build_segment_coverage_directional_track_matrix_excludes_wrong_metadata
         _measurement("3", track=compatible_track),
     )
 
-    coverage = build_segment_coverage("EAL", (source,), intervals)[
-        EXPECTED_SEGMENTS["EAL"].index(segment_name)
-    ]
+    coverage = build_segment_coverage("EAL", (source,), intervals)[0]
 
     assert coverage.is_present is True
     assert coverage.coverage_percentage == 50.0
@@ -952,8 +982,8 @@ def test_build_segment_coverage_counts_canonical_siding_for_directional_segments
     segment_name, measurement_track
 ):
     intervals = (
-        MetadataInterval("1", "UP", Decimal("0"), Decimal("100"), "up"),
-        MetadataInterval("1", "DN", Decimal("0"), Decimal("100"), "dn"),
+        MetadataInterval("1", "UP", Decimal("0"), Decimal("100"), "up", section=section_for_segments("EAL", (segment_name,))),
+        MetadataInterval("1", "DN", Decimal("0"), Decimal("100"), "dn", section=section_for_segments("EAL", (segment_name,))),
     )
     source = _source(
         segment_name,
@@ -963,9 +993,7 @@ def test_build_segment_coverage_counts_canonical_siding_for_directional_segments
         _measurement("1", track=measurement_track),
     )
 
-    coverage = build_segment_coverage("EAL", (source,), intervals)[
-        EXPECTED_SEGMENTS["EAL"].index(segment_name)
-    ]
+    coverage = build_segment_coverage("EAL", (source,), intervals)[0]
 
     assert coverage.is_present is True
     assert coverage.coverage_percentage == 100.0
@@ -974,10 +1002,10 @@ def test_build_segment_coverage_counts_canonical_siding_for_directional_segments
 
 def test_build_segment_coverage_low_s1_counts_up_dn_and_canonical_siding():
     intervals = (
-        MetadataInterval("1", "UP", Decimal("0"), Decimal("100"), "up"),
-        MetadataInterval("2", "DN", Decimal("0"), Decimal("100"), "dn"),
-        MetadataInterval("3", "UP", Decimal("0"), Decimal("100"), "siding-up"),
-        MetadataInterval("3", "DN", Decimal("0"), Decimal("100"), "siding-dn"),
+        MetadataInterval("1", "UP", Decimal("0"), Decimal("100"), "up", section="LOW S1"),
+        MetadataInterval("2", "DN", Decimal("0"), Decimal("100"), "dn", section="LOW S1"),
+        MetadataInterval("3", "UP", Decimal("0"), Decimal("100"), "siding-up", section="LOW S1"),
+        MetadataInterval("3", "DN", Decimal("0"), Decimal("100"), "siding-dn", section="LOW S1"),
     )
     source = _source(
         "LOW S1",
@@ -989,9 +1017,7 @@ def test_build_segment_coverage_low_s1_counts_up_dn_and_canonical_siding():
         _measurement("3", track="UP"),
     )
 
-    coverage = build_segment_coverage("EAL", (source,), intervals)[
-        EXPECTED_SEGMENTS["EAL"].index("LOW S1")
-    ]
+    coverage = build_segment_coverage("EAL", (source,), intervals)[0]
 
     assert coverage.is_present is True
     assert coverage.coverage_percentage == 100.0

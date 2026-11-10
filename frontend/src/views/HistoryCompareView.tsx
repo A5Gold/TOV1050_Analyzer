@@ -5,7 +5,7 @@ import {
   Box, Typography, Button, Paper, 
   CircularProgress, Alert, Stack, List, ListItem, ListItemText,
   IconButton, Tabs, Tab, Tooltip,
-  Divider, Snackbar, TextField, Chip
+  Divider, Snackbar, Chip
 } from '@mui/material';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
@@ -27,7 +27,7 @@ import UndoIcon from '@mui/icons-material/Undo';
 
 import apiClient from '../api/client';
 import { ExceptionRecord } from '../types/api';
-import { useAnalysisStore, CompareSession } from '../store/useAnalysisStore';
+import { useAnalysisStore, createCompareSession } from '../store/useAnalysisStore';
 import { useDatabaseStore } from '../store/useDatabaseStore';
 import ComparisonDataGrid, { ComparisonRow } from '../components/HistoryCompare/ComparisonDataGrid';
 import ComparisonFilterPanel from '../components/HistoryCompare/ComparisonFilterPanel';
@@ -40,6 +40,7 @@ import BatchEditDialog, { BatchEditValues } from '../components/HistoryCompare/B
 import { normalizeRecord, getFieldValue } from '../utils/fieldNormalizer';
 import { fillDataRegionSx, scrollablePageSx } from '../utils/pageLayout';
 import TaskLoadingState from '../components/TaskLoadingState';
+import AnalysisWorkspaceSkeleton from '../components/AnalysisWorkspaceSkeleton';
 
 // --- Helpers ---
 
@@ -53,7 +54,7 @@ const HistoryCompareView = () => {
     removeCompareSession,
     updateCompareSession,
     setActiveCompareTab,
-    resetCompareSessions
+    resetCompareSessions, ensureCompareSession
   } = useAnalysisStore();
 
   const { saveRepeatedRecords, isSaving, check1YearRecords } = useDatabaseStore();
@@ -88,24 +89,7 @@ const HistoryCompareView = () => {
   const handleCloseToast = () => setToast({ ...toast, open: false });
 
   const handleAddTab = () => {
-    const newId = generateId();
-    const newSession: CompareSession = {
-      id: newId,
-      label: `Comparison ${compareSessions.length + 1}`,
-      latestFile: null,
-      closestPreviousFile: null,
-      olderPreviousFiles: [],
-      // Initialize optional fields as undefined
-      taskNo: undefined,
-      stationStart: undefined,
-      stationEnd: undefined,
-      repeatedData: [],
-      latestFileName: '',
-      loading: false,
-      error: null,
-      tabIndex: 0
-    };
-    addCompareSession(newSession);
+    addCompareSession(createCompareSession(`Comparison ${compareSessions.length + 1}`));
     setConfigOpen(true);
   };
 
@@ -117,11 +101,15 @@ const HistoryCompareView = () => {
   const handleResetAll = () => {
     if (window.confirm("Clear all comparison sessions?")) {
         resetCompareSessions();
+        setConfigOpen(true);
     }
   };
 
   // --- Active Session Logic ---
+  useEffect(() => { if (!compareSessions.length) setConfigOpen(true); ensureCompareSession(); }, [compareSessions.length, activeCompareTabId, ensureCompareSession]);
   const activeSession = compareSessions.find(s => s.id === activeCompareTabId);
+  const hasComparisonResult = Boolean(activeSession?.latestFileName || activeSession?.compareJobId || activeSession?.repeatedData.length);
+  const idleWorkspace = !hasComparisonResult && !activeSession?.loading && !activeSession?.comparePendingJobId;
   useEffect(() => {
     setSelectedRow(null);
     setFilteredComparisonData(null);
@@ -427,9 +415,9 @@ const HistoryCompareView = () => {
                   ...activeSession.resultMetadata,
                   filename: activeSession.latestFileName,
                   // Include optional fields for conditional naming
-                  task_no: activeSession.taskNo || parsedMeta.task_no,
-                  station_start: activeSession.stationStart || parsedMeta.station_start,
-                  station_end: activeSession.stationEnd || parsedMeta.station_end
+                  task_no: activeSession.resultMetadata?.task_no || parsedMeta.task_no,
+                  station_start: activeSession.resultMetadata?.station_start || parsedMeta.station_start,
+                  station_end: activeSession.resultMetadata?.station_end || parsedMeta.station_end
               }
           };
 
@@ -818,10 +806,10 @@ const HistoryCompareView = () => {
       ].filter((name): name is string => !!name);
 
       // Use options from dialog for line and section
-      // Phase 11 Issue 1: Use parsed metadata for task_no/station when user hasn't entered them
-      const effectiveTaskNo = activeSession.taskNo || metadata.task_no;
-      const effectiveStationStart = activeSession.stationStart || metadata.station_start;
-      const effectiveStationEnd = activeSession.stationEnd || metadata.station_end;
+      // Report metadata remains authoritative after removing custom naming inputs.
+      const effectiveTaskNo = metadata.task_no;
+      const effectiveStationStart = metadata.station_start;
+      const effectiveStationEnd = metadata.station_end;
       
       const response = await saveRepeatedRecords({
         line: options.line,
@@ -884,6 +872,7 @@ const HistoryCompareView = () => {
                             </Typography>
                             <Box 
                                 component="span"
+                                aria-label={`Close ${session.label}`}
                                 onClick={(e) => handleCloseTab(e, session.id)}
                                 sx={{ 
                                     display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -919,15 +908,18 @@ const HistoryCompareView = () => {
       </Paper>
 
       {/* Main Content Split View (Config | Results) */}
-      <Box sx={{ ...fillDataRegionSx, flexGrow: 1, flexDirection: 'row' }}>
+      <Box sx={{ ...fillDataRegionSx, flexGrow: 1, flexDirection: { xs: 'column', md: 'row' }, overflowY: { xs: 'auto', md: 'hidden' } }}>
         
         {/* Left Side: Configuration (Collapsible) - Issue 1 */}
         {activeSession && (
             <Paper 
-                elevation={3} 
+                elevation={3}
+                component="aside" aria-label="Input Configuration"
                 sx={{ 
-                    width: configOpen ? 320 : 40, 
-                    transition: 'width 0.3s ease', 
+                    width: { xs: '100%', md: configOpen ? 320 : 40 },
+                    maxHeight: { xs: configOpen ? 'none' : 48, md: 'none' },
+                    transition: 'width 180ms ease',
+                    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
                     display: 'flex', 
                     flexDirection: 'column', 
                     borderRight: 1, 
@@ -947,7 +939,7 @@ const HistoryCompareView = () => {
                     borderBottom: 1,
                     borderColor: 'divider'
                 }}>
-                    {configOpen && <Typography variant="subtitle2" fontWeight="bold">Configuration</Typography>}
+                    {configOpen && <Typography variant="subtitle2" fontWeight="bold">Input Configuration</Typography>}
                     <IconButton size="small" onClick={() => setConfigOpen(!configOpen)}>
                         {configOpen ? <KeyboardArrowLeftIcon /> : <KeyboardArrowRightIcon />}
                     </IconButton>
@@ -1067,52 +1059,6 @@ const HistoryCompareView = () => {
                             </Paper>
                         </Stack>
 
-                        {/* Optional Fields for Custom File Naming */}
-                        <Divider sx={{ mt: 2, mb: 1 }} />
-                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
-                            Optional: Custom File Naming
-                        </Typography>
-                        <Stack spacing={1.5}>
-                            <TextField
-                                label="Task Number (Optional)"
-                                placeholder="e.g., U1A, D3 (No need for RAC, S1, LMC)"
-                                size="small"
-                                fullWidth
-                                value={activeSession.taskNo || ''}
-                                onChange={(e) => updateCompareSession(activeSession.id, { 
-                                    taskNo: e.target.value.trim() || undefined 
-                                })}
-                                helperText="For custom naming"
-                                sx={{ bgcolor: 'background.paper' }}
-                            />
-
-                            <TextField
-                                label="Station Start (Optional)"
-                                placeholder="e.g., HUH, LOW"
-                                size="small"
-                                fullWidth
-                                value={activeSession.stationStart || ''}
-                                onChange={(e) => updateCompareSession(activeSession.id, { 
-                                    stationStart: e.target.value.trim().toUpperCase() || undefined 
-                                })}
-                                helperText="Station code"
-                                sx={{ bgcolor: 'background.paper' }}
-                            />
-
-                            <TextField
-                                label="Station End (Optional)"
-                                placeholder="e.g., TAP, KSR"
-                                size="small"
-                                fullWidth
-                                value={activeSession.stationEnd || ''}
-                                onChange={(e) => updateCompareSession(activeSession.id, { 
-                                    stationEnd: e.target.value.trim().toUpperCase() || undefined 
-                                })}
-                                helperText="Station code"
-                                sx={{ bgcolor: 'background.paper' }}
-                            />
-                        </Stack>
-
                         {activeSession.error && <Alert severity="error" sx={{ mt: 2, fontSize: '0.8rem' }}>{activeSession.error}</Alert>}
 
                         <Button 
@@ -1135,13 +1081,8 @@ const HistoryCompareView = () => {
         )}
 
         {/* Right Side: Results Area (Tabs: Table / Chart) */}
-        <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0, minHeight: 0 }}>
-             {compareSessions.length === 0 ? (
-                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'text.secondary' }}>
-                    <Typography variant="h5" gutterBottom>No Comparison Active</Typography>
-                    <Button variant="contained" startIcon={<AddIcon />} onClick={handleAddTab}>Start New Comparison</Button>
-                </Box>
-            ) : activeSession ? (
+        <Box sx={{ flexGrow: 1, flexShrink: { xs: 0, md: 1 }, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0, minHeight: { xs: 560, md: 0 } }}>
+             {activeSession ? (
                 <>
                     {/* Result Toolbar */}
                     <Box
@@ -1303,7 +1244,7 @@ const HistoryCompareView = () => {
                     {/* Result Content (Scrollable) */}
                     <Box sx={{ flexGrow: 1, minHeight: 0, overflow: 'hidden', position: 'relative', bgcolor: 'background.default' }}>
                         {activeSession.loading && (
-                            <Box sx={{ position: 'absolute', inset: 0, zIndex: 2, bgcolor: 'background.default', p: 3, display: 'flex', alignItems: 'flex-start', justifyContent: 'center' }}>
+                            <Box role="region" aria-label="Comparison results working" aria-busy={true} sx={{ position: 'absolute', inset: 0, zIndex: 2, bgcolor: 'background.default', p: 3, display: 'flex', alignItems: 'flex-start', justifyContent: 'center' }}>
                                 <Stack alignItems="center" spacing={2}>
                                   <TaskLoadingState stage="detecting" />
                                   <Typography role="status">{activeSession.compareProgress || 'Preparing comparison'}</Typography>
@@ -1316,7 +1257,8 @@ const HistoryCompareView = () => {
                                 <TaskLoadingState stage="exporting" exportMode />
                             </Box>
                         )}
-                        {resultTabIndex === 0 && (
+                        {idleWorkspace && <AnalysisWorkspaceSkeleton comparison />}
+                        {!idleWorkspace && resultTabIndex === 0 && (
                             <Box sx={{ height: '100%', width: '100%', p: 2, overflow: 'auto' }}>
                                 <Paper elevation={0} sx={{ height: '100%', minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
                                     {/* Phase 12 Issue 2: Collapsible filter panel */}
@@ -1338,9 +1280,9 @@ const HistoryCompareView = () => {
                                         metadata={{
                                             line: activeSession.latestFileName ? parseMetadataFromFileName(activeSession.latestFileName).line : undefined,
                                             track: activeSession.latestFileName ? parseMetadataFromFileName(activeSession.latestFileName).track : undefined,
-                                            task_no: activeSession.taskNo || (activeSession.latestFileName ? parseMetadataFromFileName(activeSession.latestFileName).task_no : undefined),
-                                            station_start: activeSession.stationStart || (activeSession.latestFileName ? parseMetadataFromFileName(activeSession.latestFileName).station_start : undefined),
-                                            station_end: activeSession.stationEnd || (activeSession.latestFileName ? parseMetadataFromFileName(activeSession.latestFileName).station_end : undefined),
+                                            task_no: activeSession.resultMetadata?.task_no || (activeSession.latestFileName ? parseMetadataFromFileName(activeSession.latestFileName).task_no : undefined),
+                                            station_start: activeSession.resultMetadata?.station_start || (activeSession.latestFileName ? parseMetadataFromFileName(activeSession.latestFileName).station_start : undefined),
+                                            station_end: activeSession.resultMetadata?.station_end || (activeSession.latestFileName ? parseMetadataFromFileName(activeSession.latestFileName).station_end : undefined),
                                             task_run_date: activeSession.latestFileName 
                                                 ? parseMetadataFromFileName(activeSession.latestFileName).task_run_date 
                                                 : undefined
@@ -1350,7 +1292,7 @@ const HistoryCompareView = () => {
                                 </Paper>
                             </Box>
                         )}
-                        {resultTabIndex === 1 && (
+                        {!idleWorkspace && resultTabIndex === 1 && (
                             <Box sx={{ height: '100%', width: '100%', p: 2 }}>
                                 <Paper elevation={2} sx={{ height: '100%', p: 1, overflow: 'hidden' }}>
                                     <ComparisonChart 

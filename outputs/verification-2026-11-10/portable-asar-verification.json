@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "files": [
+    {
+      "file": "electron\\main.js",
+      "sha256": "2664eab6cd2835a6720147a4ddca361e4546d7ce8f4ca35abc0d6417cb532cb7"
+    },
+    {
+      "file": "electron\\preload.js",
+      "sha256": "82f29e6dcf982e755074dc483fb883a83f70b1cd9d9894d85e925a1359008ea0"
+    },
+    {
+      "file": "frontend\\dist\\assets\\history-compare-algorithm-e2e232bb.png",
+      "sha256": "e2e232bb3216ddd24478d3ac19d47e86c7b9e4b1fa543b94faf0dbfd14a3665d"
+    },
+    {
+      "file": "frontend\\dist\\assets\\index-67d8a16b.js",
+      "sha256": "96ee6731dd06f998b65e0879a32c213cb4782018ba554da821753f61006303fd"
+    },
+    {
+      "file": "frontend\\dist\\assets\\index-b9e2e652.css",
+      "sha256": "b9e2e652427f042bc9bffd061f96de5a50c888f987508623e3b5c9f930639a63"
+    },
+    {
+      "file": "frontend\\dist\\assets\\stagger-calculation-algorithm-65163a07.png",
+      "sha256": "65163a0755ffffd4e31545fc5d6e93dfd9f4df3e7a8c1dbfc41a02178c4b7596"
+    },
+    {
+      "file": "frontend\\dist\\assets\\trend-analysis-algorithm-957f1695.png",
+      "sha256": "957f16957e13c34ef91974e250eb7fac5bd7a9171d87d6def281a36b3b2be4ae"
+    },
+    {
+      "file": "frontend\\dist\\assets\\wear-calculation-algorithm-e6082cce.png",
+      "sha256": "e6082cce5af00e9d8d731981e6ebf46d960f93f4925fdc95c7482489925f18c8"
+    },
+    {
+      "file": "frontend\\dist\\index.html",
+      "sha256": "189e4c8d61f25b77d1d0cb6942e034cc295389b5e7d396bee75592528ed4ace7"
+    }
+  ],
+  "sourceIncludesUncommittedChanges": true
+}

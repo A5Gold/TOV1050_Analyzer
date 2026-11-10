@@ -52,6 +52,9 @@ interface DuplicateConflict {
 }
 
 interface WearRecordsState {
+  analyticsLineGroup: string
+  setAnalyticsLineGroup: (line: string) => void
+
   records: WireWearRecordsResponse['records']
   workbench: WireWearWorkbenchResponse | null
   dashboard: WireWearDashboardResponse | null
@@ -138,6 +141,7 @@ interface WearRecordsState {
 }
 
 const initialState = {
+  analyticsLineGroup: 'All',
   records: [],
   workbench: null,
   dashboard: null,
@@ -149,7 +153,7 @@ const initialState = {
   remainingLifeError: null,
   wearThresholdMm: 10.2,
   selectedLineGroup: 'EAL' as WireWearLineGroup,
-  selectedLineClass: 'EAL' as WireWearLineClass,
+  selectedLineClass: 'ALL' as WireWearLineClass,
   selectedTensionLength: null,
   isLoading: false,
   isSaving: false,
@@ -279,8 +283,10 @@ const deriveStagedState = (
       optimisticMatrixRows.push(row);
     }
     if (!row) continue;
-    if (change.kind === 'delete_cell') delete row.values[change.key.tensionLength];
-    else row.values[change.key.tensionLength] = change.avgWearMin;
+    const record = committedSnapshot?.records.find(item => item.key.cycleDate === change.key.cycleDate && item.key.tensionLength === change.key.tensionLength && item.key.lineClass === change.key.lineClass);
+    const matrixKey = record?.matrixKey ?? record?.seriesId ?? change.key.tensionLength;
+    if (change.kind === 'delete_cell') delete row.values[matrixKey];
+    else row.values[matrixKey] = change.avgWearMin;
   }
 
   const changeSummary = pendingChanges.reduce((summary, change) => {
@@ -294,7 +300,10 @@ const deriveStagedState = (
   return { optimisticMatrixRows, changeSummary, hasPendingChanges, shouldBlockNavigation: hasPendingChanges };
 };
 
+const readRequests = { dashboard: 0, projection: 0, life: 0, workbench: 0 };
+
 export const useWearRecordsStore = create<WearRecordsState>((set, get) => ({
+  setAnalyticsLineGroup: (analyticsLineGroup) => set({ analyticsLineGroup }),
   ...initialState,
 
   saveAnalysisResults: async (payload, overwrite = false) => {
@@ -396,7 +405,7 @@ export const useWearRecordsStore = create<WearRecordsState>((set, get) => ({
   }),
 
   setSelectedLineClass: (lineClass) => set({
-    selectedLineGroup: lineClass === 'TML' ? 'TML' : 'EAL',
+    selectedLineGroup: ['LMC', 'ALL'].includes(lineClass) ? 'EAL' : lineClass,
     selectedLineClass: lineClass,
   }),
 
@@ -541,7 +550,8 @@ export const useWearRecordsStore = create<WearRecordsState>((set, get) => ({
         }),
         get().loadRecords(),
         get().loadDashboard(),
-        get().loadProjection(),
+        get().loadProjection(get().wearThresholdMm),
+        get().loadRemainingLife(get().wearThresholdMm),
       ]);
       return summary;
     } catch (err: any) {
@@ -582,21 +592,27 @@ export const useWearRecordsStore = create<WearRecordsState>((set, get) => ({
   },
 
   loadDashboard: async () => {
+    const request = ++readRequests.dashboard;
     try {
       const dashboard = await fetchWireWearDashboard();
+      if (request !== readRequests.dashboard) return;
       set({ dashboard });
     } catch (err: any) {
+      if (request !== readRequests.dashboard) return;
       set({ error: err.message || 'Failed to load wire wear dashboard' });
     }
   },
 
   loadProjection: async (thresholdMm = 10.2) => {
+    const request = ++readRequests.projection;
     set({ wearThresholdMm: thresholdMm });
     set({ isProjectionLoading: true, projectionError: null });
     try {
       const projection = await fetchWireWearProjection(thresholdMm);
+      if (request !== readRequests.projection) return;
       set({ projection, isProjectionLoading: false });
     } catch (err: any) {
+      if (request !== readRequests.projection) return;
       set({
         projectionError: err.message || 'Failed to load wire wear projection',
         isProjectionLoading: false,
@@ -619,12 +635,15 @@ export const useWearRecordsStore = create<WearRecordsState>((set, get) => ({
   },
 
   loadRemainingLife: async (thresholdMm = 10.2) => {
+    const request = ++readRequests.life;
     set({ wearThresholdMm: thresholdMm });
     set({ isRemainingLifeLoading: true, remainingLifeError: null });
     try {
       const remainingLife = await fetchWireWearRemainingLife(thresholdMm);
+      if (request !== readRequests.life) return;
       set({ remainingLife, isRemainingLifeLoading: false });
     } catch (err: any) {
+      if (request !== readRequests.life) return;
       set({ remainingLifeError: err.message || 'Failed to load remaining life', isRemainingLifeLoading: false });
     }
   },
@@ -745,7 +764,7 @@ export const useWearRecordsStore = create<WearRecordsState>((set, get) => ({
       committedSnapshot: normalized,
       selectedLineGroup: normalized.lineGroup,
       selectedLineClass: normalized.lineClass,
-      selectedTensionLength: normalized.selectedTensionLength ?? normalized.columns[0]?.tensionLength ?? null,
+      selectedTensionLength: normalized.selectedTensionLength ?? (normalized.columns[0]?.matrixKey ?? normalized.columns[0]?.tensionLength) ?? null,
       wireWearDataVersion: normalized.wireWearDataVersion,
       pendingChanges: [],
       pendingOrigin: 'manual',
@@ -934,15 +953,20 @@ export const useWearRecordsStore = create<WearRecordsState>((set, get) => ({
       const message = `Changes saved, but failed to reload workbench: ${err.message || 'unknown error'}`;
       set({ error: message, commitErrors: [message] });
     }
+    void get().loadDashboard();
+    void get().loadProjection(get().wearThresholdMm);
+    void get().loadRemainingLife(get().wearThresholdMm);
   },
 
   loadCycleWorkbench: async (params = {}) => {
+    const request = ++readRequests.workbench;
     set({ isLoading: true, error: null });
     try {
       const cycleWorkbench = await fetchWearCycleWorkbench({
         ...params,
         summaryOnly: params.summaryOnly ?? params.selectedTensionLength == null,
       });
+      if (request !== readRequests.workbench) return;
       set(state => ({
         cycleWorkbench,
         committedSnapshot: cycleWorkbench,
@@ -956,6 +980,7 @@ export const useWearRecordsStore = create<WearRecordsState>((set, get) => ({
         ...deriveStagedState(cycleWorkbench, state.pendingChanges),
       }));
     } catch (err: any) {
+      if (request !== readRequests.workbench) return;
       set({ error: err.message || 'Failed to load wire wear cycle workbench', isLoading: false });
     }
   },
@@ -971,5 +996,5 @@ export const useWearRecordsStore = create<WearRecordsState>((set, get) => ({
 
   clearDuplicateConflict: () => set({ duplicateConflict: null }),
 
-  reset: () => set(initialState),
+  reset: () => { Object.keys(readRequests).forEach(key => { readRequests[key as keyof typeof readRequests] += 1; }); set(initialState); },
 }));

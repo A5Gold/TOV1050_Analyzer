@@ -1,3 +1,4 @@
+import { invalidateWireJob } from '../api/wireJobs';
 import { apiErrorMessage } from '../api/errorMessage';
 import { create } from 'zustand';
 import { previewWearCycle, saveWearCycle, uploadWearFiles } from '../api/client';
@@ -15,7 +16,8 @@ type WearCycleTabState = {
 export interface WearTab extends WearCycleTabState {
   id: string;
   label: string;
-  line: 'EAL' | 'TML';
+  sourceSystem?: 'TOV640' | 'TOV1050';
+  line: string;
   lineClass: WireWearLineClass;
   uploadedFiles: File[];
   isLoading: boolean;
@@ -32,7 +34,8 @@ interface WearStoreState {
   addTab: () => void;
   closeTab: (id: string) => void;
   setActiveTab: (id: string) => void;
-  setLine: (line: 'EAL' | 'TML') => void;
+  setSourceSystem: (sourceSystem: 'TOV640' | 'TOV1050') => void;
+  setLine: (line: string) => void;
   setLineClass: (lineClass: WireWearLineClass) => void;
   setCycleDate: (date: string) => void;
   addFile: (file: File) => void;
@@ -68,6 +71,7 @@ const clearedPreviewState = (): Pick<
 const makeTab = (id: string, label: string): WearTab => ({
   id,
   label,
+  sourceSystem: 'TOV640',
   line: 'EAL',
   lineClass: 'EAL',
   uploadedFiles: [],
@@ -109,7 +113,11 @@ const beginPreviewRequest = (tabId: string): number => {
   return requestId;
 };
 
+const wearWindowId = crypto.randomUUID();
+export const wearJobOwner = (tabId: string) => `wear-unified-${wearWindowId}-${tabId}`;
+
 const invalidatePreview = (tabId: string): void => {
+  invalidateWireJob(wearJobOwner(tabId));
   previewRequestByTab.set(tabId, ++requestSequence);
 };
 
@@ -135,10 +143,11 @@ export const useWearStore = create<WearStoreState>((set, get) => ({
   },
 
   addTab: () => {
-    const { tabs } = get();
+    const { tabs, activeTabId } = get();
     if (tabs.length >= 6) return;
     const id = crypto.randomUUID();
     const tab = makeTab(id, `Tab ${tabs.length + 1}`);
+    tab.sourceSystem = tabs.find(item => item.id === activeTabId)?.sourceSystem ?? 'TOV640';
     set({ tabs: [...tabs, tab], activeTabId: id });
   },
 
@@ -155,6 +164,11 @@ export const useWearStore = create<WearStoreState>((set, get) => ({
   setActiveTab: (id) => {
     if (id === get().activeTabId || !get().tabs.some((tab) => tab.id === id)) return;
     set({ activeTabId: id });
+  },
+
+  setSourceSystem: (sourceSystem) => {
+    const { tabs, activeTabId } = get();
+    set({ tabs: updateTab(tabs, activeTabId, { sourceSystem }) });
   },
 
   setLine: (line) => {
@@ -174,7 +188,7 @@ export const useWearStore = create<WearStoreState>((set, get) => ({
 
   setLineClass: (lineClass) => {
     const { tabs, activeTabId } = get();
-    const line = lineClass === 'TML' ? 'TML' : 'EAL';
+    const line = lineClass === 'LMC' ? 'EAL' : lineClass;
     invalidatePreview(activeTabId);
     set({ tabs: updateTab(tabs, activeTabId, {
       line,
@@ -191,10 +205,14 @@ export const useWearStore = create<WearStoreState>((set, get) => ({
   addFile: (file) => {
     const { tabs, activeTabId } = get();
     const tab = tabs.find((item) => item.id === activeTabId)!;
+    const files = [...tab.uploadedFiles.filter(item => item.name !== file.name), file];
+    if (!/\.xlsx$/i.test(file.name) || file.size > 256 * 1024 * 1024 || files.length > 24 || files.reduce((sum, item) => sum + item.size, 0) > 512 * 1024 * 1024) {
+      set({ tabs: updateTab(tabs, activeTabId, { error: '請加入 .xlsx Exception Report；每檔上限 256 MiB、合計 512 MiB，最多 24 份。' }) });
+      return;
+    }
     invalidatePreview(activeTabId);
     set({ tabs: updateTab(tabs, activeTabId, {
       uploadedFiles: [...tab.uploadedFiles.filter((item) => item.name !== file.name), file],
-      date: '',
       wearResults: [],
       hasAnalyzed: false,
       acceptedConflictIds: [],
@@ -272,7 +290,7 @@ export const useWearStore = create<WearStoreState>((set, get) => ({
   previewCycle: async (options = {}) => {
     const { tabs, activeTabId } = get();
     const tab = tabs.find((item) => item.id === activeTabId)!;
-    if (!tab.uploadedFiles.length) return;
+    if (!tab.uploadedFiles.length || tab.cyclePreviewLoading) return;
     const tabId = tab.id;
     const requestId = beginPreviewRequest(tabId);
     const requestedAcceptedIds = options.acceptedConflictIds ?? tab.acceptedConflictIds;
@@ -281,6 +299,8 @@ export const useWearStore = create<WearStoreState>((set, get) => ({
     try {
       const preview = await previewWearCycle(uploadedFiles, {
         lineGroup: tab.line,
+        lineClass: tab.lineClass,
+        jobSessionId: wearJobOwner(tabId),
         cycleDate: options.cycleDate || tab.date || undefined,
         acceptedConflictIds: requestedAcceptedIds,
       });
@@ -307,13 +327,15 @@ export const useWearStore = create<WearStoreState>((set, get) => ({
     const { tabs, activeTabId } = get();
     const tab = tabs.find((item) => item.id === activeTabId)!;
     const { cyclePreview, cyclePreviewFiles } = tab;
-    if (!cyclePreview || !cyclePreview.canSave || !cyclePreviewFiles.length || tab.cycleSaveLoading) return null;
+    if (!cyclePreview || !cyclePreview.canSave || !cyclePreviewFiles.length || tab.cycleSaveLoading || tab.cyclePreviewLoading) return null;
     const tabId = tab.id;
     const requestId = beginSaveRequest(tabId);
     set({ tabs: updateTab(tabs, tabId, { cycleSaveLoading: true, cycleError: null }) });
     try {
       const result = await saveWearCycle(cyclePreviewFiles, {
         lineGroup: cyclePreview.lineGroup,
+        lineClass: cyclePreview.lineClass,
+        jobSessionId: wearJobOwner(tabId),
         cycleDate: cyclePreview.cycleDate,
         acceptedConflictIds: cyclePreview.conflicts.filter((conflict) => conflict.isAccepted).map((conflict) => conflict.conflictId),
         expectedPreviewDigest: cyclePreview.previewDigest,
@@ -356,11 +378,12 @@ export const useWearStore = create<WearStoreState>((set, get) => ({
     const { tabs, activeTabId } = get();
     const tab = tabs.find((item) => item.id === activeTabId)!;
     invalidateTabRequests(activeTabId);
-    set({ tabs: updateTab(tabs, activeTabId, makeTab(tab.id, tab.label)) });
+    set({ tabs: updateTab(tabs, activeTabId, { ...makeTab(tab.id, tab.label), sourceSystem: tab.sourceSystem }) });
   },
 
   resetAll: () => {
     for (const tab of get().tabs) invalidateTabRequests(tab.id);
-    set({ tabs: [makeTab('tab-1', 'Tab 1')], activeTabId: 'tab-1' });
+    const id = crypto.randomUUID();
+    set({ tabs: [makeTab(id, 'Tab 1')], activeTabId: id });
   },
 }));

@@ -1,0 +1,222 @@
+{
+  "preset_count": 22,
+  "context_count": 16,
+  "workbook_count": 8,
+  "all_contexts_valid": true,
+  "contexts": [
+    {
+      "line": "TWL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tasks": [
+        "U1"
+      ],
+      "metadata_workbook": "TWL metadata.xlsx",
+      "metadata_sha256": "1c7a514390001690334ecb7fd7344d7372903efb94e353e485ddc13eeae3a2a0",
+      "sheet": "TWL UT",
+      "atoms": 85,
+      "tension_lengths": 22
+    },
+    {
+      "line": "TWL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tasks": [
+        "D1"
+      ],
+      "metadata_workbook": "TWL metadata.xlsx",
+      "metadata_sha256": "1c7a514390001690334ecb7fd7344d7372903efb94e353e485ddc13eeae3a2a0",
+      "sheet": "TWL DT",
+      "atoms": 87,
+      "tension_lengths": 22
+    },
+    {
+      "line": "KTL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tasks": [
+        "U1"
+      ],
+      "metadata_workbook": "KTL metadata.xlsx",
+      "metadata_sha256": "3f9f40fa0343eba7017ad3a7beaf5c4f63b1a656a552cd60be8f089c19b2bf4a",
+      "sheet": "KTL UT",
+      "atoms": 107,
+      "tension_lengths": 27
+    },
+    {
+      "line": "KTL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tasks": [
+        "D1"
+      ],
+      "metadata_workbook": "KTL metadata.xlsx",
+      "metadata_sha256": "3f9f40fa0343eba7017ad3a7beaf5c4f63b1a656a552cd60be8f089c19b2bf4a",
+      "sheet": "KTL DT",
+      "atoms": 119,
+      "tension_lengths": 30
+    },
+    {
+      "line": "ISL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tasks": [
+        "U1"
+      ],
+      "metadata_workbook": "ISL metadata.xlsx",
+      "metadata_sha256": "c87b12fc82770f33d8a876ece816a89247a0840046ccaa9e7b5e5635041cdca4",
+      "sheet": "ISL UT",
+      "atoms": 73,
+      "tension_lengths": 19
+    },
+    {
+      "line": "ISL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tasks": [
+        "D1"
+      ],
+      "metadata_workbook": "ISL metadata.xlsx",
+      "metadata_sha256": "c87b12fc82770f33d8a876ece816a89247a0840046ccaa9e7b5e5635041cdca4",
+      "sheet": "ISL DT",
+      "atoms": 107,
+      "tension_lengths": 28
+    },
+    {
+      "line": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tasks": [
+        "U1"
+      ],
+      "metadata_workbook": "TKL metadata.xlsx",
+      "metadata_sha256": "2bb6f342f80350875de5be9e124f41ecfb2f269803aac7349992ef99ab9f00ca",
+      "sheet": "TKL UT",
+      "atoms": 75,
+      "tension_lengths": 19
+    },
+    {
+      "line": "TKL",
+      "branch": "TKS",
+      "track": "UT",
+      "tasks": [
+        "U2"
+      ],
+      "metadata_workbook": "TKS metadata.xlsx",
+      "metadata_sha256": "536ceeec00d6526ffc264613570d58f778d97b2f3b00c614f97082e74a0ede31",
+      "sheet": "TKS UT",
+      "atoms": 15,
+      "tension_lengths": 4
+    },
+    {
+      "line": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tasks": [
+        "D1"
+      ],
+      "metadata_workbook": "TKL metadata.xlsx",
+      "metadata_sha256": "2bb6f342f80350875de5be9e124f41ecfb2f269803aac7349992ef99ab9f00ca",
+      "sheet": "TKL DT",
+      "atoms": 75,
+      "tension_lengths": 19
+    },
+    {
+      "line": "TKL",
+      "branch": "TKS",
+      "track": "DT",
+      "tasks": [
+        "D2"
+      ],
+      "metadata_workbook": "TKS metadata.xlsx",
+      "metadata_sha256": "536ceeec00d6526ffc264613570d58f778d97b2f3b00c614f97082e74a0ede31",
+      "sheet": "TKS DT",
+      "atoms": 15,
+      "tension_lengths": 4
+    },
+    {
+      "line": "AEL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tasks": [
+        "U1",
+        "U2",
+        "U3"
+      ],
+      "metadata_workbook": "LAR_AEL metadata.xlsx",
+      "metadata_sha256": "24e1ca05156a412ee3a57416418cdd037d63499964489587e012431287089f9c",
+      "sheet": "LAR_AEL UT",
+      "atoms": 187,
+      "tension_lengths": 47
+    },
+    {
+      "line": "AEL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tasks": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "metadata_workbook": "LAR_AEL metadata.xlsx",
+      "metadata_sha256": "24e1ca05156a412ee3a57416418cdd037d63499964489587e012431287089f9c",
+      "sheet": "LAR_AEL DT",
+      "atoms": 195,
+      "tension_lengths": 49
+    },
+    {
+      "line": "TCL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tasks": [
+        "U1",
+        "U2"
+      ],
+      "metadata_workbook": "LAR_TCL metadata.xlsx",
+      "metadata_sha256": "fbb480b4b2f083b2933d5da600c04c7ce1013aaea8bf0117bc516adc69006a3e",
+      "sheet": "LAR_TCL UT",
+      "atoms": 163,
+      "tension_lengths": 41
+    },
+    {
+      "line": "TCL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tasks": [
+        "D1",
+        "D2"
+      ],
+      "metadata_workbook": "LAR_TCL metadata.xlsx",
+      "metadata_sha256": "fbb480b4b2f083b2933d5da600c04c7ce1013aaea8bf0117bc516adc69006a3e",
+      "sheet": "LAR_TCL DT",
+      "atoms": 167,
+      "tension_lengths": 42
+    },
+    {
+      "line": "DRL",
+      "branch": "UT",
+      "track": "UT",
+      "tasks": [
+        "U1"
+      ],
+      "metadata_workbook": "DRL metadata.xlsx",
+      "metadata_sha256": "faa95a37ddb755612fb00eca2542c3f2ef956be1731b0db458b97390641ea3a2",
+      "sheet": "DRL UT",
+      "atoms": 19,
+      "tension_lengths": 5
+    },
+    {
+      "line": "DRL",
+      "branch": "PL",
+      "track": "DT",
+      "tasks": [
+        "PL"
+      ],
+      "metadata_workbook": "DRL metadata.xlsx",
+      "metadata_sha256": "faa95a37ddb755612fb00eca2542c3f2ef956be1731b0db458b97390641ea3a2",
+      "sheet": "DRL PL",
+      "atoms": 15,
+      "tension_lengths": 4
+    }
+  ]
+}

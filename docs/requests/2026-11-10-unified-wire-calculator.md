@@ -4,7 +4,7 @@
 - Linear project：TOV1050_Analyzer
 - Linear issue：https://linear.app/david-chu/issue/DAV-31
 - 負責人：Codex（主代理、report_backend、wire_ui）
-- 狀態：In Progress；使用者已於2026-11-10批准整合設計及日期選填規則
+- 狀態：In Review；核准範圍已實作及驗收，待使用者重新啟動 source 版本驗收
 
 ## 需求與目的
 
@@ -87,19 +87,35 @@
 
 ### 測試與 debug
 
-已檢查兩張指定截圖、按鈕停用條件、既有 API／儲存／analytics 流程及 git status。未執行本次功能測試，未聲稱修復完成；前輪測試不能作本次驗收。
+已檢查兩張指定截圖、按鈕停用條件、既有 API／儲存／analytics 流程及 git status；以下記錄為本輪實作後實際驗證。
 
 2026-11-10 使用者補充：計算日期是 optional；有填優先，沒填採本次上傳批次最新日期。已修正設計與驗收標準，並同步 Linear；此補充不表示本輪整合已完成實作。
 
 ### 驗收結果
 
-根因與設計已完成，待設計批准後實作及按上列標準驗收。
+核准範圍已完成。五功能共用 Line group、完整 TL identity、records 與 analytics；移除來源切換、手選 run preset 及指定長提示。日期有填優先，空白取本批次報表內容最新量測日。保留兩套 repository、背景 job、digest/version 與原子保存契約。
+
+### 最終測試與證據
+
+- 後端相關整合回歸：249 passed、10 deselected，46.33 秒；命令與輸出見 `outputs/verification-2026-11-10/backend-regression.log`。涵蓋 wear API、background jobs、records、analytics、cycle IO/application、sync；`-k 'not real'` 的真資料另列如下。
+- 前端15檔去重122 tests passed；TypeScript 與 production build 成功（4156 modules）。實際命令、中途測試修正與最終結果見 `frontend-verification.json`、`frontend-build.log`。
+- 真 EAL 全12份經 Vite→Uvicorn：136 TL 平均、SD、wear% 對既有基準逐值一致；預覽提交0.422秒／背景493.547秒，儲存提交0.547秒／背景472.703秒。日期為2026-10-08，來自LMC報表內容的 `task_run_date=20261008`，而非檔名日期。五頁 read model、一期不足及Excel137列（含標題）核對通過。證據 `unified-http-eal.json`。
+- 真 TWL 單檔空日期：22 TL；真 TKS（TKL parent）單檔：4 TL。實際 HTTP 預覽、儲存、workbench、Dashboard、Projection、Remaining Life、完整及指定 identity Excel 匯出通過，平均與sample SD對獨立舊oracle一致，來源SHA相同。證據 `unified-http-tov1050.json`。
+- 冷啟及有結果狀態各五頁×1366／600／390px，共30組畫面檢查通過，無頁面水平溢出、pageerror或API錯誤；真TWL空日期可按Process，兩圖各22點、表格22列、UI Excel 22個TL值一致。Analysis畫面重播真HTTP preview結果；Records／analytics及下載使用真隔離後端。證據 `unified-visual-cold.json`、`unified-visual-results.json` 及相關PNG；人工覆核桌面Analysis、390px Records、桌面Remaining Life。
+- 同名TL跨分支／方向、raw/report/unknown/manual模式與physical intervals分隔；零負率／一期不足、人工日期覆寫與空日期、上傳限制、late response及同job保護均有回歸。
+- `git diff --check` 通過（僅既有換行提示）。測試DB在outputs下隔離，來源報表SHA不變；未以正式DB作測試。自建8001／5192服務及舊UI驗證程序已停止。
+
+### 限制與交付狀態
+
+- 報表識別及計算仍需讀取大型Excel；本輪解決統一流程及背景請求可靠性，未專門優化解析速度。
+- TOV1050來源記錄保留唯讀，支援查閱與匯出；舊來源保留既有編輯與sync。不足兩個相容日期不推算壽命。
+- 設計／計畫commit為 `bceae2f`；功能修改未commit/push，未重打包portable。保留使用者與前輪dirty edits及原始workbook。
 
 ## Linear 同步
 
 - 工作階段已確認 Linear MCP 掛載，get_issue DAV-31 成功。
-- Issue 狀態：In Progress。
-- Next action：分工共同 report context／read model／analytics 與五頁 UI，再做真報表驗收。
+- Issue 狀態：In Review（最終驗收同步）。
+- Next action：使用者重新啟動 source 版本，以單份 TWL 或整批 EAL 驗收統一工作台；portable若需更新須另行打包。
 - 阻塞／需要決策：設計及日期規則已獲批准；目前無需新增決策。
 
 ## 相關檔案
@@ -108,3 +124,10 @@
 - 01 Screenshot/Wear Calculation (TOV640 tab).png
 - docs/requests/2026-11-09-wire-report-upload-feedback.md
 - docs/requests/2026-11-09-wire-network-startup-feedback.md
+
+### 本次實作相關未提交檔案
+
+- 後端：`wear_unified.py`、`wear_jobs.py`、`tov1050_wear.py` API；`wear_report_identity.py`、`wear_unified_model.py`、`tov1050_wear_report.py`；`wear_records.py`、`wear_cycle_analytics.py`、`wear_cycle_io.py`、`wear_cycle_aggregation.py`、`wear_cycle_repository.py`、`wear_cycle_types.py`、`database.py`、`schema.sql`等既有adapter與provenance整合。
+- 前端：`WearCalculatorView.tsx`、`useWearStore.ts`、`useWearRecordsStore.ts`、`wireJobs.ts`、`types/api.ts`、`wearIdentity.ts`、`WearAnalyticsFilter.tsx`及各Wear圖表／表格／records／analytics panel，與對應tests。
+- 驗證：`test_wear_unified_model.py`、wear API/job/record/IO相關tests；完整執行命令及生成的測試腳本、JSON、PNG、xlsx、logs位於 `outputs/verification-2026-11-10/`。
+- 上列部分檔案亦含前輪修改；完整工作樹另有使用者資料／截圖與前輪功能，不宣稱全部屬本次變更，未整批提交。

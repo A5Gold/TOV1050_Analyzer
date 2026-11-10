@@ -1,0 +1,76 @@
+{
+  "fixture_only": true,
+  "checks": [
+    {
+      "surface": "tov640",
+      "width": 1366,
+      "scrollWidth": 1366,
+      "noHorizontalOverflow": true
+    },
+    {
+      "surface": "tov640",
+      "width": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true
+    },
+    {
+      "surface": "preview",
+      "width": 1366,
+      "scrollWidth": 1366,
+      "noHorizontalOverflow": true
+    },
+    {
+      "surface": "preview",
+      "width": 600,
+      "scrollWidth": 600,
+      "noHorizontalOverflow": true
+    },
+    {
+      "surface": "preview",
+      "width": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true
+    },
+    {
+      "surface": "records",
+      "width": 1366,
+      "scrollWidth": 1366,
+      "noHorizontalOverflow": true
+    },
+    {
+      "surface": "records",
+      "width": 600,
+      "scrollWidth": 600,
+      "noHorizontalOverflow": true
+    },
+    {
+      "surface": "records",
+      "width": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true
+    },
+    {
+      "surface": "generator",
+      "width": 1366,
+      "scrollWidth": 1366,
+      "noHorizontalOverflow": true
+    },
+    {
+      "surface": "generator",
+      "width": 600,
+      "scrollWidth": 600,
+      "noHorizontalOverflow": true
+    },
+    {
+      "surface": "generator",
+      "width": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true
+    }
+  ],
+  "pageErrors": [],
+  "independentCalculationTabs": true,
+  "savedRecordsVisible": true,
+  "ealDtMappedDn": true,
+  "narrowGeneratorActionReachable": true
+}

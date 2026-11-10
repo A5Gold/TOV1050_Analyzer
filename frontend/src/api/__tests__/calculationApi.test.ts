@@ -4,6 +4,8 @@ import type { CalculationResponse } from '../../types/api'
 // Mock axios before importing the module under test
 const mockPost = vi.fn()
 const mockGet = vi.fn()
+const mockWireJob = vi.fn()
+vi.mock('../wireJobs', () => ({ runWireJob: mockWireJob }))
 
 vi.mock('axios', () => ({
   default: {
@@ -24,6 +26,7 @@ const {
   exportWearCycleSyncJson,
   mapWireWearCycleWorkbench,
   saveWearCycle,
+  previewWearCycle,
   fetchWireWearProjection,
   analyzeVersionDifference,
   previewWearRecordCandidates,
@@ -174,23 +177,23 @@ describe('complete-cycle client contracts', () => {
   it('downloads Excel and sync JSON from the complete-cycle blob routes', async () => {
     const excel = new Blob(['xlsx'])
     const sync = new Blob(['{}'])
-    mockGet.mockResolvedValueOnce({ data: excel }).mockResolvedValueOnce({ data: sync })
+    mockWireJob.mockResolvedValueOnce(excel)
+    mockGet.mockResolvedValueOnce({ data: sync })
 
     await expect(exportWearCycleExcel({ lineGroup: 'EAL', cycleDate: '2026-05-28' })).resolves.toBe(excel)
     await expect(exportWearCycleSyncJson({ sourceWorkstation: 'Laptop A' })).resolves.toBe(sync)
 
-    expect(mockGet).toHaveBeenNthCalledWith(1, '/calculation/wear-records/export.xlsx', {
-      responseType: 'blob', params: {
-        line_group: 'EAL', line_class: 'EAL', cycle_date: '2026-05-28',
-      },
-    })
-    expect(mockGet).toHaveBeenNthCalledWith(2, '/calculation/wear-records/sync.json', {
+    expect(mockWireJob).toHaveBeenCalledWith('unified', 'export_saved', expect.any(FormData), undefined)
+    const form = mockWireJob.mock.calls[0][2] as FormData
+    expect(form.get('line_group')).toBe('EAL')
+    expect(form.get('cycle_date')).toBe('2026-05-28')
+    expect(mockGet).toHaveBeenNthCalledWith(1, '/calculation/wear-records/sync.json', {
       responseType: 'blob', params: { source_workstation: 'Laptop A' },
     })
   })
 
   it('maps saved cycle nested payloads to camelCase UI contracts', async () => {
-    mockPost.mockResolvedValueOnce({ data: {
+    mockWireJob.mockResolvedValueOnce({
       cycle_id: 1, line_group: 'EAL', line_class: 'EAL',
       cycle_date: '2026-05-28', source_type: 'analysis',
       completeness_state: 'complete', acquisition_date_from: null, acquisition_date_to: null,
@@ -198,7 +201,7 @@ describe('complete-cycle client contracts', () => {
       records: [{ line_group: 'EAL', line_class: 'EAL', cycle_date: '2026-05-28', tension_length: 'TL1', track: 'UP', from_m: 1, to_m: 4, interval_count: 2, intervals: [{ track: 'UP', from_m: 1, to_m: 2 }, { track: 'UP', from_m: 3, to_m: 4 }], avg_wear_min: 11, wear_percentage: 10, measurement_sd: null, has_data_conflict: false, conflict_ids: [], updated_at: null }],
       segments: [{ segment_name: 'U1', is_present: true, coverage_percentage: 100, diagnostic_gaps: [], source_file_names: ['a.xlsx'] }],
       conflict_decisions: [{ conflict_id: 'c1', measurement_identity: 'TL1', source_values: [['a.xlsx', 11]], selected_wear_min: 11, is_accepted: true, accepted_at: null }],
-    } })
+    })
 
     const result = await saveWearCycle([new File(['a'], 'a.xlsx')], {
       lineGroup: 'EAL', cycleDate: '2026-05-28', expectedPreviewDigest: 'digest', expectedDataVersion: 3,
@@ -315,5 +318,32 @@ describe('historical wire wear workbook API', () => {
     const [, previewForm] = mockPost.mock.calls[1]
     expect((previewForm as FormData).get('file')).toBe(file)
     expect((previewForm as FormData).get('selected_sheets')).toBe('["EAL"]')
+  })
+})
+
+
+describe('unified report contract', () => {
+  beforeEach(() => vi.clearAllMocks())
+  it('submits a single report without date or manual task context', async () => {
+    mockWireJob.mockResolvedValue({ line_group: 'TWL', line_class: 'TWL', cycle_date: '2026-09-07', records: [], segments: [], conflicts: [], unresolved: [], blocking_reasons: [], can_save: true, preview_digest: 'p', expected_data_version: 4, source_contexts: [{ filename: 'arbitrary.xlsx', line: 'TWL', branch: 'Mainline', track: 'UT', from_m: 100, to_m: 200 }] })
+    const file = new File(['report'], 'arbitrary.xlsx')
+    const preview = await previewWearCycle([file], { lineGroup: 'TWL' })
+    expect(mockWireJob).toHaveBeenCalledWith('unified', 'preview', expect.any(FormData), undefined)
+    const form = mockWireJob.mock.calls[0][2] as FormData
+    expect(form.get('line_group')).toBe('TWL')
+    expect(form.has('cycle_date')).toBe(false)
+    expect(form.has('manifest')).toBe(false)
+    expect(form.has('line_class')).toBe(false)
+    expect(preview.cycleDate).toBe('2026-09-07')
+    expect(preview.sourceContexts?.[0]).toMatchObject({ track: 'UT', from_m: 100, to_m: 200 })
+  })
+  it('preserves an explicit date override and maps every returned line group', async () => {
+    mockWireJob.mockResolvedValue({ records: [], segments: [], conflicts: [] })
+    await previewWearCycle([new File(['x'], 'x.xlsx')], { lineGroup: 'TKL', cycleDate: '2026-11-01' })
+    expect((mockWireJob.mock.calls[0][2] as FormData).get('cycle_date')).toBe('2026-11-01')
+    mockGet.mockResolvedValue({ data: { threshold_mm: 10.2, line_groups: { TWL: { year_buckets: [] }, TKL: { insufficient_data: [{ line_group: 'TKL', tension_length: '1', series_id: 'tks-ut-1', branch: 'TKS', track: 'UT' }] } } } })
+    const projection = await fetchWireWearProjection()
+    expect(Object.keys(projection.lineGroups)).toEqual(['TWL', 'TKL'])
+    expect(projection.lineGroups.TKL.insufficientData[0]).toMatchObject({ seriesId: 'tks-ut-1', branch: 'TKS', track: 'UT' })
   })
 })

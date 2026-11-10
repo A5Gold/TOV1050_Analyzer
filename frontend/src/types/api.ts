@@ -571,8 +571,8 @@ export interface WearResponse {
   wear_results: WearResult[]
 }
 
-export type WireWearLineGroup = 'EAL' | 'TML'
-export type WireWearLineClass = 'EAL' | 'LMC' | 'TML'
+export type WireWearLineGroup = string
+export type WireWearLineClass = string
 
 export interface WireWearRecordInput {
   tension_length: string
@@ -658,6 +658,10 @@ export type WireWearUpdateRequest = Partial<
 >
 
 export interface WireWearRateRow {
+  series_id?: string
+  branch?: string
+  namespace?: string
+  statistics_mode?: string
   line_group: WireWearLineGroup
   line_class: WireWearLineClass
   track?: string | null
@@ -682,6 +686,12 @@ export interface WireWearDashboardResponse {
 }
 
 export interface WearProjectionRecord {
+  seriesId?: string
+  namespace?: string
+  sourceId?: string | number
+  branch?: string
+  statisticsMode?: string
+
   lineGroup: WireWearLineGroup
   lineClass: WireWearLineClass
   tensionLength: string
@@ -782,6 +792,7 @@ export interface WireWearCycleSaveResponse {
 }
 
 export interface WearCycleSaveResponse {
+  namespace?: string
   cycleId: number
   lineGroup: WireWearLineGroup
   lineClass: WireWearLineClass
@@ -836,6 +847,9 @@ export interface WireWearMetadataPreviewResponse {
 }
 
 export interface WireWearCycleWorkbenchResponse {
+  data_scope?: string
+  unified_data_version?: string
+  data_versions?: Record<string, number>
   line_group: WireWearLineGroup
   line_class: WireWearLineClass
   columns: Array<Record<string, unknown>>
@@ -849,6 +863,9 @@ export interface WireWearCycleWorkbenchResponse {
 }
 
 export interface WearCycleWorkbenchResponse {
+  dataScope?: string
+  unifiedDataVersion?: string
+  dataVersions?: Record<string, number>
   lineGroup: WireWearLineGroup
   lineClass: WireWearLineClass
   columns: WearWorkbenchColumn[]
@@ -874,6 +891,13 @@ export interface WearCycleMatrixRow {
 }
 
 export interface WearWorkbenchColumn {
+  matrixKey?: string
+  seriesId?: string
+  namespace?: string
+  branch?: string
+  editable?: boolean
+  statisticsMode?: string
+
   tensionLength: string
   track: WearTrack
   fromM: number
@@ -883,6 +907,14 @@ export interface WearWorkbenchColumn {
 }
 
 export interface WearLatestSummary {
+  track?: string
+  matrixKey?: string
+  seriesId?: string
+  namespace?: string
+  branch?: string
+  editable?: boolean
+  statisticsMode?: string
+
   tensionLength: string
   latestCycleDate: string | null
   latestAvgWearMin: number | null
@@ -896,8 +928,8 @@ export interface WearLatestSummary {
 
 // UI-facing complete-cycle contracts. Keep snake_case confined to the wire
 // interfaces above and map at the API client boundary.
-export type WearLine = 'EAL' | 'TML'
-export type WearTrack = 'UP' | 'DN' | 'Siding'
+export type WearLine = string
+export type WearTrack = string
 
 export interface WearPhysicalInterval {
   track: WearTrack
@@ -906,6 +938,12 @@ export interface WearPhysicalInterval {
 }
 
 export interface WearBusinessKey {
+  seriesId?: string
+  namespace?: string
+  sourceId?: string | number
+  branch?: string
+  statisticsMode?: string
+
   lineGroup: WearLine
   lineClass: WireWearLineClass
   cycleDate: string
@@ -913,6 +951,14 @@ export interface WearBusinessKey {
 }
 
 export interface WearCycleRecord {
+  editable?: boolean
+  matrixKey?: string
+  seriesId?: string
+  namespace?: string
+  sourceId?: string | number
+  branch?: string
+  statisticsMode?: string
+
   key: WearBusinessKey
   track: WearTrack
   fromM: number
@@ -1105,6 +1151,13 @@ export interface WearHistoricalWorkbookPreview extends WearHistoricalWorkbookDis
 }
 
 export interface WearMetadataCatalogItem {
+  matrixKey?: string
+  seriesId?: string
+  namespace?: string
+  branch?: string
+  editable?: boolean
+  statisticsMode?: string
+
   lineGroup: WearLine
   lineClass: WireWearLineClass
   tensionLength: string
@@ -1133,9 +1186,28 @@ export interface WearCycleSegment {
   acquisitionDates?: string[]
   acquisitionDateFrom?: string | null
   acquisitionDateTo?: string | null
+  uploadedRanges?: Array<{ fromM: number; toM: number }>
+  expectedTensionLengths?: string[]
+  detectedTensionLengths?: string[]
+  missingTensionLengths?: string[]
+}
+
+export interface WearReportContext {
+  filename: string
+  line?: string
+  branch?: string
+  track?: string
+  from_m?: number
+  to_m?: number
+  acquisition_date?: string
+  acquisition_date_from?: string
+  acquisition_date_to?: string
+  [key: string]: unknown
 }
 
 export interface WearCyclePreview {
+  namespace?: string
+  sourceContexts?: WearReportContext[]
   lineGroup: WearLine
   lineClass: WireWearLineClass
   cycleDate: string

@@ -59,7 +59,7 @@ export interface CompareSession {
   closestPreviousFile: File | null; // Slot 2 (Mandatory)
   olderPreviousFiles: File[]; // Slot 3 (Optional)
   
-  // Optional fields for custom file naming
+  // Legacy session compatibility only; comparison outputs use source report metadata.
   taskNo?: string;
   stationStart?: string;
   stationEnd?: string;
@@ -84,6 +84,8 @@ export interface CompareSession {
 }
 
 interface AnalysisStoreState {
+  ensureAnalysisSession: () => void;
+  ensureCompareSession: () => void;
   // --- Exception Generator State ---
   analysisSessions: AnalysisSession[];
   activeAnalysisTabId: string | null;
@@ -111,7 +113,39 @@ interface AnalysisStoreState {
   resetCompareSessions: () => void;
 }
 
-export const useAnalysisStore = create<AnalysisStoreState>((set) => ({
+export const createAnalysisSession = (label = 'Analysis 1'): AnalysisSession => {
+  const today = new Date();
+  return {
+    id: crypto.randomUUID(), label, filePath: '', line: 'AEL', section: 'Mainline', track: 'UT',
+    dateStr: [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join(''), result: null,
+    loading: false, error: null, viewMode: 'graph', selectedExceptionId: null,
+  };
+};
+
+export const createCompareSession = (label = 'Comparison 1'): CompareSession => ({
+  id: crypto.randomUUID(), label, latestFile: null, closestPreviousFile: null, olderPreviousFiles: [],
+  repeatedData: [], latestFileName: '', loading: false, error: null, tabIndex: 0,
+});
+
+export const useAnalysisStore = create<AnalysisStoreState>((set, get) => ({
+  ensureAnalysisSession: () => {
+    const { analysisSessions, activeAnalysisTabId } = get();
+    if (!analysisSessions.length) {
+      const session = createAnalysisSession();
+      set({ analysisSessions: [session], activeAnalysisTabId: session.id });
+    } else if (!analysisSessions.some(session => session.id === activeAnalysisTabId)) {
+      set({ activeAnalysisTabId: analysisSessions[0].id });
+    }
+  },
+  ensureCompareSession: () => {
+    const { compareSessions, activeCompareTabId } = get();
+    if (!compareSessions.length) {
+      const session = createCompareSession();
+      set({ compareSessions: [session], activeCompareTabId: session.id });
+    } else if (!compareSessions.some(session => session.id === activeCompareTabId)) {
+      set({ activeCompareTabId: compareSessions[0].id });
+    }
+  },
   // Initial State
   analysisSessions: [],
   activeAnalysisTabId: null,

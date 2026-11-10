@@ -1,0 +1,55 @@
+{
+  "checks": [
+    {
+      "scenario": "all_eal_reports",
+      "record_count": 136,
+      "coverage_contexts": [
+        "LMC UP",
+        "LMC DN",
+        "LOW S1",
+        "Mainline UP",
+        "Mainline DN",
+        "RAC UP",
+        "RAC DN"
+      ],
+      "metrics_exactly_match_preview": true,
+      "excel_four_fields_exactly_match_preview": true,
+      "captured_artifact_matches_api_export_coverage": true,
+      "xlsx": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\verification-2026-11-09\\eal-final-all_eal_reports.xlsx"
+    },
+    {
+      "scenario": "single_mainline_u1",
+      "record_count": 21,
+      "coverage_contexts": [
+        "Mainline UP"
+      ],
+      "metrics_exactly_match_preview": true,
+      "excel_four_fields_exactly_match_preview": true,
+      "captured_artifact_matches_api_export_coverage": true,
+      "xlsx": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\verification-2026-11-09\\eal-final-single_mainline_u1.xlsx"
+    },
+    {
+      "scenario": "discontinuous_mainline_u1_u3",
+      "record_count": 33,
+      "coverage_contexts": [
+        "Mainline UP"
+      ],
+      "metrics_exactly_match_preview": true,
+      "excel_four_fields_exactly_match_preview": true,
+      "captured_artifact_matches_api_export_coverage": true,
+      "xlsx": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\verification-2026-11-09\\eal-final-discontinuous_mainline_u1_u3.xlsx"
+    },
+    {
+      "scenario": "same_direction_u1_u2_u3",
+      "record_count": 42,
+      "coverage_contexts": [
+        "Mainline UP"
+      ],
+      "metrics_exactly_match_preview": true,
+      "excel_four_fields_exactly_match_preview": true,
+      "captured_artifact_matches_api_export_coverage": true,
+      "xlsx": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\verification-2026-11-09\\eal-final-same_direction_u1_u2_u3.xlsx"
+    }
+  ],
+  "passed": true
+}

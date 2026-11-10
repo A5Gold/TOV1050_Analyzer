@@ -267,7 +267,6 @@ def build_cycle_preview(
             tuple(accepted_measurements_by_source[id(source)]),
         )
         for source in source_items
-        if id(source) in accepted_measurements_by_source
     )
     segments = build_segment_coverage(line, accepted_sources, metadata)
 

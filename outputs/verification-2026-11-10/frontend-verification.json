@@ -1,0 +1,204 @@
+{
+  "date": "2026-11-10",
+  "timezone": "Asia/Hong_Kong",
+  "working_directory": "C:\\Smart Maintanence\\TOV1050_Analyzer\\frontend",
+  "scope": "Unified Wire Calculator frontend verification; user data, production database, and reference workbooks were not modified by this subagent.",
+  "evidence_note": "Commands and results below are recovered from this subagent's retained tool output and handoff summary. Counts are deduplicated by test file; repeated runs are not added together. Initial exploratory failures before the retained 77-test pass are documented separately because their exact command/output is no longer retained.",
+  "runs": [
+    {
+      "id": "unified-eight-files",
+      "command": "$env:NODE_USE_SYSTEM_CA='1'; npm test -- --run src/views/__tests__/WearCalculatorView.test.tsx src/store/__tests__/useWearStore.test.ts src/components/Calculation/__tests__/WearRecordsPanel.test.tsx src/components/Calculation/__tests__/WearDashboardPanel.test.tsx src/components/Calculation/__tests__/WearProjectionPanel.test.tsx src/components/Calculation/__tests__/RemainingLifePanel.test.tsx src/components/Calculation/__tests__/unifiedWearPresentation.test.tsx src/api/__tests__/calculationApi.test.ts --pool=threads --maxWorkers=1",
+      "result": "passed",
+      "passed": 77,
+      "failed": 0,
+      "test_files": 8,
+      "duration_seconds": 181.05,
+      "evidence": "Prior-turn handoff summary; exact command and file counts retained."
+    },
+    {
+      "id": "records-and-store-regression",
+      "command": "$env:NODE_USE_SYSTEM_CA='1'; npm test -- --run src/components/Calculation/__tests__/WearRecordsPanel.test.tsx src/store/__tests__/useWearRecordsStore.test.ts src/store/__tests__/useWearRecordsStore.workbench.test.ts src/components/Calculation/__tests__/unifiedWearPresentation.test.tsx src/components/Calculation/__tests__/wearAnalysisPresentation.test.ts src/components/Calculation/__tests__/wearTensionLengthOrder.test.ts --pool=threads --maxWorkers=1",
+      "session_id": 55986,
+      "result": "failed_then_fixed",
+      "passed": 41,
+      "failed": 1,
+      "total": 42,
+      "test_files": 6,
+      "duration_seconds": 211.74,
+      "failed_tests": [
+        {
+          "file": "src/store/__tests__/useWearRecordsStore.workbench.test.ts",
+          "name": "exports and imports offline sync packages",
+          "reason": "Fixture relied on the former default EAL scope; unified default is parent EAL ALL. It expected line_class EAL but received ALL.",
+          "fix": "Select EAL explicitly in the offline-sync fixture, matching the editable single-branch workflow. Production behavior unchanged.",
+          "verified_by": "targeted-store-and-short-chart"
+        }
+      ]
+    },
+    {
+      "id": "targeted-store-and-short-chart",
+      "command": "$env:NODE_USE_SYSTEM_CA='1'; npm test -- --run src/store/__tests__/useWearRecordsStore.workbench.test.ts src/components/Calculation/__tests__/unifiedWearPresentation.test.tsx --pool=threads --maxWorkers=1",
+      "session_id": 16764,
+      "result": "passed",
+      "passed": 8,
+      "failed": 0,
+      "test_files": 2,
+      "duration_seconds": 22.7
+    },
+    {
+      "id": "legacy-chart-table-regression",
+      "command": "$env:NODE_USE_SYSTEM_CA='1'; npm test -- --run src/components/Calculation/__tests__/WearAnalysisCharts.test.tsx src/components/Calculation/__tests__/WearWorkbenchTables.test.tsx src/components/Calculation/__tests__/WearResultTable.test.tsx src/components/Calculation/__tests__/unifiedWearPresentation.test.tsx src/components/Calculation/__tests__/wearAnalysisPresentation.test.ts --pool=threads --maxWorkers=1",
+      "session_id": 41442,
+      "result": "failed_then_fixed",
+      "passed": 24,
+      "failed": 1,
+      "total": 25,
+      "test_files": 5,
+      "duration_seconds": 107.96,
+      "failed_tests": [
+        {
+          "file": "src/components/Calculation/__tests__/WearResultTable.test.tsx",
+          "name": "renders approved complete-cycle columns in backend canonical order",
+          "reason": "Expected header omitted the newly required Branch column.",
+          "fix": "Update expected header to include Branch between Line and Track. Production behavior unchanged.",
+          "verified_by": "targeted-result-table"
+        }
+      ],
+      "notes": [
+        "Legacy AnalysisCharts assertion now inspects visible ticktext instead of internal category identities. Full identity remains in category keys and hovertext.",
+        "Mixed UP/DN physical intervals retain UP/DN filtering. A separate Siding checkbox is offered only for actual SIDING intervals; unknown directions are not treated as Siding. Both cases passed."
+      ]
+    },
+    {
+      "id": "targeted-result-table",
+      "command": "$env:NODE_USE_SYSTEM_CA='1'; npm test -- --run src/components/Calculation/__tests__/WearResultTable.test.tsx --pool=threads --maxWorkers=1",
+      "session_id": 83381,
+      "result": "passed",
+      "passed": 4,
+      "failed": 0,
+      "test_files": 1,
+      "duration_seconds": 25.9
+    }
+  ],
+  "earlier_exploratory_failures": {
+    "evidence": "Prior-turn handoff summary only; exact command/output unavailable, excluded from run counts.",
+    "reported_result": "55 passed, 2 failed; an additional unhandled mocked-refresh issue was found.",
+    "fixes": [
+      "Retain compatible legacy series labels for existing LMC/projection fixtures while qualifying real unified series.",
+      "Replace unsafe .then on mocked refresh return values with awaited async handling.",
+      "Update changed UI labels in tests."
+    ],
+    "subsequent_verification": "unified-eight-files"
+  },
+  "typescript": {
+    "command": "$env:NODE_USE_SYSTEM_CA='1'; npm exec -- tsc --noEmit",
+    "session_id": 71858,
+    "working_directory": "C:\\Smart Maintanence\\TOV1050_Analyzer\\frontend",
+    "exit_code": 0,
+    "result": "passed",
+    "notes": [
+      "Earlier successful frontend TypeScript runs are recorded in the handoff summary without retained exact output.",
+      "One earlier invocation from repository root printed TypeScript help and exited 1; it was a working-directory error and is not counted as validation.",
+      "The final tiny production direction-filter update occurred after this standalone invocation. Parent agent's production build runs TypeScript and transformed source after the final production modification; see frontend-build.log for that independent evidence."
+    ]
+  },
+  "final_test_files": [
+    {
+      "file": "src/views/__tests__/WearCalculatorView.test.tsx",
+      "passed": 15,
+      "failed": 0
+    },
+    {
+      "file": "src/store/__tests__/useWearStore.test.ts",
+      "passed": 19,
+      "failed": 0
+    },
+    {
+      "file": "src/components/Calculation/__tests__/WearRecordsPanel.test.tsx",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "file": "src/components/Calculation/__tests__/WearDashboardPanel.test.tsx",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "file": "src/components/Calculation/__tests__/WearProjectionPanel.test.tsx",
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "file": "src/components/Calculation/__tests__/RemainingLifePanel.test.tsx",
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "file": "src/components/Calculation/__tests__/unifiedWearPresentation.test.tsx",
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "file": "src/api/__tests__/calculationApi.test.ts",
+      "passed": 14,
+      "failed": 0
+    },
+    {
+      "file": "src/store/__tests__/useWearRecordsStore.test.ts",
+      "passed": 16,
+      "failed": 0
+    },
+    {
+      "file": "src/store/__tests__/useWearRecordsStore.workbench.test.ts",
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "file": "src/components/Calculation/__tests__/wearAnalysisPresentation.test.ts",
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "file": "src/components/Calculation/__tests__/wearTensionLengthOrder.test.ts",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "file": "src/components/Calculation/__tests__/WearAnalysisCharts.test.tsx",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "file": "src/components/Calculation/__tests__/WearWorkbenchTables.test.tsx",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "file": "src/components/Calculation/__tests__/WearResultTable.test.tsx",
+      "passed": 4,
+      "failed": 0
+    }
+  ],
+  "unique_test_files": 15,
+  "unique_tests_passed": 122,
+  "unresolved_test_failures": 0,
+  "final_production_modification": {
+    "local_time": "2026-11-10 01:36:18",
+    "timezone": "Asia/Hong_Kong",
+    "files": [
+      "src/components/Calculation/WearAnalysisCharts.tsx",
+      "src/components/Calculation/wearAnalysisPresentation.ts"
+    ],
+    "later_changes": "Test assertions only."
+  },
+  "production_build": "Performed by parent agent; parent confirmed Vite transform occurred after final production modification. No duplicate build was run by this subagent.",
+  "additional_coverage": [
+    "Actual UT/DT report directions remain visible.",
+    "Same TL across branch/track series remains distinct in matrix, export, and remaining-life curves.",
+    "Different statistics modes do not share optimistic edits or pending markers.",
+    "TWL appears in dashboard and projection groups.",
+    "Explicit cycle date is retained; empty cycle date is accepted.",
+    "Upload limits: 256 MiB per file, 512 MiB total, 24 files.",
+    "Unified API omits manual manifests and line_class; dynamic route groups are retained."
+  ]
+}

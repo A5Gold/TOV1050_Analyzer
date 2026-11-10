@@ -5,7 +5,6 @@ import {
   FormControl, IconButton, InputLabel, MenuItem, Paper,
   Select, Stack, Tab, Tabs, TextField, Tooltip, Typography
 } from '@mui/material';
-import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
@@ -13,7 +12,8 @@ import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
 import DownloadIcon from '@mui/icons-material/Download';
 import FolderOpenOutlinedIcon from '@mui/icons-material/FolderOpenOutlined';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
-import { useWearStore } from '../store/useWearStore';
+import WireJobStatus from '../components/Calculation/WireJobStatus';
+import { useWearStore, wearJobOwner } from '../store/useWearStore';
 import { useWearRecordsStore } from '../store/useWearRecordsStore';
 import WearResultTable from '../components/Calculation/WearResultTable';
 import WearAlgorithmDialog from '../components/Calculation/WearAlgorithmDialog';
@@ -25,9 +25,9 @@ import WearProjectionPanel from '../components/Calculation/WearProjectionPanel';
 import RemainingLifePanel from '../components/Calculation/RemainingLifePanel';
 import WearFeatureToolbar, { type WearFeatureTab } from '../components/Calculation/WearFeatureToolbar';
 import { scrollablePageSx } from '../utils/pageLayout';
-import type { WireWearLineClass } from '../types/api';
+import type { WearCycleSaveResponse, WireWearLineClass } from '../types/api';
 import { exportWearCycleExcel } from '../api/client';
-import TaskLoadingState from '../components/TaskLoadingState';
+import { PARENT_LINES } from '../config/lineCatalog';
 
 const formatFileSize = (size: number) => {
   if (size < 1024 * 1024) return `${Math.max(1, Math.round(size / 1024))} KB`;
@@ -38,7 +38,7 @@ const WearCalculatorView: React.FC = () => {
   const {
     tabs, activeTabId,
     addTab, closeTab, setActiveTab,
-    setLineClass, setCycleDate, addFile, removeFile, resetAll,
+    setLineClass, setCycleDate, addFile, removeFile, resetAll, resetTab,
     previewCycle, saveCycle, acceptConflict,
   } = useWearStore();
   const {
@@ -68,7 +68,10 @@ const WearCalculatorView: React.FC = () => {
   const [featureTab, setFeatureTab] = useState<WearFeatureTab>('analysis');
   const [pendingFeatureTab, setPendingFeatureTab] = useState<WearFeatureTab | null>(null);
   const [isDragActive, setIsDragActive] = useState(false);
-  const [isExporting, setIsExporting] = useState(false);
+  const [exportingTabs, setExportingTabs] = useState<Record<string, WearCycleSaveResponse | null>>({});
+  const [exportErrors, setExportErrors] = useState<Record<string, string>>({});
+  const isExporting = Boolean(lastCycleSave && exportingTabs[activeTabId] === lastCycleSave);
+  const workBusy = cyclePreviewLoading || cycleSaveLoading || isExporting;
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
@@ -80,7 +83,14 @@ const WearCalculatorView: React.FC = () => {
     if (e.target.files) { Array.from(e.target.files).forEach(addFile); e.target.value = ''; }
   };
 
-  const handleSaveWearRecords = () => { void saveCycle(); };
+  const handleSaveWearRecords = async () => { const result = await saveCycle();
+    if (!result) return;
+    const records = useWearRecordsStore.getState();
+    void records.loadDashboard();
+    void records.loadProjection(records.wearThresholdMm);
+    void records.loadRemainingLife(records.wearThresholdMm);
+    if (!records.hasPendingChanges) void records.loadCycleWorkbench({ lineGroup: records.selectedLineGroup, lineClass: records.selectedLineClass, summaryOnly: false });
+  };
 
   const handleFeatureTabChange = (nextTab: WearFeatureTab) => {
     if (nextTab === featureTab) return;
@@ -107,9 +117,13 @@ const WearCalculatorView: React.FC = () => {
 
   const handleDownloadExcel = async () => {
     if (!lastCycleSave) return;
-    setIsExporting(true);
+    const tabId = activeTabId;
+    const exportIsCurrent = () => useWearStore.getState().tabs.find(tab => tab.id === tabId)?.lastCycleSave === lastCycleSave;
+    setExportingTabs(previous => ({ ...previous, [tabId]: lastCycleSave }));
+    setExportErrors(previous => ({ ...previous, [tabId]: '' }));
     try {
-      const blob = await exportWearCycleExcel({ lineGroup: lastCycleSave.lineGroup, cycleDate: lastCycleSave.cycleDate });
+      const blob = await exportWearCycleExcel({ lineGroup: lastCycleSave.lineGroup, cycleDate: lastCycleSave.cycleDate, lineClass: lastCycleSave.lineClass, cycleId: lastCycleSave.cycleId, namespace: lastCycleSave.namespace, jobSessionId: wearJobOwner(tabId) });
+      if (!exportIsCurrent()) return;
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
@@ -117,65 +131,54 @@ const WearCalculatorView: React.FC = () => {
       anchor.click();
       URL.revokeObjectURL(url);
     } catch (error) {
-      console.error('Wear cycle export failed', error);
+      if (!exportIsCurrent()) return;
+      setExportErrors(previous => ({ ...previous, [tabId]: 'Excel 匯出失敗，請重試。' }));
     } finally {
-      setIsExporting(false);
+      if (exportIsCurrent()) setExportingTabs(previous => ({ ...previous, [tabId]: null }));
     }
   };
 
   const renderAnalysis = () => (
     <>
-      <Alert severity="info" sx={{ mb: 2 }}>Wear 工程計算目前只提供 EAL／TML 的核准配置；其他路線報表會先核對實際路線並提示缺少配置，請勿改選為 EAL／TML。</Alert>
-      <Box component="section" aria-labelledby="wear-upload-title" sx={{ pt: { xs: 0, sm: 1 } }}>
+      <Paper variant="outlined" component="section" aria-labelledby="wear-upload-title" sx={{ p: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, mb: 3 }}>
           <Box>
-            <Typography id="wear-upload-title" component="h1" variant="h4">Upload files</Typography>
+            <Typography id="wear-upload-title" component="h1" variant="h5">Upload files</Typography>
             <Typography variant="body2" sx={{ mt: 0.75, color: 'text.secondary' }}>Add exception report files to create a wire wear analysis cycle.</Typography>
           </Box>
-          <Box sx={{ display: 'flex', gap: 0.5, flexShrink: 0 }}>
-            <Tooltip title={tabs.length >= 6 ? 'Maximum 6 upload sessions' : 'New upload session'}><span><IconButton aria-label="New upload session" onClick={addTab} disabled={tabs.length >= 6} sx={{ border: '1px solid', borderColor: 'divider', bgcolor: '#ffffff' }}><AddIcon fontSize="small" /></IconButton></span></Tooltip>
-            {tabs.length > 1 && <Tooltip title="Clear all upload sessions"><IconButton aria-label="Reset all upload sessions" color="error" onClick={resetAll} sx={{ border: '1px solid', borderColor: 'divider', bgcolor: '#ffffff' }}><DeleteSweepIcon fontSize="small" /></IconButton></Tooltip>}
-          </Box>
         </Box>
-        {tabs.length > 1 && (
-          <Box sx={{ display: 'flex', alignItems: 'center', borderBottom: '1px solid', borderColor: 'divider', mb: 2 }}>
-            <Tabs value={activeTabId} onChange={(_, value) => setActiveTab(value)} variant="scrollable" scrollButtons="auto" sx={{ flexGrow: 1, minWidth: 0 }}>
-              {tabs.map((tab) => <Tab key={tab.id} value={tab.id} label={<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>{tab.label}<IconButton size="small" component="span" onClick={(event) => { event.stopPropagation(); closeTab(tab.id); }} sx={{ p: 0.25 }}><CloseIcon sx={{ fontSize: 14 }} /></IconButton></Box>} />)}
-            </Tabs>
-          </Box>
-        )}
+        <Stack direction="row" spacing={2} useFlexGap flexWrap="wrap" sx={{ mb: 2 }}>
+          <Button variant="outlined" disabled={workBusy} onClick={() => inputRef.current?.click()}>加入 Exception Report</Button>
+          <TextField size="small" type="date" label="Cycle date (optional)" value={cyclePreview?.cycleDate ?? activeTab.date} disabled={workBusy} onChange={event => setCycleDate(event.target.value)} InputLabelProps={{ shrink: true }} helperText="留空使用本批次最新量測日期" sx={{ width: 230 }} />
+        </Stack>
         <Box
           role="button" tabIndex={0} aria-label="Upload XLSX exception report files"
-          onDrop={handleDrop} onDragEnter={(event) => { event.preventDefault(); setIsDragActive(true); }} onDragLeave={(event) => { event.preventDefault(); setIsDragActive(false); }} onDragOver={(event) => event.preventDefault()}
-          onClick={() => inputRef.current?.click()} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); inputRef.current?.click(); } }}
-          sx={{ minHeight: { xs: 264, sm: 304 }, px: 3, py: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', cursor: 'pointer', border: '1.5px dashed', borderColor: isDragActive ? 'primary.main' : '#b9c3d0', borderRadius: 1.5, bgcolor: isDragActive ? '#f0f5ff' : '#fbfcfe', transition: 'background-color 160ms ease-out, border-color 160ms ease-out', '&:hover': { borderColor: 'primary.main', bgcolor: '#f4f7fd' }, '&:focus-visible': { outline: '3px solid rgba(43, 99, 201, 0.25)', outlineOffset: 3 } }}
+          onDrop={event => { if (!workBusy) handleDrop(event); else event.preventDefault(); }} onDragEnter={(event) => { event.preventDefault(); setIsDragActive(true); }} onDragLeave={(event) => { event.preventDefault(); setIsDragActive(false); }} onDragOver={(event) => event.preventDefault()}
+          onClick={() => { if (!workBusy) inputRef.current?.click(); }} onKeyDown={(event) => { if (!workBusy && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); inputRef.current?.click(); } }}
+          sx={{ px: 2, py: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', cursor: 'pointer', border: '1px dashed', borderColor: isDragActive ? 'primary.main' : 'divider', borderRadius: 1, bgcolor: isDragActive ? 'action.selected' : 'background.paper', '&:hover': { borderColor: 'primary.main', bgcolor: 'action.hover' }, '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: 3 } }}
         >
-          <Box sx={{ width: 64, height: 64, mb: 2, display: 'grid', placeItems: 'center', borderRadius: '50%', bgcolor: '#eaf1ff', color: 'primary.main' }}><CloudUploadOutlinedIcon sx={{ fontSize: 34 }} /></Box>
-          <Typography variant="h6" sx={{ color: '#2b3a50' }}>Drag and drop files here</Typography>
-          <Typography variant="body2" sx={{ mt: 0.75, color: 'text.secondary' }}>or click to browse from your computer</Typography>
-          <Typography variant="caption" sx={{ mt: 1.5, color: '#7a8596' }}>XLSX exception reports only • 50 MB maximum per file</Typography>
-          <input ref={inputRef} type="file" accept=".xlsx" hidden multiple onChange={handleInput} />
+          <Typography variant="body2">拖放報表至此，或點擊選取檔案</Typography>
+          <Typography variant="caption" color="text.secondary">XLSX Exception Report · 每檔 256 MiB · 合計 512 MiB · 最多 24 份</Typography>
+          <input ref={inputRef} type="file" aria-label="Exception Report" accept=".xlsx" hidden multiple onChange={handleInput} />
         </Box>
         {activeTab.uploadedFiles.length > 0 && (
-          <Box sx={{ mt: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1.25, overflow: 'hidden', bgcolor: '#ffffff' }}>
-            {activeTab.uploadedFiles.map((file, index) => <Box key={file.name} sx={{ minHeight: 66, px: { xs: 1.5, sm: 2 }, display: 'grid', gridTemplateColumns: '34px minmax(0, 1fr) auto', alignItems: 'center', gap: 1.25, borderBottom: index === activeTab.uploadedFiles.length - 1 ? 0 : '1px solid #edf0f4' }}><Box sx={{ width: 32, height: 32, display: 'grid', placeItems: 'center', borderRadius: 1, bgcolor: '#f0f4fa', color: 'primary.main' }}><DescriptionOutlinedIcon fontSize="small" /></Box><Box sx={{ minWidth: 0 }}><Typography noWrap sx={{ fontSize: '0.86rem', fontWeight: 700, color: '#354258' }}>{file.name}</Typography><Typography sx={{ mt: 0.15, fontSize: '0.73rem', color: 'text.secondary' }}>XLSX • {formatFileSize(file.size)}</Typography></Box><IconButton aria-label={`Remove ${file.name}`} size="small" color="error" onClick={(event) => { event.stopPropagation(); removeFile(file.name); }}><CloseIcon fontSize="small" /></IconButton></Box>)}
+          <Box sx={{ mt: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1, overflow: 'hidden', bgcolor: 'background.paper' }}>
+            {activeTab.uploadedFiles.map((file, index) => <Box key={file.name} sx={{ minHeight: 66, px: { xs: 1.5, sm: 2 }, display: 'grid', gridTemplateColumns: '34px minmax(0, 1fr) auto', alignItems: 'center', gap: 1.25, borderBottom: index === activeTab.uploadedFiles.length - 1 ? 0 : 1, borderColor: 'divider' }}><Box sx={{ width: 32, height: 32, display: 'grid', placeItems: 'center', borderRadius: 1, bgcolor: 'action.hover', color: 'primary.main' }}><DescriptionOutlinedIcon fontSize="small" /></Box><Box sx={{ minWidth: 0 }}><Typography sx={{ overflowWrap: 'anywhere', fontSize: '0.875rem', fontWeight: 700 }}>{file.name}</Typography><Typography variant="caption" color="text.secondary">XLSX · {formatFileSize(file.size)}</Typography></Box><IconButton aria-label={`Remove ${file.name}`} size="small" color="error" disabled={workBusy} onClick={(event) => { event.stopPropagation(); removeFile(file.name); }}><CloseIcon fontSize="small" /></IconButton></Box>)}
           </Box>
         )}
-        {activeTab.uploadedFiles.length > 0 && (
+        {(
           <Box sx={{ mt: 2, px: { xs: 0, sm: 0.5 }, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.25 }}>
-            <FormControl size="small" sx={{ minWidth: 146 }}><InputLabel id="wear-line-class-label">Line group</InputLabel><Select labelId="wear-line-class-label" value={activeTab.lineClass} label="Line group" onChange={(event) => setLineClass(event.target.value as WireWearLineClass)}><MenuItem value="EAL">EAL</MenuItem><MenuItem value="TML">TML</MenuItem></Select></FormControl>
-            <TextField size="small" type="date" label="Cycle date" value={cyclePreview?.cycleDate ?? activeTab.date} onChange={(event) => setCycleDate(event.target.value)} InputLabelProps={{ shrink: true }} sx={{ width: 178 }} />
+            <FormControl size="small" sx={{ minWidth: 146 }}><InputLabel id="wear-line-class-label">Line group</InputLabel><Select disabled={workBusy} labelId="wear-line-class-label" value={activeTab.lineClass} label="Line group" onChange={(event) => setLineClass(event.target.value as WireWearLineClass)}>{PARENT_LINES.map(line => <MenuItem key={line} value={line}>{line}</MenuItem>)}</Select></FormControl>
           </Box>
         )}
-        {(activeTab.error || cycleError) && <Alert severity="error" sx={{ mt: 2 }}>{activeTab.error || cycleError}</Alert>}
-        <Box sx={{ mt: 2.5, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 1 }}>
-          <Button variant="contained" disabled={activeTab.uploadedFiles.length === 0 || cyclePreviewLoading || isExporting} onClick={() => void previewCycle()} startIcon={cyclePreviewLoading ? <CircularProgress size={16} color="inherit" /> : <FolderOpenOutlinedIcon />} sx={{ minWidth: 154 }}>{cyclePreviewLoading ? 'Analyzing...' : 'Process files'}</Button>
-          <Button variant="outlined" color="inherit" disabled={activeTab.uploadedFiles.length === 0} onClick={() => resetAll()} startIcon={<RestartAltIcon />} sx={{ borderColor: '#cfd6e1', color: '#58667a', '&:hover': { borderColor: '#9ca9ba', bgcolor: '#ffffff' } }}>Clear all</Button>
-          {lastCycleSave && <Button variant="outlined" disabled={isExporting} startIcon={isExporting ? <CircularProgress size={16} /> : <DownloadIcon />} onClick={() => void handleDownloadExcel()}>{isExporting ? 'Exporting...' : 'Download Excel'}</Button>}
+        {(activeTab.error || cycleError || exportErrors[activeTabId]) && <Alert severity="error" sx={{ mt: 2 }}>{activeTab.error || cycleError || exportErrors[activeTabId]}</Alert>}
+        <Box sx={{ mt: 2.5, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
+          <Button variant="contained" disabled={activeTab.uploadedFiles.length === 0 || workBusy} onClick={() => void previewCycle()} startIcon={cyclePreviewLoading ? <CircularProgress size={16} color="inherit" /> : <FolderOpenOutlinedIcon />} sx={{ minWidth: 154 }}>{cyclePreviewLoading ? 'Analyzing...' : 'Process files'}</Button>
+          <Button variant="outlined" color="inherit" disabled={activeTab.uploadedFiles.length === 0} onClick={() => resetTab()} startIcon={<RestartAltIcon />}>清除此分頁</Button>
+          {lastCycleSave && <Button variant="outlined" disabled={workBusy} startIcon={isExporting ? <CircularProgress size={16} /> : <DownloadIcon />} onClick={() => void handleDownloadExcel()}>{isExporting ? 'Exporting...' : 'Download Excel'}</Button>}
         </Box>
-        {cyclePreviewLoading && <Box sx={{ mt: 2, display: 'flex', justifyContent: 'center' }}><TaskLoadingState stage="reading" /></Box>}
-        {isExporting && <Box sx={{ mt: 2, display: 'flex', justifyContent: 'center' }}><TaskLoadingState stage="exporting" exportMode /></Box>}
-      </Box>
+        <WireJobStatus owner={wearJobOwner(activeTabId)} />
+      </Paper>
 
       {lastCycleSave && (
         <Alert severity="success" role="status">
@@ -186,7 +189,8 @@ const WearCalculatorView: React.FC = () => {
       {cyclePreview ? (
         <Stack spacing={2} sx={{ mt: 3 }}>
           <Paper variant="outlined" sx={{ p: 2 }}>
-            <WearCycleStatusPanel preview={cyclePreview} onAcceptConflict={(id) => void acceptConflict(id)} onSave={handleSaveWearRecords} isSaving={cycleSaveLoading} />
+            {cyclePreview.sourceContexts?.map((context, index) => <Box key={`${context.filename}-${index}`} sx={{ mb: 1 }}><Typography variant="subtitle2" sx={{ overflowWrap: 'anywhere' }}>{context.filename}</Typography><Typography variant="body2" color="text.secondary">{[context.line, context.branch, context.track, context.from_m != null && context.to_m != null ? `${context.from_m}–${context.to_m} m` : '', context.acquisition_date ?? context.acquisition_date_from].filter(Boolean).join(' · ')}</Typography></Box>)}
+            <WearCycleStatusPanel preview={cyclePreview} onAcceptConflict={(id) => void acceptConflict(id)} onSave={handleSaveWearRecords} isSaving={workBusy} />
           </Paper>
           <Paper variant="outlined" sx={{ p: 2 }}>
             <WearAnalysisCharts rows={cyclePreview.records} />
@@ -215,7 +219,17 @@ const WearCalculatorView: React.FC = () => {
   return (
     <Box sx={scrollablePageSx}>
       <WearFeatureToolbar activeTab={featureTab} onTabChange={handleFeatureTabChange} onOpenAlgorithm={() => setAlgoOpen(true)} />
-      {featureTab === 'analysis' && renderAnalysis()}
+      <Box hidden={featureTab !== 'analysis'}>
+        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center" sx={{ mb: 2 }}>
+          <Button variant="outlined" startIcon={<AddIcon />} onClick={addTab} disabled={tabs.length >= 6}>新增計算分頁</Button>
+          <Typography variant="caption" color="text.secondary">{tabs.length}／6 個獨立分頁</Typography>
+          {tabs.length > 1 && <Tooltip title="清除所有計算分頁"><IconButton aria-label="Reset all upload sessions" color="error" onClick={resetAll}><DeleteSweepIcon fontSize="small" /></IconButton></Tooltip>}
+        </Stack>
+        {tabs.length > 1 && <Tabs aria-label="計算分頁" value={activeTabId} onChange={(_, value) => setActiveTab(value)} variant="scrollable" scrollButtons="auto" sx={{ mb: 2, borderBottom: 1, borderColor: 'divider', minWidth: 0 }}>
+          {tabs.map(tab => <Tab key={tab.id} value={tab.id} label={<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>{tab.label}<IconButton aria-label={`關閉 ${tab.label}`} size="small" component="span" onClick={event => { event.stopPropagation(); closeTab(tab.id); }} sx={{ p: 0.25 }}><CloseIcon sx={{ fontSize: 14 }} /></IconButton></Box>} />)}
+        </Tabs>}
+        {renderAnalysis()}
+      </Box>
       {featureTab === 'records' && <WearRecordsPanel />}
       {featureTab === 'dashboard' && <WearDashboardPanel />}
       {featureTab === 'projection' && <WearProjectionPanel />}

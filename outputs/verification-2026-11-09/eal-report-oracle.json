@@ -1,0 +1,196 @@
+{
+  "filename": "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx",
+  "method": "Independent statistics.mean/stdev and context/chainage dictionary deduplication after production source parsing/TL resolution. This checks aggregation arithmetic only; TL assignment is a shared prerequisite, not an independent metadata oracle.",
+  "checks": [
+    {
+      "tl": "H41",
+      "count": 868,
+      "oracle_mean": 12.85,
+      "actual_mean": 12.85,
+      "oracle_sd": 0.54,
+      "actual_sd": 0.54,
+      "passed": true
+    },
+    {
+      "tl": "H43",
+      "count": 732,
+      "oracle_mean": 12.85,
+      "actual_mean": 12.85,
+      "oracle_sd": 0.56,
+      "actual_sd": 0.56,
+      "passed": true
+    },
+    {
+      "tl": "H45",
+      "count": 1048,
+      "oracle_mean": 12.76,
+      "actual_mean": 12.76,
+      "oracle_sd": 0.77,
+      "actual_sd": 0.77,
+      "passed": true
+    },
+    {
+      "tl": "H47",
+      "count": 524,
+      "oracle_mean": 12.67,
+      "actual_mean": 12.67,
+      "oracle_sd": 0.26,
+      "actual_sd": 0.26,
+      "passed": true
+    },
+    {
+      "tl": "H49",
+      "count": 840,
+      "oracle_mean": 12.48,
+      "actual_mean": 12.48,
+      "oracle_sd": 0.32,
+      "actual_sd": 0.32,
+      "passed": true
+    },
+    {
+      "tl": "3",
+      "count": 3019,
+      "oracle_mean": 12.46,
+      "actual_mean": 12.46,
+      "oracle_sd": 0.25,
+      "actual_sd": 0.25,
+      "passed": true
+    },
+    {
+      "tl": "5",
+      "count": 2000,
+      "oracle_mean": 11.78,
+      "actual_mean": 11.78,
+      "oracle_sd": 0.49,
+      "actual_sd": 0.49,
+      "passed": true
+    },
+    {
+      "tl": "7",
+      "count": 3635,
+      "oracle_mean": 11.97,
+      "actual_mean": 11.97,
+      "oracle_sd": 0.58,
+      "actual_sd": 0.58,
+      "passed": true
+    },
+    {
+      "tl": "9",
+      "count": 3698,
+      "oracle_mean": 11.76,
+      "actual_mean": 11.76,
+      "oracle_sd": 0.72,
+      "actual_sd": 0.72,
+      "passed": true
+    },
+    {
+      "tl": "11",
+      "count": 1752,
+      "oracle_mean": 11.22,
+      "actual_mean": 11.22,
+      "oracle_sd": 0.87,
+      "actual_sd": 0.87,
+      "passed": true
+    },
+    {
+      "tl": "13",
+      "count": 10128,
+      "oracle_mean": 12.46,
+      "actual_mean": 12.46,
+      "oracle_sd": 0.32,
+      "actual_sd": 0.32,
+      "passed": true
+    },
+    {
+      "tl": "15",
+      "count": 2492,
+      "oracle_mean": 11.67,
+      "actual_mean": 11.67,
+      "oracle_sd": 0.57,
+      "actual_sd": 0.57,
+      "passed": true
+    },
+    {
+      "tl": "17",
+      "count": 2823,
+      "oracle_mean": 11.63,
+      "actual_mean": 11.63,
+      "oracle_sd": 0.63,
+      "actual_sd": 0.63,
+      "passed": true
+    },
+    {
+      "tl": "19",
+      "count": 2964,
+      "oracle_mean": 11.67,
+      "actual_mean": 11.67,
+      "oracle_sd": 0.68,
+      "actual_sd": 0.68,
+      "passed": true
+    },
+    {
+      "tl": "21",
+      "count": 5711,
+      "oracle_mean": 11.6,
+      "actual_mean": 11.6,
+      "oracle_sd": 0.55,
+      "actual_sd": 0.55,
+      "passed": true
+    },
+    {
+      "tl": "23",
+      "count": 2764,
+      "oracle_mean": 11.66,
+      "actual_mean": 11.66,
+      "oracle_sd": 0.48,
+      "actual_sd": 0.48,
+      "passed": true
+    },
+    {
+      "tl": "25",
+      "count": 2200,
+      "oracle_mean": 11.52,
+      "actual_mean": 11.52,
+      "oracle_sd": 0.59,
+      "actual_sd": 0.59,
+      "passed": true
+    },
+    {
+      "tl": "27",
+      "count": 1604,
+      "oracle_mean": 10.76,
+      "actual_mean": 10.76,
+      "oracle_sd": 0.74,
+      "actual_sd": 0.74,
+      "passed": true
+    },
+    {
+      "tl": "29",
+      "count": 3372,
+      "oracle_mean": 11.93,
+      "actual_mean": 11.93,
+      "oracle_sd": 0.6,
+      "actual_sd": 0.6,
+      "passed": true
+    },
+    {
+      "tl": "31",
+      "count": 1668,
+      "oracle_mean": 11.72,
+      "actual_mean": 11.72,
+      "oracle_sd": 0.84,
+      "actual_sd": 0.84,
+      "passed": true
+    },
+    {
+      "tl": "33",
+      "count": 57,
+      "oracle_mean": 11.66,
+      "actual_mean": 11.66,
+      "oracle_sd": 0.47,
+      "actual_sd": 0.47,
+      "passed": true
+    }
+  ],
+  "all_passed": true
+}

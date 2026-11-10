@@ -164,9 +164,9 @@ const StaggerAlgorithmDialog: React.FC<StaggerAlgorithmDialogProps> = ({ open, o
             <Paper variant="outlined" sx={cardSx}>
               <Stack spacing={1}>
                 <Typography variant="body2">1. Resolve Span_AI and Span_IB from the nearest valid support points. / 先用最近且有效的支點計算 Span_AI 與 Span_IB。</Typography>
-                <Typography variant="body2">2. If short-circuit conditions are met, return <strong>pass_short_circuit</strong> first. / 若命中 short-circuit 條件，先回傳 <strong>pass_short_circuit</strong>。</Typography>
-                <Typography variant="body2">3. Compare <strong>P</strong> against <strong>Allowable</strong> to determine pass or fail. / 以 <strong>P</strong> 與 <strong>Allowable</strong> 的比較判定 pass 或 fail。</Typography>
-                <Typography variant="body2">4. Missing references keep the trace partial and may result in <strong>n/a</strong>. / 若支點或必要參考值缺失，trace 會維持 partial，並可能輸出 <strong>n/a</strong>。</Typography>
+                <Typography variant="body2">2. 每側使用 <strong>S &gt;= 4B OR P &lt;= Allowable</strong>，任一公式成立即通過。公式一成立時回傳 <strong>pass_short_circuit</strong>。</Typography>
+                <Typography variant="body2">3. <strong>P</strong> 與 <strong>Allowable</strong> 保留正負號直接比較，不取 Allowable 的絕對值。</Typography>
+                <Typography variant="body2">4. 最終判定使用 <strong>AI Pass AND IB Pass</strong>，兩側皆通過才為 Pass；任一側 Fail 則為 Fail，其餘缺少必要資料的情況為 <strong>n/a</strong>。</Typography>
               </Stack>
             </Paper>
           </Box>

@@ -8,13 +8,18 @@ vi.mock('../../api/client', () => ({
 }));
 
 import { previewWearCycle, saveWearCycle, uploadWearFiles } from '../../api/client';
-import { useWearStore } from '../useWearStore';
+import { useWearStore, wearJobOwner } from '../useWearStore';
 
 const mockedUploadWearFiles = uploadWearFiles as MockedFunction<typeof uploadWearFiles>;
 const mockedPreviewWearCycle = previewWearCycle as MockedFunction<typeof previewWearCycle>;
 const mockedSaveWearCycle = saveWearCycle as MockedFunction<typeof saveWearCycle>;
 
 describe('useWearStore', () => {
+  it('uses a stable window-scoped job owner, including for the initial tab id', () => {
+    expect(wearJobOwner('tab-1')).toBe(wearJobOwner('tab-1'));
+    expect(wearJobOwner('tab-1')).toMatch(/^wear-unified-[0-9a-f-]{36}-tab-1$/);
+    expect(wearJobOwner('tab-1')).not.toBe(wearJobOwner('tab-2'));
+  });
   beforeEach(() => {
     vi.clearAllMocks();
     useWearStore.getState().resetAll();
@@ -327,5 +332,25 @@ describe('useWearStore', () => {
     expect(current.cyclePreview?.previewDigest).toBe('new-preview');
     expect(current.lastCycleSave).toBe(result);
     expect(current.cycleSaveLoading).toBe(false);
+  });
+});
+
+
+describe('unified upload limits', () => {
+  beforeEach(() => useWearStore.getState().resetAll());
+  const sized = (name: string, size: number) => { const file = new File(['x'], name); Object.defineProperty(file, 'size', { value: size }); return file; };
+  it('allows 256 MiB while rejecting overflow and preserves an explicit date', () => {
+    const store = useWearStore.getState(); store.setLineClass('TWL'); store.setCycleDate('2026-11-01');
+    store.addFile(sized('max.xlsx', 256 * 1024 * 1024));
+    expect(useWearStore.getState().tabs[0]).toMatchObject({ line: 'TWL', date: '2026-11-01', error: null });
+    store.addFile(sized('too-large.xlsx', 256 * 1024 * 1024 + 1));
+    expect(useWearStore.getState().tabs[0].uploadedFiles).toHaveLength(1);
+    expect(useWearStore.getState().tabs[0].error).toMatch(/256 MiB/);
+  });
+  it('rejects more than 512 MiB in total and more than 24 reports', () => {
+    const store = useWearStore.getState(); store.addFile(sized('a.xlsx', 256 * 1024 * 1024)); store.addFile(sized('b.xlsx', 256 * 1024 * 1024)); store.addFile(sized('c.xlsx', 1));
+    expect(useWearStore.getState().tabs[0].uploadedFiles).toHaveLength(2);
+    store.resetAll(); for (let index = 0; index < 25; index++) store.addFile(sized(`${index}.xlsx`, 1));
+    expect(useWearStore.getState().tabs[0].uploadedFiles).toHaveLength(24);
   });
 });

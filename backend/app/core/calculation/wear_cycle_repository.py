@@ -276,9 +276,16 @@ def save_analysis_cycle(
     conn: sqlite3.Connection,
     preview: CyclePreview,
     expected_data_version: int | None = None,
+    *,
+    statistics_mode: str | None = None,
+    algorithm_version: str | None = None,
 ) -> SavedCycle:
     """Persist one valid analysis preview in a single immediate transaction."""
     keys = _validate_preview(preview)
+    if statistics_mode not in {None, "report_chainage_median", "full_raw"}:
+        raise WearCycleRepositoryError("Unsupported wear statistics mode")
+    if statistics_mode is not None and not algorithm_version:
+        raise WearCycleRepositoryError("Explicit statistics mode requires an algorithm version")
     _, accepted_at = _timestamp(None)
     line_group, line_class = normalize_line_identity(preview.line_group, preview.line_class)
     cycle_date = normalize_cycle_date(preview.cycle_date).isoformat()
@@ -307,6 +314,12 @@ def save_analysis_cycle(
                 key,
             ).fetchone():
                 raise DuplicateBusinessKeyError(f"duplicate business key: {key}")
+
+        if statistics_mode is not None:
+            conn.execute("""CREATE TABLE IF NOT EXISTS wire_wear_record_provenance (
+                record_id INTEGER PRIMARY KEY,
+                statistics_mode TEXT NOT NULL, algorithm_version TEXT NOT NULL,
+                FOREIGN KEY(record_id) REFERENCES wire_wear_cycle_records(record_id) ON DELETE CASCADE)""")
 
         conn.execute(
             """
@@ -347,8 +360,9 @@ def save_analysis_cycle(
                 INSERT INTO wire_wear_cycle_segments (
                     cycle_id, segment_name, is_present, coverage_percentage,
                     diagnostic_gaps, source_file_names,
-                    acquisition_date_from, acquisition_date_to
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    acquisition_date_from, acquisition_date_to,
+                    uploaded_ranges, expected_tension_lengths, detected_tension_lengths, missing_tension_lengths
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     cycle_id,
@@ -359,12 +373,16 @@ def save_analysis_cycle(
                     _json(segment.source_file_names),
                     acquisition_dates[0].isoformat() if acquisition_dates else None,
                     acquisition_dates[-1].isoformat() if acquisition_dates else None,
+                    _json(_interval_payload(segment.uploaded_ranges)),
+                    _json(segment.expected_tension_lengths),
+                    _json(segment.detected_tension_lengths),
+                    _json(segment.missing_tension_lengths),
                 ),
             )
 
         for record in preview.records:
             key_line, key_class, key_date, tension_length = _key_parts(record.key)
-            conn.execute(
+            record_cursor = conn.execute(
                 """
                 INSERT INTO wire_wear_cycle_records (
                     cycle_id, line_group, line_class, cycle_date, tension_length,
@@ -390,6 +408,9 @@ def save_analysis_cycle(
                     accepted_at,
                 ),
             )
+            if statistics_mode is not None:
+                conn.execute("INSERT INTO wire_wear_record_provenance VALUES(?,?,?)",
+                    (record_cursor.lastrowid, statistics_mode, algorithm_version))
 
         for conflict in preview.conflicts:
             conn.execute(
@@ -440,6 +461,8 @@ def _saved_cycle(
         item = dict(row)
         item["diagnostic_gaps"] = tuple(json.loads(item["diagnostic_gaps"] or "[]"))
         item["source_file_names"] = tuple(json.loads(item["source_file_names"] or "[]"))
+        for field in ("uploaded_ranges", "expected_tension_lengths", "detected_tension_lengths", "missing_tension_lengths"):
+            item[field] = tuple(json.loads(item.get(field) or "[]"))
         segments.append(item)
     decisions: list[dict[str, object]] = []
     for row in conn.execute(

@@ -1,0 +1,5293 @@
+{
+  "source_count": 12,
+  "inventory": [
+    {
+      "filename": "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx",
+      "sha256": "e765905bd3a548de86846897c785f7d162f86973d1b3bfa4fec0563b1cd6f9a6",
+      "worksheets": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ChartData"
+      ],
+      "rows": 32607,
+      "valid_wear_min_rows": 32600,
+      "chainage_range": [
+        113491.0,
+        121642.5
+      ],
+      "identity": {
+        "line": [
+          "EAL"
+        ],
+        "track": [
+          "UP"
+        ],
+        "section": [
+          "Mainline"
+        ],
+        "task_no": [
+          "U2"
+        ],
+        "task_run_date": [
+          "20260814"
+        ],
+        "station_start": [
+          "FOT"
+        ],
+        "station_end": [
+          "TAP"
+        ]
+      },
+      "seconds": 17.624
+    },
+    {
+      "filename": "20260814_EAL_UP_RAC_Exception_Report.xlsx",
+      "sha256": "6beadf4295c72f303f720ebc584a0f888db0ac269545a609c54416a2a5df196e",
+      "worksheets": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ChartData"
+      ],
+      "rows": 8601,
+      "valid_wear_min_rows": 8592,
+      "chainage_range": [
+        111323.0,
+        113473.0
+      ],
+      "identity": {
+        "line": [
+          "EAL"
+        ],
+        "track": [
+          "UP"
+        ],
+        "section": [
+          "RAC"
+        ],
+        "task_no": [
+          "UP"
+        ],
+        "task_run_date": [
+          "20260814"
+        ],
+        "station_start": [
+          "RAC"
+        ]
+      },
+      "seconds": 4.262
+    },
+    {
+      "filename": "20260815_EAL_UP_LOW_Exception_Report.xlsx",
+      "sha256": "4566cda2b40d6ecfe6964fb612db70e30f92a5aa713e46b802cbb6431e3352de",
+      "worksheets": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ChartData"
+      ],
+      "rows": 1939,
+      "valid_wear_min_rows": 1931,
+      "chainage_range": [
+        133051.0,
+        133535.5
+      ],
+      "identity": {
+        "line": [
+          "EAL"
+        ],
+        "track": [
+          "UP"
+        ],
+        "section": [
+          "LOW"
+        ],
+        "task_no": [
+          "S1"
+        ],
+        "task_run_date": [
+          "20260815"
+        ]
+      },
+      "seconds": 0.687
+    },
+    {
+      "filename": "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx",
+      "sha256": "5d4da5b23aafaff3ef154c1bfd5d8ea94d1f560f362ec0b35233ec6a7bddf654",
+      "worksheets": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ChartData"
+      ],
+      "rows": 47377,
+      "valid_wear_min_rows": 47368,
+      "chainage_range": [
+        121601.0,
+        133445.0
+      ],
+      "identity": {
+        "line": [
+          "EAL"
+        ],
+        "track": [
+          "UP"
+        ],
+        "section": [
+          "Mainline"
+        ],
+        "task_no": [
+          "U3"
+        ],
+        "task_run_date": [
+          "20260816"
+        ],
+        "station_start": [
+          "TAP"
+        ],
+        "station_end": [
+          "LOW"
+        ]
+      },
+      "seconds": 10.978
+    },
+    {
+      "filename": "20260819_EAL_D3_LOW-TAP_Exception_Report.xlsx",
+      "sha256": "16fa340ae9c0cf779c4a7cd7cd564130a892ab0610f1bc37a8cdb60f402a3a51",
+      "worksheets": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ChartData"
+      ],
+      "rows": 47621,
+      "valid_wear_min_rows": 47605,
+      "chainage_range": [
+        121562.0,
+        133467.0
+      ],
+      "identity": {
+        "line": [
+          "EAL"
+        ],
+        "track": [
+          "DN"
+        ],
+        "section": [
+          "Mainline"
+        ],
+        "task_no": [
+          "D3"
+        ],
+        "task_run_date": [
+          "20260819"
+        ],
+        "station_start": [
+          "LOW"
+        ],
+        "station_end": [
+          "TAP"
+        ]
+      },
+      "seconds": 8.513
+    },
+    {
+      "filename": "20260823_EAL_U1A_ADM-HUH_Exception_Report.xlsx",
+      "sha256": "db5f82321e09dd14b87a695e2588df2770ce8d30d4de752b742059f9cc88bc88",
+      "worksheets": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ChartData"
+      ],
+      "rows": 20735,
+      "valid_wear_min_rows": 20734,
+      "chainage_range": [
+        95143.0,
+        100326.5
+      ],
+      "identity": {
+        "line": [
+          "EAL"
+        ],
+        "track": [
+          "UP"
+        ],
+        "section": [
+          "Mainline"
+        ],
+        "task_no": [
+          "U1A"
+        ],
+        "task_run_date": [
+          "20260823"
+        ],
+        "station_start": [
+          "ADM"
+        ],
+        "station_end": [
+          "HUH"
+        ]
+      },
+      "seconds": 10.923
+    },
+    {
+      "filename": "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx",
+      "sha256": "531706c81e3ac4e764d680224f4f24f77085eb0b31cd9343802c1db043b15ad2",
+      "worksheets": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ChartData"
+      ],
+      "rows": 53909,
+      "valid_wear_min_rows": 53899,
+      "chainage_range": [
+        100150.0,
+        113627.0
+      ],
+      "identity": {
+        "line": [
+          "EAL"
+        ],
+        "track": [
+          "UP"
+        ],
+        "section": [
+          "Mainline"
+        ],
+        "task_no": [
+          "U1"
+        ],
+        "task_run_date": [
+          "20260901"
+        ],
+        "station_start": [
+          "HUH"
+        ],
+        "station_end": [
+          "FOT"
+        ]
+      },
+      "seconds": 25.33
+    },
+    {
+      "filename": "20260903_EAL_D1_FOT-HUH_Exception_Report.xlsx",
+      "sha256": "72dd27aa2201619cf2e840d7e78538945d79fc09069af90b7d2d87c2522fe8c4",
+      "worksheets": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ChartData"
+      ],
+      "rows": 54328,
+      "valid_wear_min_rows": 54323,
+      "chainage_range": [
+        100109.25,
+        113691.0
+      ],
+      "identity": {
+        "line": [
+          "EAL"
+        ],
+        "track": [
+          "DN"
+        ],
+        "section": [
+          "Mainline"
+        ],
+        "task_no": [
+          "D1"
+        ],
+        "task_run_date": [
+          "20260903"
+        ],
+        "station_start": [
+          "FOT"
+        ],
+        "station_end": [
+          "HUH"
+        ]
+      },
+      "seconds": 30.747
+    },
+    {
+      "filename": "20260907_EAL_D2_TAP-FOT_Exception_Report.xlsx",
+      "sha256": "97d7371a653f83b3779a44333b219d9de217b0b3703f7479adfeb1a31b224150",
+      "worksheets": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ChartData"
+      ],
+      "rows": 32267,
+      "valid_wear_min_rows": 32258,
+      "chainage_range": [
+        113486.5,
+        121553.0
+      ],
+      "identity": {
+        "line": [
+          "EAL"
+        ],
+        "track": [
+          "DN"
+        ],
+        "section": [
+          "Mainline"
+        ],
+        "task_no": [
+          "D2"
+        ],
+        "task_run_date": [
+          "20260907"
+        ],
+        "station_start": [
+          "TAP"
+        ],
+        "station_end": [
+          "FOT"
+        ]
+      },
+      "seconds": 13.296
+    },
+    {
+      "filename": "20260907_EAL_DN_RAC-RAC_Exception_Report.xlsx",
+      "sha256": "27aa11f4bae4ffa69c9a4b115ef63e5bf447f831ffdc543985d6a3e14be89983",
+      "worksheets": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ChartData"
+      ],
+      "rows": 7893,
+      "valid_wear_min_rows": 7886,
+      "chainage_range": [
+        111505.0,
+        113487.0
+      ],
+      "identity": {
+        "line": [
+          "EAL"
+        ],
+        "track": [
+          "DN"
+        ],
+        "section": [
+          "RAC"
+        ],
+        "task_no": [
+          "DN"
+        ],
+        "task_run_date": [
+          "20260907"
+        ],
+        "station_start": [
+          "RAC"
+        ],
+        "station_end": [
+          "RAC"
+        ]
+      },
+      "seconds": 2.451
+    },
+    {
+      "filename": "20261005_EAL_U1_LMC-LMC_Exception_Report.xlsx",
+      "sha256": "df498344b3d780ff847f1501f4634229456b207591e8dce1fa9ef251b37f0510",
+      "worksheets": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ChartData"
+      ],
+      "rows": 27853,
+      "valid_wear_min_rows": 27825,
+      "chainage_range": [
+        130441.0,
+        137404.0
+      ],
+      "identity": {
+        "line": [
+          "EAL"
+        ],
+        "track": [
+          "UP"
+        ],
+        "section": [
+          "LMC"
+        ],
+        "task_no": [
+          "U1"
+        ],
+        "task_run_date": [
+          "20261008"
+        ],
+        "station_start": [
+          "LMC"
+        ],
+        "station_end": [
+          "LMC"
+        ]
+      },
+      "seconds": 14.244
+    },
+    {
+      "filename": "20261007_EAL_DN_LMC_Exception_Report.xlsx",
+      "sha256": "c55ba647212be3ab48afd9224b4529a96131d5269ac99829040a19e17991547b",
+      "worksheets": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ChartData"
+      ],
+      "rows": 29247,
+      "valid_wear_min_rows": 29247,
+      "chainage_range": [
+        130097.5,
+        137409.0
+      ],
+      "identity": {
+        "line": [
+          "EAL"
+        ],
+        "track": [
+          "DN"
+        ],
+        "section": [
+          "LMC"
+        ],
+        "task_no": [
+          "DN"
+        ],
+        "task_run_date": [
+          "20261007"
+        ]
+      },
+      "seconds": 14.025
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "single_mainline_u1",
+      "files": [
+        "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+      ],
+      "cycle_date": "2026-10-07",
+      "preview_status": 200,
+      "records": 21,
+      "can_save": true,
+      "blocking_reasons": [],
+      "unresolved": [],
+      "conflicts": 0,
+      "coverage": [
+        {
+          "segment_name": "Mainline UP",
+          "is_present": true,
+          "coverage_percentage": 91.3,
+          "diagnostic_gaps": [
+            "4",
+            "D23"
+          ],
+          "source_file_names": [
+            "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+          ],
+          "acquisition_dates": [
+            "2026-09-01"
+          ],
+          "uploaded_ranges": [
+            {
+              "track": "UP",
+              "from_m": 100150,
+              "to_m": 113627
+            }
+          ],
+          "expected_tension_lengths": [
+            "3",
+            "4",
+            "5",
+            "7",
+            "9",
+            "11",
+            "13",
+            "15",
+            "17",
+            "19",
+            "21",
+            "23",
+            "25",
+            "27",
+            "29",
+            "31",
+            "33",
+            "D23",
+            "H41",
+            "H43",
+            "H45",
+            "H47",
+            "H49"
+          ],
+          "missing_tension_lengths": [
+            "4",
+            "D23"
+          ]
+        }
+      ],
+      "save_status": 200,
+      "save_response": {
+        "cycle_id": 1,
+        "line_group": "EAL",
+        "line_class": "EAL",
+        "cycle_date": "2026-10-07",
+        "source_type": "analysis",
+        "completeness_state": "complete",
+        "acquisition_date_from": "2026-09-01",
+        "acquisition_date_to": "2026-09-01",
+        "source_lineage": [
+          "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+        ],
+        "records": [
+          {
+            "record_id": 1,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "H41",
+            "track": "UP",
+            "from_m": 99972.95,
+            "to_m": 100366.45,
+            "avg_wear_min": 12.85,
+            "wear_percentage": 0.83,
+            "measurement_sd": 0.54,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 99972.95,
+                "to_m": 99975.9
+              },
+              {
+                "track": "UP",
+                "from_m": 99976.0,
+                "to_m": 100365.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100366.0,
+                "to_m": 100366.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 2,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "H43",
+            "track": "UP",
+            "from_m": 100366.45,
+            "to_m": 100527.95,
+            "avg_wear_min": 12.85,
+            "wear_percentage": 0.83,
+            "measurement_sd": 0.56,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 100366.45,
+                "to_m": 100366.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100367.0,
+                "to_m": 100479.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100480.0,
+                "to_m": 100505.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100506.0,
+                "to_m": 100527.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 4
+          },
+          {
+            "record_id": 3,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "H45",
+            "track": "UP",
+            "from_m": 100527.95,
+            "to_m": 100811.9,
+            "avg_wear_min": 12.76,
+            "wear_percentage": 1.17,
+            "measurement_sd": 0.77,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 100527.95,
+                "to_m": 100549.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100550.0,
+                "to_m": 100573.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100574.0,
+                "to_m": 100574.45
+              },
+              {
+                "track": "UP",
+                "from_m": 100575.0,
+                "to_m": 100811.9
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 4
+          },
+          {
+            "record_id": 4,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "H47",
+            "track": "UP",
+            "from_m": 100812.0,
+            "to_m": 100883.95,
+            "avg_wear_min": 12.67,
+            "wear_percentage": 1.54,
+            "measurement_sd": 0.26,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 100812.0,
+                "to_m": 100824.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100825.0,
+                "to_m": 100883.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 2
+          },
+          {
+            "record_id": 5,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "H49",
+            "track": "UP",
+            "from_m": 100883.95,
+            "to_m": 101116.45,
+            "avg_wear_min": 12.48,
+            "wear_percentage": 2.43,
+            "measurement_sd": 0.32,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 100883.95,
+                "to_m": 100942.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100943.0,
+                "to_m": 101029.9
+              },
+              {
+                "track": "UP",
+                "from_m": 101030.0,
+                "to_m": 101044.95
+              },
+              {
+                "track": "UP",
+                "from_m": 101060.0,
+                "to_m": 101079.9
+              },
+              {
+                "track": "UP",
+                "from_m": 101080.0,
+                "to_m": 101116.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 5
+          },
+          {
+            "record_id": 6,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "3",
+            "track": "UP",
+            "from_m": 101116.45,
+            "to_m": 101846.45,
+            "avg_wear_min": 12.46,
+            "wear_percentage": 2.53,
+            "measurement_sd": 0.25,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 101116.45,
+                "to_m": 101152.9
+              },
+              {
+                "track": "UP",
+                "from_m": 101153.0,
+                "to_m": 101784.9
+              },
+              {
+                "track": "UP",
+                "from_m": 101785.0,
+                "to_m": 101846.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 7,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "5",
+            "track": "UP",
+            "from_m": 101846.45,
+            "to_m": 102320.95,
+            "avg_wear_min": 11.78,
+            "wear_percentage": 6.61,
+            "measurement_sd": 0.49,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 101846.45,
+                "to_m": 101907.9
+              },
+              {
+                "track": "UP",
+                "from_m": 101908.0,
+                "to_m": 102130.9
+              },
+              {
+                "track": "UP",
+                "from_m": 102131.0,
+                "to_m": 102162.95
+              },
+              {
+                "track": "UP",
+                "from_m": 102195.0,
+                "to_m": 102233.9
+              },
+              {
+                "track": "UP",
+                "from_m": 102234.0,
+                "to_m": 102320.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 5
+          },
+          {
+            "record_id": 8,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "7",
+            "track": "UP",
+            "from_m": 102320.95,
+            "to_m": 103257.95,
+            "avg_wear_min": 11.97,
+            "wear_percentage": 5.35,
+            "measurement_sd": 0.58,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 102320.95,
+                "to_m": 102407.9
+              },
+              {
+                "track": "UP",
+                "from_m": 102408.0,
+                "to_m": 102921.9
+              },
+              {
+                "track": "UP",
+                "from_m": 102922.0,
+                "to_m": 102971.95
+              },
+              {
+                "track": "UP",
+                "from_m": 103022.0,
+                "to_m": 103198.9
+              },
+              {
+                "track": "UP",
+                "from_m": 103199.0,
+                "to_m": 103257.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 5
+          },
+          {
+            "record_id": 9,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "9",
+            "track": "UP",
+            "from_m": 103257.95,
+            "to_m": 104172.45,
+            "avg_wear_min": 11.76,
+            "wear_percentage": 6.74,
+            "measurement_sd": 0.72,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 103257.95,
+                "to_m": 103316.9
+              },
+              {
+                "track": "UP",
+                "from_m": 103317.0,
+                "to_m": 104101.9
+              },
+              {
+                "track": "UP",
+                "from_m": 104102.0,
+                "to_m": 104172.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 10,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "11",
+            "track": "UP",
+            "from_m": 104172.45,
+            "to_m": 104678.96666666666,
+            "avg_wear_min": 11.22,
+            "wear_percentage": 10.73,
+            "measurement_sd": 0.87,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 104172.45,
+                "to_m": 104242.9
+              },
+              {
+                "track": "UP",
+                "from_m": 104243.0,
+                "to_m": 104463.9
+              },
+              {
+                "track": "UP",
+                "from_m": 104464.0,
+                "to_m": 104516.45
+              },
+              {
+                "track": "UP",
+                "from_m": 104569.0,
+                "to_m": 104569.96666666666
+              },
+              {
+                "track": "UP",
+                "from_m": 104572.0,
+                "to_m": 104624.95
+              },
+              {
+                "track": "UP",
+                "from_m": 104678.0,
+                "to_m": 104678.96666666666
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 6
+          },
+          {
+            "record_id": 11,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "13",
+            "track": "UP",
+            "from_m": 104570.93333333333,
+            "to_m": 107147.95,
+            "avg_wear_min": 12.46,
+            "wear_percentage": 2.53,
+            "measurement_sd": 0.32,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 104570.93333333333,
+                "to_m": 104571.9
+              },
+              {
+                "track": "UP",
+                "from_m": 104624.95,
+                "to_m": 104677.9
+              },
+              {
+                "track": "UP",
+                "from_m": 104678.96666666666,
+                "to_m": 104679.93333333333
+              },
+              {
+                "track": "UP",
+                "from_m": 104681.0,
+                "to_m": 104699.45
+              },
+              {
+                "track": "UP",
+                "from_m": 104718.0,
+                "to_m": 107082.9
+              },
+              {
+                "track": "UP",
+                "from_m": 107083.0,
+                "to_m": 107147.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 6
+          },
+          {
+            "record_id": 12,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "15",
+            "track": "UP",
+            "from_m": 107147.95,
+            "to_m": 107772.95,
+            "avg_wear_min": 11.67,
+            "wear_percentage": 7.37,
+            "measurement_sd": 0.57,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 107147.95,
+                "to_m": 107212.9
+              },
+              {
+                "track": "UP",
+                "from_m": 107213.0,
+                "to_m": 107709.9
+              },
+              {
+                "track": "UP",
+                "from_m": 107710.0,
+                "to_m": 107772.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 13,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "17",
+            "track": "UP",
+            "from_m": 107772.95,
+            "to_m": 108481.45,
+            "avg_wear_min": 11.63,
+            "wear_percentage": 7.65,
+            "measurement_sd": 0.63,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 107772.95,
+                "to_m": 107835.9
+              },
+              {
+                "track": "UP",
+                "from_m": 107836.0,
+                "to_m": 107861.9
+              },
+              {
+                "track": "UP",
+                "from_m": 107862.0,
+                "to_m": 107889.45
+              },
+              {
+                "track": "UP",
+                "from_m": 107917.0,
+                "to_m": 108420.9
+              },
+              {
+                "track": "UP",
+                "from_m": 108421.0,
+                "to_m": 108481.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 5
+          },
+          {
+            "record_id": 14,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "19",
+            "track": "UP",
+            "from_m": 108481.45,
+            "to_m": 109222.45,
+            "avg_wear_min": 11.67,
+            "wear_percentage": 7.37,
+            "measurement_sd": 0.68,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 108481.45,
+                "to_m": 108541.9
+              },
+              {
+                "track": "UP",
+                "from_m": 108542.0,
+                "to_m": 109161.9
+              },
+              {
+                "track": "UP",
+                "from_m": 109162.0,
+                "to_m": 109222.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 15,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "21",
+            "track": "UP",
+            "from_m": 109222.45,
+            "to_m": 110644.45,
+            "avg_wear_min": 11.6,
+            "wear_percentage": 7.87,
+            "measurement_sd": 0.55,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 109222.45,
+                "to_m": 109282.9
+              },
+              {
+                "track": "UP",
+                "from_m": 109283.0,
+                "to_m": 109450.9
+              },
+              {
+                "track": "UP",
+                "from_m": 109451.0,
+                "to_m": 109491.45
+              },
+              {
+                "track": "UP",
+                "from_m": 109532.0,
+                "to_m": 109662.9
+              },
+              {
+                "track": "UP",
+                "from_m": 109663.0,
+                "to_m": 109707.95
+              },
+              {
+                "track": "UP",
+                "from_m": 109753.0,
+                "to_m": 109900.9
+              },
+              {
+                "track": "UP",
+                "from_m": 109901.0,
+                "to_m": 109913.45
+              },
+              {
+                "track": "UP",
+                "from_m": 109926.0,
+                "to_m": 110435.9
+              },
+              {
+                "track": "UP",
+                "from_m": 110436.0,
+                "to_m": 110473.45
+              },
+              {
+                "track": "UP",
+                "from_m": 110511.0,
+                "to_m": 110577.9
+              },
+              {
+                "track": "UP",
+                "from_m": 110578.0,
+                "to_m": 110644.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 11
+          },
+          {
+            "record_id": 16,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "23",
+            "track": "UP",
+            "from_m": 110644.45,
+            "to_m": 111332.95,
+            "avg_wear_min": 11.66,
+            "wear_percentage": 7.44,
+            "measurement_sd": 0.48,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 110644.45,
+                "to_m": 110710.9
+              },
+              {
+                "track": "UP",
+                "from_m": 110711.0,
+                "to_m": 111263.9
+              },
+              {
+                "track": "UP",
+                "from_m": 111264.0,
+                "to_m": 111332.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 17,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "25",
+            "track": "UP",
+            "from_m": 111332.95,
+            "to_m": 111885.95,
+            "avg_wear_min": 11.52,
+            "wear_percentage": 8.45,
+            "measurement_sd": 0.59,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 111332.95,
+                "to_m": 111564.95
+              },
+              {
+                "track": "UP",
+                "from_m": 111626.0,
+                "to_m": 111701.45
+              },
+              {
+                "track": "UP",
+                "from_m": 111777.0,
+                "to_m": 111819.9
+              },
+              {
+                "track": "UP",
+                "from_m": 111820.0,
+                "to_m": 111885.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 4
+          },
+          {
+            "record_id": 18,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "27",
+            "track": "UP",
+            "from_m": 111885.95,
+            "to_m": 112282.45,
+            "avg_wear_min": 10.76,
+            "wear_percentage": 14.5,
+            "measurement_sd": 0.74,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 111885.95,
+                "to_m": 111951.9
+              },
+              {
+                "track": "UP",
+                "from_m": 111952.0,
+                "to_m": 112211.9
+              },
+              {
+                "track": "UP",
+                "from_m": 112212.0,
+                "to_m": 112282.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 19,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "29",
+            "track": "UP",
+            "from_m": 112282.45,
+            "to_m": 113115.45,
+            "avg_wear_min": 11.93,
+            "wear_percentage": 5.61,
+            "measurement_sd": 0.6,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 112282.45,
+                "to_m": 112352.9
+              },
+              {
+                "track": "UP",
+                "from_m": 112353.0,
+                "to_m": 112438.45
+              },
+              {
+                "track": "UP",
+                "from_m": 112524.0,
+                "to_m": 113034.9
+              },
+              {
+                "track": "UP",
+                "from_m": 113035.0,
+                "to_m": 113115.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 4
+          },
+          {
+            "record_id": 20,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "31",
+            "track": "UP",
+            "from_m": 113115.45,
+            "to_m": 113559.9,
+            "avg_wear_min": 11.72,
+            "wear_percentage": 7.02,
+            "measurement_sd": 0.84,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 113115.45,
+                "to_m": 113195.9
+              },
+              {
+                "track": "UP",
+                "from_m": 113196.0,
+                "to_m": 113389.9
+              },
+              {
+                "track": "UP",
+                "from_m": 113390.0,
+                "to_m": 113559.9
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 21,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "33",
+            "track": "UP",
+            "from_m": 113547.95,
+            "to_m": 114376.45,
+            "avg_wear_min": 11.66,
+            "wear_percentage": 7.44,
+            "measurement_sd": 0.47,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 113547.95,
+                "to_m": 113612.9
+              },
+              {
+                "track": "UP",
+                "from_m": 113613.0,
+                "to_m": 114308.9
+              },
+              {
+                "track": "UP",
+                "from_m": 114309.0,
+                "to_m": 114376.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T12:47:57.273838+00:00",
+            "updated_at": "2026-11-09T12:47:57.273838+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          }
+        ],
+        "segments": [
+          {
+            "segment_id": 1,
+            "cycle_id": 1,
+            "segment_name": "Mainline UP",
+            "is_present": 1,
+            "coverage_percentage": 91.3,
+            "diagnostic_gaps": [
+              "4",
+              "D23"
+            ],
+            "source_file_names": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "acquisition_date_from": "2026-09-01",
+            "acquisition_date_to": "2026-09-01"
+          }
+        ],
+        "conflict_decisions": [],
+        "wire_wear_data_version": 1
+      },
+      "export_status": 200,
+      "export_sheets": {
+        "Wear Records": 22,
+        "Cycle Coverage": 13,
+        "Conflict Audit": 1,
+        "Workbook Info": 5
+      },
+      "seconds": 120.873
+    },
+    {
+      "name": "all_eal_reports",
+      "files": [
+        "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx",
+        "20260814_EAL_UP_RAC_Exception_Report.xlsx",
+        "20260815_EAL_UP_LOW_Exception_Report.xlsx",
+        "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx",
+        "20260819_EAL_D3_LOW-TAP_Exception_Report.xlsx",
+        "20260823_EAL_U1A_ADM-HUH_Exception_Report.xlsx",
+        "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx",
+        "20260903_EAL_D1_FOT-HUH_Exception_Report.xlsx",
+        "20260907_EAL_D2_TAP-FOT_Exception_Report.xlsx",
+        "20260907_EAL_DN_RAC-RAC_Exception_Report.xlsx",
+        "20261005_EAL_U1_LMC-LMC_Exception_Report.xlsx",
+        "20261007_EAL_DN_LMC_Exception_Report.xlsx"
+      ],
+      "cycle_date": "2026-10-07",
+      "preview_status": 422,
+      "error": {
+        "detail": "Invalid wear measurement in 20261005_EAL_U1_LMC-LMC_Exception_Report.xlsx: TL L01, 69, section LMC, track UP, chainage 130441.0: measurement section LMC conflicts with source segments ['U1'] (Mainline)"
+      },
+      "seconds": 351.202
+    },
+    {
+      "name": "discontinuous_mainline_u1_u3",
+      "files": [
+        "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx",
+        "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+      ],
+      "cycle_date": "2026-10-07",
+      "preview_status": 200,
+      "records": 33,
+      "can_save": true,
+      "blocking_reasons": [],
+      "unresolved": [],
+      "conflicts": 0,
+      "coverage": [
+        {
+          "segment_name": "Mainline UP",
+          "is_present": true,
+          "coverage_percentage": 86.84,
+          "diagnostic_gaps": [
+            "4",
+            "D23",
+            "L01",
+            "X36",
+            "X50"
+          ],
+          "source_file_names": [
+            "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx",
+            "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+          ],
+          "acquisition_dates": [
+            "2026-08-16",
+            "2026-09-01"
+          ],
+          "uploaded_ranges": [
+            {
+              "track": "UP",
+              "from_m": 100150,
+              "to_m": 113627
+            },
+            {
+              "track": "UP",
+              "from_m": 121601,
+              "to_m": 133445
+            }
+          ],
+          "expected_tension_lengths": [
+            "3",
+            "4",
+            "5",
+            "7",
+            "9",
+            "11",
+            "13",
+            "15",
+            "17",
+            "19",
+            "21",
+            "23",
+            "25",
+            "27",
+            "29",
+            "31",
+            "33",
+            "53",
+            "55",
+            "57",
+            "59",
+            "61",
+            "63",
+            "65",
+            "67",
+            "69",
+            "69B",
+            "71",
+            "73",
+            "D23",
+            "H41",
+            "H43",
+            "H45",
+            "H47",
+            "H49",
+            "L01",
+            "X36",
+            "X50"
+          ],
+          "missing_tension_lengths": [
+            "4",
+            "D23",
+            "L01",
+            "X36",
+            "X50"
+          ]
+        }
+      ],
+      "discontinuous_ranges_preserved": true,
+      "save_status": 200,
+      "save_response": {
+        "cycle_id": 1,
+        "line_group": "EAL",
+        "line_class": "EAL",
+        "cycle_date": "2026-10-07",
+        "source_type": "analysis",
+        "completeness_state": "complete",
+        "acquisition_date_from": "2026-08-16",
+        "acquisition_date_to": "2026-09-01",
+        "source_lineage": [
+          "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx",
+          "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+        ],
+        "records": [
+          {
+            "record_id": 1,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "H41",
+            "track": "UP",
+            "from_m": 99972.95,
+            "to_m": 100366.45,
+            "avg_wear_min": 12.85,
+            "wear_percentage": 0.83,
+            "measurement_sd": 0.54,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 99972.95,
+                "to_m": 99975.9
+              },
+              {
+                "track": "UP",
+                "from_m": 99976.0,
+                "to_m": 100365.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100366.0,
+                "to_m": 100366.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 2,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "H43",
+            "track": "UP",
+            "from_m": 100366.45,
+            "to_m": 100527.95,
+            "avg_wear_min": 12.85,
+            "wear_percentage": 0.83,
+            "measurement_sd": 0.56,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 100366.45,
+                "to_m": 100366.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100367.0,
+                "to_m": 100479.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100480.0,
+                "to_m": 100505.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100506.0,
+                "to_m": 100527.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 4
+          },
+          {
+            "record_id": 3,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "H45",
+            "track": "UP",
+            "from_m": 100527.95,
+            "to_m": 100811.9,
+            "avg_wear_min": 12.76,
+            "wear_percentage": 1.17,
+            "measurement_sd": 0.77,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 100527.95,
+                "to_m": 100549.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100550.0,
+                "to_m": 100573.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100574.0,
+                "to_m": 100574.45
+              },
+              {
+                "track": "UP",
+                "from_m": 100575.0,
+                "to_m": 100811.9
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 4
+          },
+          {
+            "record_id": 4,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "H47",
+            "track": "UP",
+            "from_m": 100812.0,
+            "to_m": 100883.95,
+            "avg_wear_min": 12.67,
+            "wear_percentage": 1.54,
+            "measurement_sd": 0.26,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 100812.0,
+                "to_m": 100824.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100825.0,
+                "to_m": 100883.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 2
+          },
+          {
+            "record_id": 5,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "H49",
+            "track": "UP",
+            "from_m": 100883.95,
+            "to_m": 101116.45,
+            "avg_wear_min": 12.48,
+            "wear_percentage": 2.43,
+            "measurement_sd": 0.32,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 100883.95,
+                "to_m": 100942.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100943.0,
+                "to_m": 101029.9
+              },
+              {
+                "track": "UP",
+                "from_m": 101030.0,
+                "to_m": 101044.95
+              },
+              {
+                "track": "UP",
+                "from_m": 101060.0,
+                "to_m": 101079.9
+              },
+              {
+                "track": "UP",
+                "from_m": 101080.0,
+                "to_m": 101116.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 5
+          },
+          {
+            "record_id": 6,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "3",
+            "track": "UP",
+            "from_m": 101116.45,
+            "to_m": 101846.45,
+            "avg_wear_min": 12.46,
+            "wear_percentage": 2.53,
+            "measurement_sd": 0.25,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 101116.45,
+                "to_m": 101152.9
+              },
+              {
+                "track": "UP",
+                "from_m": 101153.0,
+                "to_m": 101784.9
+              },
+              {
+                "track": "UP",
+                "from_m": 101785.0,
+                "to_m": 101846.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 7,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "5",
+            "track": "UP",
+            "from_m": 101846.45,
+            "to_m": 102320.95,
+            "avg_wear_min": 11.78,
+            "wear_percentage": 6.61,
+            "measurement_sd": 0.49,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 101846.45,
+                "to_m": 101907.9
+              },
+              {
+                "track": "UP",
+                "from_m": 101908.0,
+                "to_m": 102130.9
+              },
+              {
+                "track": "UP",
+                "from_m": 102131.0,
+                "to_m": 102162.95
+              },
+              {
+                "track": "UP",
+                "from_m": 102195.0,
+                "to_m": 102233.9
+              },
+              {
+                "track": "UP",
+                "from_m": 102234.0,
+                "to_m": 102320.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 5
+          },
+          {
+            "record_id": 8,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "7",
+            "track": "UP",
+            "from_m": 102320.95,
+            "to_m": 103257.95,
+            "avg_wear_min": 11.97,
+            "wear_percentage": 5.35,
+            "measurement_sd": 0.58,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 102320.95,
+                "to_m": 102407.9
+              },
+              {
+                "track": "UP",
+                "from_m": 102408.0,
+                "to_m": 102921.9
+              },
+              {
+                "track": "UP",
+                "from_m": 102922.0,
+                "to_m": 102971.95
+              },
+              {
+                "track": "UP",
+                "from_m": 103022.0,
+                "to_m": 103198.9
+              },
+              {
+                "track": "UP",
+                "from_m": 103199.0,
+                "to_m": 103257.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 5
+          },
+          {
+            "record_id": 9,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "9",
+            "track": "UP",
+            "from_m": 103257.95,
+            "to_m": 104172.45,
+            "avg_wear_min": 11.76,
+            "wear_percentage": 6.74,
+            "measurement_sd": 0.72,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 103257.95,
+                "to_m": 103316.9
+              },
+              {
+                "track": "UP",
+                "from_m": 103317.0,
+                "to_m": 104101.9
+              },
+              {
+                "track": "UP",
+                "from_m": 104102.0,
+                "to_m": 104172.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 10,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "11",
+            "track": "UP",
+            "from_m": 104172.45,
+            "to_m": 104678.96666666666,
+            "avg_wear_min": 11.22,
+            "wear_percentage": 10.73,
+            "measurement_sd": 0.87,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 104172.45,
+                "to_m": 104242.9
+              },
+              {
+                "track": "UP",
+                "from_m": 104243.0,
+                "to_m": 104463.9
+              },
+              {
+                "track": "UP",
+                "from_m": 104464.0,
+                "to_m": 104516.45
+              },
+              {
+                "track": "UP",
+                "from_m": 104569.0,
+                "to_m": 104569.96666666666
+              },
+              {
+                "track": "UP",
+                "from_m": 104572.0,
+                "to_m": 104624.95
+              },
+              {
+                "track": "UP",
+                "from_m": 104678.0,
+                "to_m": 104678.96666666666
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 6
+          },
+          {
+            "record_id": 11,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "13",
+            "track": "UP",
+            "from_m": 104570.93333333333,
+            "to_m": 107147.95,
+            "avg_wear_min": 12.46,
+            "wear_percentage": 2.53,
+            "measurement_sd": 0.32,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 104570.93333333333,
+                "to_m": 104571.9
+              },
+              {
+                "track": "UP",
+                "from_m": 104624.95,
+                "to_m": 104677.9
+              },
+              {
+                "track": "UP",
+                "from_m": 104678.96666666666,
+                "to_m": 104679.93333333333
+              },
+              {
+                "track": "UP",
+                "from_m": 104681.0,
+                "to_m": 104699.45
+              },
+              {
+                "track": "UP",
+                "from_m": 104718.0,
+                "to_m": 107082.9
+              },
+              {
+                "track": "UP",
+                "from_m": 107083.0,
+                "to_m": 107147.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 6
+          },
+          {
+            "record_id": 12,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "15",
+            "track": "UP",
+            "from_m": 107147.95,
+            "to_m": 107772.95,
+            "avg_wear_min": 11.67,
+            "wear_percentage": 7.37,
+            "measurement_sd": 0.57,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 107147.95,
+                "to_m": 107212.9
+              },
+              {
+                "track": "UP",
+                "from_m": 107213.0,
+                "to_m": 107709.9
+              },
+              {
+                "track": "UP",
+                "from_m": 107710.0,
+                "to_m": 107772.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 13,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "17",
+            "track": "UP",
+            "from_m": 107772.95,
+            "to_m": 108481.45,
+            "avg_wear_min": 11.63,
+            "wear_percentage": 7.65,
+            "measurement_sd": 0.63,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 107772.95,
+                "to_m": 107835.9
+              },
+              {
+                "track": "UP",
+                "from_m": 107836.0,
+                "to_m": 107861.9
+              },
+              {
+                "track": "UP",
+                "from_m": 107862.0,
+                "to_m": 107889.45
+              },
+              {
+                "track": "UP",
+                "from_m": 107917.0,
+                "to_m": 108420.9
+              },
+              {
+                "track": "UP",
+                "from_m": 108421.0,
+                "to_m": 108481.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 5
+          },
+          {
+            "record_id": 14,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "19",
+            "track": "UP",
+            "from_m": 108481.45,
+            "to_m": 109222.45,
+            "avg_wear_min": 11.67,
+            "wear_percentage": 7.37,
+            "measurement_sd": 0.68,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 108481.45,
+                "to_m": 108541.9
+              },
+              {
+                "track": "UP",
+                "from_m": 108542.0,
+                "to_m": 109161.9
+              },
+              {
+                "track": "UP",
+                "from_m": 109162.0,
+                "to_m": 109222.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 15,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "21",
+            "track": "UP",
+            "from_m": 109222.45,
+            "to_m": 110644.45,
+            "avg_wear_min": 11.6,
+            "wear_percentage": 7.87,
+            "measurement_sd": 0.55,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 109222.45,
+                "to_m": 109282.9
+              },
+              {
+                "track": "UP",
+                "from_m": 109283.0,
+                "to_m": 109450.9
+              },
+              {
+                "track": "UP",
+                "from_m": 109451.0,
+                "to_m": 109491.45
+              },
+              {
+                "track": "UP",
+                "from_m": 109532.0,
+                "to_m": 109662.9
+              },
+              {
+                "track": "UP",
+                "from_m": 109663.0,
+                "to_m": 109707.95
+              },
+              {
+                "track": "UP",
+                "from_m": 109753.0,
+                "to_m": 109900.9
+              },
+              {
+                "track": "UP",
+                "from_m": 109901.0,
+                "to_m": 109913.45
+              },
+              {
+                "track": "UP",
+                "from_m": 109926.0,
+                "to_m": 110435.9
+              },
+              {
+                "track": "UP",
+                "from_m": 110436.0,
+                "to_m": 110473.45
+              },
+              {
+                "track": "UP",
+                "from_m": 110511.0,
+                "to_m": 110577.9
+              },
+              {
+                "track": "UP",
+                "from_m": 110578.0,
+                "to_m": 110644.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 11
+          },
+          {
+            "record_id": 16,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "23",
+            "track": "UP",
+            "from_m": 110644.45,
+            "to_m": 111332.95,
+            "avg_wear_min": 11.66,
+            "wear_percentage": 7.44,
+            "measurement_sd": 0.48,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 110644.45,
+                "to_m": 110710.9
+              },
+              {
+                "track": "UP",
+                "from_m": 110711.0,
+                "to_m": 111263.9
+              },
+              {
+                "track": "UP",
+                "from_m": 111264.0,
+                "to_m": 111332.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 17,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "25",
+            "track": "UP",
+            "from_m": 111332.95,
+            "to_m": 111885.95,
+            "avg_wear_min": 11.52,
+            "wear_percentage": 8.45,
+            "measurement_sd": 0.59,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 111332.95,
+                "to_m": 111564.95
+              },
+              {
+                "track": "UP",
+                "from_m": 111626.0,
+                "to_m": 111701.45
+              },
+              {
+                "track": "UP",
+                "from_m": 111777.0,
+                "to_m": 111819.9
+              },
+              {
+                "track": "UP",
+                "from_m": 111820.0,
+                "to_m": 111885.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 4
+          },
+          {
+            "record_id": 18,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "27",
+            "track": "UP",
+            "from_m": 111885.95,
+            "to_m": 112282.45,
+            "avg_wear_min": 10.76,
+            "wear_percentage": 14.5,
+            "measurement_sd": 0.74,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 111885.95,
+                "to_m": 111951.9
+              },
+              {
+                "track": "UP",
+                "from_m": 111952.0,
+                "to_m": 112211.9
+              },
+              {
+                "track": "UP",
+                "from_m": 112212.0,
+                "to_m": 112282.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 19,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "29",
+            "track": "UP",
+            "from_m": 112282.45,
+            "to_m": 113115.45,
+            "avg_wear_min": 11.93,
+            "wear_percentage": 5.61,
+            "measurement_sd": 0.6,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 112282.45,
+                "to_m": 112352.9
+              },
+              {
+                "track": "UP",
+                "from_m": 112353.0,
+                "to_m": 112438.45
+              },
+              {
+                "track": "UP",
+                "from_m": 112524.0,
+                "to_m": 113034.9
+              },
+              {
+                "track": "UP",
+                "from_m": 113035.0,
+                "to_m": 113115.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 4
+          },
+          {
+            "record_id": 20,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "31",
+            "track": "UP",
+            "from_m": 113115.45,
+            "to_m": 113559.9,
+            "avg_wear_min": 11.72,
+            "wear_percentage": 7.02,
+            "measurement_sd": 0.84,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 113115.45,
+                "to_m": 113195.9
+              },
+              {
+                "track": "UP",
+                "from_m": 113196.0,
+                "to_m": 113389.9
+              },
+              {
+                "track": "UP",
+                "from_m": 113390.0,
+                "to_m": 113559.9
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 21,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "33",
+            "track": "UP",
+            "from_m": 113547.95,
+            "to_m": 114376.45,
+            "avg_wear_min": 11.66,
+            "wear_percentage": 7.44,
+            "measurement_sd": 0.47,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 113547.95,
+                "to_m": 113612.9
+              },
+              {
+                "track": "UP",
+                "from_m": 113613.0,
+                "to_m": 114308.9
+              },
+              {
+                "track": "UP",
+                "from_m": 114309.0,
+                "to_m": 114376.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 22,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "53",
+            "track": "UP",
+            "from_m": 121337.95,
+            "to_m": 122355.95,
+            "avg_wear_min": 11.36,
+            "wear_percentage": 9.64,
+            "measurement_sd": 0.54,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 121337.95,
+                "to_m": 121396.9
+              },
+              {
+                "track": "UP",
+                "from_m": 121397.0,
+                "to_m": 121430.9
+              },
+              {
+                "track": "UP",
+                "from_m": 121431.0,
+                "to_m": 121467.95
+              },
+              {
+                "track": "UP",
+                "from_m": 121505.0,
+                "to_m": 121811.9
+              },
+              {
+                "track": "UP",
+                "from_m": 121812.0,
+                "to_m": 121872.95
+              },
+              {
+                "track": "UP",
+                "from_m": 121934.0,
+                "to_m": 122286.9
+              },
+              {
+                "track": "UP",
+                "from_m": 122287.0,
+                "to_m": 122355.95
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 7
+          },
+          {
+            "record_id": 23,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "55",
+            "track": "UP",
+            "from_m": 122355.95,
+            "to_m": 123698.45,
+            "avg_wear_min": 11.63,
+            "wear_percentage": 7.65,
+            "measurement_sd": 0.42,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 122355.95,
+                "to_m": 122424.9
+              },
+              {
+                "track": "UP",
+                "from_m": 122425.0,
+                "to_m": 123629.9
+              },
+              {
+                "track": "UP",
+                "from_m": 123630.0,
+                "to_m": 123698.45
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 24,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "57",
+            "track": "UP",
+            "from_m": 123698.45,
+            "to_m": 125165.45,
+            "avg_wear_min": 11.52,
+            "wear_percentage": 8.45,
+            "measurement_sd": 0.56,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 123698.45,
+                "to_m": 123766.9
+              },
+              {
+                "track": "UP",
+                "from_m": 123767.0,
+                "to_m": 125075.9
+              },
+              {
+                "track": "UP",
+                "from_m": 125076.0,
+                "to_m": 125165.45
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 25,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "59",
+            "track": "UP",
+            "from_m": 125165.45,
+            "to_m": 126464.95,
+            "avg_wear_min": 11.45,
+            "wear_percentage": 8.96,
+            "measurement_sd": 0.47,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 125165.45,
+                "to_m": 125254.9
+              },
+              {
+                "track": "UP",
+                "from_m": 125255.0,
+                "to_m": 125305.95
+              },
+              {
+                "track": "UP",
+                "from_m": 125357.0,
+                "to_m": 125496.9
+              },
+              {
+                "track": "UP",
+                "from_m": 125497.0,
+                "to_m": 125537.45
+              },
+              {
+                "track": "UP",
+                "from_m": 125578.0,
+                "to_m": 126385.9
+              },
+              {
+                "track": "UP",
+                "from_m": 126386.0,
+                "to_m": 126464.95
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 6
+          },
+          {
+            "record_id": 26,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "61",
+            "track": "UP",
+            "from_m": 126464.95,
+            "to_m": 127120.95,
+            "avg_wear_min": 11.44,
+            "wear_percentage": 9.04,
+            "measurement_sd": 0.69,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 126464.95,
+                "to_m": 126543.9
+              },
+              {
+                "track": "UP",
+                "from_m": 126544.0,
+                "to_m": 127032.9
+              },
+              {
+                "track": "UP",
+                "from_m": 127033.0,
+                "to_m": 127120.95
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 27,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "63",
+            "track": "UP",
+            "from_m": 127120.95,
+            "to_m": 128090.45,
+            "avg_wear_min": 11.27,
+            "wear_percentage": 10.34,
+            "measurement_sd": 0.47,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 127120.95,
+                "to_m": 127208.9
+              },
+              {
+                "track": "UP",
+                "from_m": 127209.0,
+                "to_m": 128011.9
+              },
+              {
+                "track": "UP",
+                "from_m": 128012.0,
+                "to_m": 128090.45
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 28,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "65",
+            "track": "UP",
+            "from_m": 128090.45,
+            "to_m": 129517.45,
+            "avg_wear_min": 11.37,
+            "wear_percentage": 9.57,
+            "measurement_sd": 0.53,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 128090.45,
+                "to_m": 128168.9
+              },
+              {
+                "track": "UP",
+                "from_m": 128169.0,
+                "to_m": 129297.9
+              },
+              {
+                "track": "UP",
+                "from_m": 129298.0,
+                "to_m": 129379.95
+              },
+              {
+                "track": "UP",
+                "from_m": 129462.0,
+                "to_m": 129517.45
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 4
+          },
+          {
+            "record_id": 29,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "67",
+            "track": "UP",
+            "from_m": 129517.45,
+            "to_m": 130195.45,
+            "avg_wear_min": 11.28,
+            "wear_percentage": 10.26,
+            "measurement_sd": 0.56,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 129517.45,
+                "to_m": 129572.9
+              },
+              {
+                "track": "UP",
+                "from_m": 129573.0,
+                "to_m": 129629.95
+              },
+              {
+                "track": "UP",
+                "from_m": 129687.0,
+                "to_m": 130032.9
+              },
+              {
+                "track": "UP",
+                "from_m": 130033.0,
+                "to_m": 130062.95
+              },
+              {
+                "track": "UP",
+                "from_m": 130093.0,
+                "to_m": 130128.9
+              },
+              {
+                "track": "UP",
+                "from_m": 130129.0,
+                "to_m": 130195.45
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 6
+          },
+          {
+            "record_id": 30,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "69",
+            "track": "UP",
+            "from_m": 130195.45,
+            "to_m": 130823.95,
+            "avg_wear_min": 11.98,
+            "wear_percentage": 5.29,
+            "measurement_sd": 0.72,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 130195.45,
+                "to_m": 130261.9
+              },
+              {
+                "track": "UP",
+                "from_m": 130262.0,
+                "to_m": 130322.45
+              },
+              {
+                "track": "UP",
+                "from_m": 130383.0,
+                "to_m": 130392.9
+              },
+              {
+                "track": "UP",
+                "from_m": 130393.0,
+                "to_m": 130483.9
+              },
+              {
+                "track": "UP",
+                "from_m": 130484.0,
+                "to_m": 130752.9
+              },
+              {
+                "track": "UP",
+                "from_m": 130753.0,
+                "to_m": 130823.95
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 6
+          },
+          {
+            "record_id": 31,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "69B",
+            "track": "UP",
+            "from_m": 130823.95,
+            "to_m": 131410.45,
+            "avg_wear_min": 11.78,
+            "wear_percentage": 6.61,
+            "measurement_sd": 0.54,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 130823.95,
+                "to_m": 130894.9
+              },
+              {
+                "track": "UP",
+                "from_m": 130895.0,
+                "to_m": 130898.9
+              },
+              {
+                "track": "UP",
+                "from_m": 130899.0,
+                "to_m": 130948.95
+              },
+              {
+                "track": "UP",
+                "from_m": 130999.0,
+                "to_m": 131327.9
+              },
+              {
+                "track": "UP",
+                "from_m": 131328.0,
+                "to_m": 131410.45
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 5
+          },
+          {
+            "record_id": 32,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "71",
+            "track": "UP",
+            "from_m": 131410.45,
+            "to_m": 132513.95,
+            "avg_wear_min": 11.55,
+            "wear_percentage": 8.23,
+            "measurement_sd": 0.4,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 131410.45,
+                "to_m": 131492.9
+              },
+              {
+                "track": "UP",
+                "from_m": 131493.0,
+                "to_m": 132057.9
+              },
+              {
+                "track": "UP",
+                "from_m": 132058.0,
+                "to_m": 132093.95
+              },
+              {
+                "track": "UP",
+                "from_m": 132130.0,
+                "to_m": 132429.9
+              },
+              {
+                "track": "UP",
+                "from_m": 132430.0,
+                "to_m": 132513.95
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 5
+          },
+          {
+            "record_id": 33,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "73",
+            "track": "Siding",
+            "from_m": 132513.95,
+            "to_m": 133514.96666666667,
+            "avg_wear_min": 11.76,
+            "wear_percentage": 6.74,
+            "measurement_sd": 0.63,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 132513.95,
+                "to_m": 132597.9
+              },
+              {
+                "track": "Siding",
+                "from_m": 132598.0,
+                "to_m": 133014.45
+              },
+              {
+                "track": "Siding",
+                "from_m": 133043.0,
+                "to_m": 133096.95
+              },
+              {
+                "track": "UP",
+                "from_m": 133150.0,
+                "to_m": 133441.9
+              },
+              {
+                "track": "UP",
+                "from_m": 133442.0,
+                "to_m": 133469.95
+              },
+              {
+                "track": "UP",
+                "from_m": 133498.0,
+                "to_m": 133514.96666666667
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:00:21.546061+00:00",
+            "updated_at": "2026-11-09T13:00:21.546061+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 6
+          }
+        ],
+        "segments": [
+          {
+            "segment_id": 1,
+            "cycle_id": 1,
+            "segment_name": "Mainline UP",
+            "is_present": 1,
+            "coverage_percentage": 86.84,
+            "diagnostic_gaps": [
+              "4",
+              "D23",
+              "L01",
+              "X36",
+              "X50"
+            ],
+            "source_file_names": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx",
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "acquisition_date_from": "2026-08-16",
+            "acquisition_date_to": "2026-09-01"
+          }
+        ],
+        "conflict_decisions": [],
+        "wire_wear_data_version": 1
+      },
+      "export_status": 200,
+      "export_sheets": {
+        "Wear Records": 34,
+        "Cycle Coverage": 13,
+        "Conflict Audit": 1,
+        "Workbook Info": 5
+      },
+      "seconds": 203.526
+    },
+    {
+      "name": "same_direction_u1_u2_u3",
+      "files": [
+        "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx",
+        "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx",
+        "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+      ],
+      "cycle_date": "2026-10-07",
+      "preview_status": 200,
+      "records": 42,
+      "can_save": true,
+      "blocking_reasons": [],
+      "unresolved": [],
+      "conflicts": 0,
+      "coverage": [
+        {
+          "segment_name": "Mainline UP",
+          "is_present": true,
+          "coverage_percentage": 89.36,
+          "diagnostic_gaps": [
+            "4",
+            "D23",
+            "L01",
+            "X36",
+            "X50"
+          ],
+          "source_file_names": [
+            "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx",
+            "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx",
+            "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+          ],
+          "acquisition_dates": [
+            "2026-08-14",
+            "2026-08-16",
+            "2026-09-01"
+          ],
+          "uploaded_ranges": [
+            {
+              "track": "UP",
+              "from_m": 100150,
+              "to_m": 133445
+            }
+          ],
+          "expected_tension_lengths": [
+            "3",
+            "4",
+            "5",
+            "7",
+            "9",
+            "11",
+            "13",
+            "15",
+            "17",
+            "19",
+            "21",
+            "23",
+            "25",
+            "27",
+            "29",
+            "31",
+            "33",
+            "35",
+            "37",
+            "39",
+            "41",
+            "43",
+            "45",
+            "47",
+            "49",
+            "51",
+            "53",
+            "55",
+            "57",
+            "59",
+            "61",
+            "63",
+            "65",
+            "67",
+            "69",
+            "69B",
+            "71",
+            "73",
+            "D23",
+            "H41",
+            "H43",
+            "H45",
+            "H47",
+            "H49",
+            "L01",
+            "X36",
+            "X50"
+          ],
+          "missing_tension_lengths": [
+            "4",
+            "D23",
+            "L01",
+            "X36",
+            "X50"
+          ]
+        }
+      ],
+      "save_status": 200,
+      "save_response": {
+        "cycle_id": 1,
+        "line_group": "EAL",
+        "line_class": "EAL",
+        "cycle_date": "2026-10-07",
+        "source_type": "analysis",
+        "completeness_state": "complete",
+        "acquisition_date_from": "2026-08-14",
+        "acquisition_date_to": "2026-09-01",
+        "source_lineage": [
+          "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx",
+          "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx",
+          "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+        ],
+        "records": [
+          {
+            "record_id": 1,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "H41",
+            "track": "UP",
+            "from_m": 99972.95,
+            "to_m": 100366.45,
+            "avg_wear_min": 12.85,
+            "wear_percentage": 0.83,
+            "measurement_sd": 0.54,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 99972.95,
+                "to_m": 99975.9
+              },
+              {
+                "track": "UP",
+                "from_m": 99976.0,
+                "to_m": 100365.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100366.0,
+                "to_m": 100366.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 2,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "H43",
+            "track": "UP",
+            "from_m": 100366.45,
+            "to_m": 100527.95,
+            "avg_wear_min": 12.85,
+            "wear_percentage": 0.83,
+            "measurement_sd": 0.56,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 100366.45,
+                "to_m": 100366.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100367.0,
+                "to_m": 100479.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100480.0,
+                "to_m": 100505.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100506.0,
+                "to_m": 100527.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 4
+          },
+          {
+            "record_id": 3,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "H45",
+            "track": "UP",
+            "from_m": 100527.95,
+            "to_m": 100811.9,
+            "avg_wear_min": 12.76,
+            "wear_percentage": 1.17,
+            "measurement_sd": 0.77,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 100527.95,
+                "to_m": 100549.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100550.0,
+                "to_m": 100573.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100574.0,
+                "to_m": 100574.45
+              },
+              {
+                "track": "UP",
+                "from_m": 100575.0,
+                "to_m": 100811.9
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 4
+          },
+          {
+            "record_id": 4,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "H47",
+            "track": "UP",
+            "from_m": 100812.0,
+            "to_m": 100883.95,
+            "avg_wear_min": 12.67,
+            "wear_percentage": 1.54,
+            "measurement_sd": 0.26,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 100812.0,
+                "to_m": 100824.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100825.0,
+                "to_m": 100883.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 2
+          },
+          {
+            "record_id": 5,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "H49",
+            "track": "UP",
+            "from_m": 100883.95,
+            "to_m": 101116.45,
+            "avg_wear_min": 12.48,
+            "wear_percentage": 2.43,
+            "measurement_sd": 0.32,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 100883.95,
+                "to_m": 100942.9
+              },
+              {
+                "track": "UP",
+                "from_m": 100943.0,
+                "to_m": 101029.9
+              },
+              {
+                "track": "UP",
+                "from_m": 101030.0,
+                "to_m": 101044.95
+              },
+              {
+                "track": "UP",
+                "from_m": 101060.0,
+                "to_m": 101079.9
+              },
+              {
+                "track": "UP",
+                "from_m": 101080.0,
+                "to_m": 101116.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 5
+          },
+          {
+            "record_id": 6,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "3",
+            "track": "UP",
+            "from_m": 101116.45,
+            "to_m": 101846.45,
+            "avg_wear_min": 12.46,
+            "wear_percentage": 2.53,
+            "measurement_sd": 0.25,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 101116.45,
+                "to_m": 101152.9
+              },
+              {
+                "track": "UP",
+                "from_m": 101153.0,
+                "to_m": 101784.9
+              },
+              {
+                "track": "UP",
+                "from_m": 101785.0,
+                "to_m": 101846.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 7,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "5",
+            "track": "UP",
+            "from_m": 101846.45,
+            "to_m": 102320.95,
+            "avg_wear_min": 11.78,
+            "wear_percentage": 6.61,
+            "measurement_sd": 0.49,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 101846.45,
+                "to_m": 101907.9
+              },
+              {
+                "track": "UP",
+                "from_m": 101908.0,
+                "to_m": 102130.9
+              },
+              {
+                "track": "UP",
+                "from_m": 102131.0,
+                "to_m": 102162.95
+              },
+              {
+                "track": "UP",
+                "from_m": 102195.0,
+                "to_m": 102233.9
+              },
+              {
+                "track": "UP",
+                "from_m": 102234.0,
+                "to_m": 102320.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 5
+          },
+          {
+            "record_id": 8,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "7",
+            "track": "UP",
+            "from_m": 102320.95,
+            "to_m": 103257.95,
+            "avg_wear_min": 11.97,
+            "wear_percentage": 5.35,
+            "measurement_sd": 0.58,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 102320.95,
+                "to_m": 102407.9
+              },
+              {
+                "track": "UP",
+                "from_m": 102408.0,
+                "to_m": 102921.9
+              },
+              {
+                "track": "UP",
+                "from_m": 102922.0,
+                "to_m": 102971.95
+              },
+              {
+                "track": "UP",
+                "from_m": 103022.0,
+                "to_m": 103198.9
+              },
+              {
+                "track": "UP",
+                "from_m": 103199.0,
+                "to_m": 103257.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 5
+          },
+          {
+            "record_id": 9,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "9",
+            "track": "UP",
+            "from_m": 103257.95,
+            "to_m": 104172.45,
+            "avg_wear_min": 11.76,
+            "wear_percentage": 6.74,
+            "measurement_sd": 0.72,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 103257.95,
+                "to_m": 103316.9
+              },
+              {
+                "track": "UP",
+                "from_m": 103317.0,
+                "to_m": 104101.9
+              },
+              {
+                "track": "UP",
+                "from_m": 104102.0,
+                "to_m": 104172.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 10,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "11",
+            "track": "UP",
+            "from_m": 104172.45,
+            "to_m": 104678.96666666666,
+            "avg_wear_min": 11.22,
+            "wear_percentage": 10.73,
+            "measurement_sd": 0.87,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 104172.45,
+                "to_m": 104242.9
+              },
+              {
+                "track": "UP",
+                "from_m": 104243.0,
+                "to_m": 104463.9
+              },
+              {
+                "track": "UP",
+                "from_m": 104464.0,
+                "to_m": 104516.45
+              },
+              {
+                "track": "UP",
+                "from_m": 104569.0,
+                "to_m": 104569.96666666666
+              },
+              {
+                "track": "UP",
+                "from_m": 104572.0,
+                "to_m": 104624.95
+              },
+              {
+                "track": "UP",
+                "from_m": 104678.0,
+                "to_m": 104678.96666666666
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 6
+          },
+          {
+            "record_id": 11,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "13",
+            "track": "UP",
+            "from_m": 104570.93333333333,
+            "to_m": 107147.95,
+            "avg_wear_min": 12.46,
+            "wear_percentage": 2.53,
+            "measurement_sd": 0.32,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 104570.93333333333,
+                "to_m": 104571.9
+              },
+              {
+                "track": "UP",
+                "from_m": 104624.95,
+                "to_m": 104677.9
+              },
+              {
+                "track": "UP",
+                "from_m": 104678.96666666666,
+                "to_m": 104679.93333333333
+              },
+              {
+                "track": "UP",
+                "from_m": 104681.0,
+                "to_m": 104699.45
+              },
+              {
+                "track": "UP",
+                "from_m": 104718.0,
+                "to_m": 107082.9
+              },
+              {
+                "track": "UP",
+                "from_m": 107083.0,
+                "to_m": 107147.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 6
+          },
+          {
+            "record_id": 12,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "15",
+            "track": "UP",
+            "from_m": 107147.95,
+            "to_m": 107772.95,
+            "avg_wear_min": 11.67,
+            "wear_percentage": 7.37,
+            "measurement_sd": 0.57,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 107147.95,
+                "to_m": 107212.9
+              },
+              {
+                "track": "UP",
+                "from_m": 107213.0,
+                "to_m": 107709.9
+              },
+              {
+                "track": "UP",
+                "from_m": 107710.0,
+                "to_m": 107772.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 13,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "17",
+            "track": "UP",
+            "from_m": 107772.95,
+            "to_m": 108481.45,
+            "avg_wear_min": 11.63,
+            "wear_percentage": 7.65,
+            "measurement_sd": 0.63,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 107772.95,
+                "to_m": 107835.9
+              },
+              {
+                "track": "UP",
+                "from_m": 107836.0,
+                "to_m": 107861.9
+              },
+              {
+                "track": "UP",
+                "from_m": 107862.0,
+                "to_m": 107889.45
+              },
+              {
+                "track": "UP",
+                "from_m": 107917.0,
+                "to_m": 108420.9
+              },
+              {
+                "track": "UP",
+                "from_m": 108421.0,
+                "to_m": 108481.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 5
+          },
+          {
+            "record_id": 14,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "19",
+            "track": "UP",
+            "from_m": 108481.45,
+            "to_m": 109222.45,
+            "avg_wear_min": 11.67,
+            "wear_percentage": 7.37,
+            "measurement_sd": 0.68,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 108481.45,
+                "to_m": 108541.9
+              },
+              {
+                "track": "UP",
+                "from_m": 108542.0,
+                "to_m": 109161.9
+              },
+              {
+                "track": "UP",
+                "from_m": 109162.0,
+                "to_m": 109222.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 15,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "21",
+            "track": "UP",
+            "from_m": 109222.45,
+            "to_m": 110644.45,
+            "avg_wear_min": 11.6,
+            "wear_percentage": 7.87,
+            "measurement_sd": 0.55,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 109222.45,
+                "to_m": 109282.9
+              },
+              {
+                "track": "UP",
+                "from_m": 109283.0,
+                "to_m": 109450.9
+              },
+              {
+                "track": "UP",
+                "from_m": 109451.0,
+                "to_m": 109491.45
+              },
+              {
+                "track": "UP",
+                "from_m": 109532.0,
+                "to_m": 109662.9
+              },
+              {
+                "track": "UP",
+                "from_m": 109663.0,
+                "to_m": 109707.95
+              },
+              {
+                "track": "UP",
+                "from_m": 109753.0,
+                "to_m": 109900.9
+              },
+              {
+                "track": "UP",
+                "from_m": 109901.0,
+                "to_m": 109913.45
+              },
+              {
+                "track": "UP",
+                "from_m": 109926.0,
+                "to_m": 110435.9
+              },
+              {
+                "track": "UP",
+                "from_m": 110436.0,
+                "to_m": 110473.45
+              },
+              {
+                "track": "UP",
+                "from_m": 110511.0,
+                "to_m": 110577.9
+              },
+              {
+                "track": "UP",
+                "from_m": 110578.0,
+                "to_m": 110644.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 11
+          },
+          {
+            "record_id": 16,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "23",
+            "track": "UP",
+            "from_m": 110644.45,
+            "to_m": 111332.95,
+            "avg_wear_min": 11.66,
+            "wear_percentage": 7.44,
+            "measurement_sd": 0.48,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 110644.45,
+                "to_m": 110710.9
+              },
+              {
+                "track": "UP",
+                "from_m": 110711.0,
+                "to_m": 111263.9
+              },
+              {
+                "track": "UP",
+                "from_m": 111264.0,
+                "to_m": 111332.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 17,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "25",
+            "track": "UP",
+            "from_m": 111332.95,
+            "to_m": 111885.95,
+            "avg_wear_min": 11.52,
+            "wear_percentage": 8.45,
+            "measurement_sd": 0.59,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 111332.95,
+                "to_m": 111564.95
+              },
+              {
+                "track": "UP",
+                "from_m": 111626.0,
+                "to_m": 111701.45
+              },
+              {
+                "track": "UP",
+                "from_m": 111777.0,
+                "to_m": 111819.9
+              },
+              {
+                "track": "UP",
+                "from_m": 111820.0,
+                "to_m": 111885.95
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 4
+          },
+          {
+            "record_id": 18,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "27",
+            "track": "UP",
+            "from_m": 111885.95,
+            "to_m": 112282.45,
+            "avg_wear_min": 10.76,
+            "wear_percentage": 14.5,
+            "measurement_sd": 0.74,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 111885.95,
+                "to_m": 111951.9
+              },
+              {
+                "track": "UP",
+                "from_m": 111952.0,
+                "to_m": 112211.9
+              },
+              {
+                "track": "UP",
+                "from_m": 112212.0,
+                "to_m": 112282.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 19,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "29",
+            "track": "UP",
+            "from_m": 112282.45,
+            "to_m": 113115.45,
+            "avg_wear_min": 11.93,
+            "wear_percentage": 5.61,
+            "measurement_sd": 0.6,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 112282.45,
+                "to_m": 112352.9
+              },
+              {
+                "track": "UP",
+                "from_m": 112353.0,
+                "to_m": 112438.45
+              },
+              {
+                "track": "UP",
+                "from_m": 112524.0,
+                "to_m": 113034.9
+              },
+              {
+                "track": "UP",
+                "from_m": 113035.0,
+                "to_m": 113115.45
+              }
+            ],
+            "source_lineage": [
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 4
+          },
+          {
+            "record_id": 20,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "31",
+            "track": "UP",
+            "from_m": 113115.45,
+            "to_m": 113559.9,
+            "avg_wear_min": 11.56,
+            "wear_percentage": 8.15,
+            "measurement_sd": 0.97,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 113115.45,
+                "to_m": 113195.9
+              },
+              {
+                "track": "UP",
+                "from_m": 113196.0,
+                "to_m": 113389.9
+              },
+              {
+                "track": "UP",
+                "from_m": 113390.0,
+                "to_m": 113559.9
+              }
+            ],
+            "source_lineage": [
+              "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx",
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 21,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "33",
+            "track": "UP",
+            "from_m": 113547.95,
+            "to_m": 114376.45,
+            "avg_wear_min": 11.61,
+            "wear_percentage": 7.79,
+            "measurement_sd": 0.63,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 113547.95,
+                "to_m": 113612.9
+              },
+              {
+                "track": "UP",
+                "from_m": 113613.0,
+                "to_m": 114308.9
+              },
+              {
+                "track": "UP",
+                "from_m": 114309.0,
+                "to_m": 114376.45
+              }
+            ],
+            "source_lineage": [
+              "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx",
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 22,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "35",
+            "track": "UP",
+            "from_m": 114376.45,
+            "to_m": 115758.45,
+            "avg_wear_min": 11.52,
+            "wear_percentage": 8.45,
+            "measurement_sd": 0.88,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 114376.45,
+                "to_m": 114443.9
+              },
+              {
+                "track": "UP",
+                "from_m": 114444.0,
+                "to_m": 115691.9
+              },
+              {
+                "track": "UP",
+                "from_m": 115692.0,
+                "to_m": 115758.45
+              }
+            ],
+            "source_lineage": [
+              "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 23,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "37",
+            "track": "UP",
+            "from_m": 115758.45,
+            "to_m": 116131.45,
+            "avg_wear_min": 11.29,
+            "wear_percentage": 10.18,
+            "measurement_sd": 0.48,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 115758.45,
+                "to_m": 115824.9
+              },
+              {
+                "track": "UP",
+                "from_m": 115825.0,
+                "to_m": 116064.9
+              },
+              {
+                "track": "UP",
+                "from_m": 116065.0,
+                "to_m": 116131.45
+              }
+            ],
+            "source_lineage": [
+              "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 24,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "39",
+            "track": "UP",
+            "from_m": 116131.45,
+            "to_m": 116604.95,
+            "avg_wear_min": 11.08,
+            "wear_percentage": 11.84,
+            "measurement_sd": 0.66,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 116131.45,
+                "to_m": 116197.9
+              },
+              {
+                "track": "UP",
+                "from_m": 116198.0,
+                "to_m": 116475.9
+              },
+              {
+                "track": "UP",
+                "from_m": 116476.0,
+                "to_m": 116509.45
+              },
+              {
+                "track": "UP",
+                "from_m": 116543.0,
+                "to_m": 116604.95
+              }
+            ],
+            "source_lineage": [
+              "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 4
+          },
+          {
+            "record_id": 25,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "41",
+            "track": "UP",
+            "from_m": 116604.95,
+            "to_m": 117380.45,
+            "avg_wear_min": 11.06,
+            "wear_percentage": 12.0,
+            "measurement_sd": 0.66,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 116604.95,
+                "to_m": 116666.9
+              },
+              {
+                "track": "UP",
+                "from_m": 116667.0,
+                "to_m": 116715.45
+              },
+              {
+                "track": "UP",
+                "from_m": 116764.0,
+                "to_m": 117314.9
+              },
+              {
+                "track": "UP",
+                "from_m": 117315.0,
+                "to_m": 117380.45
+              }
+            ],
+            "source_lineage": [
+              "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 4
+          },
+          {
+            "record_id": 26,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "43",
+            "track": "UP",
+            "from_m": 117380.45,
+            "to_m": 117765.95,
+            "avg_wear_min": 11.13,
+            "wear_percentage": 11.44,
+            "measurement_sd": 0.7,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 117380.45,
+                "to_m": 117445.9
+              },
+              {
+                "track": "UP",
+                "from_m": 117446.0,
+                "to_m": 117708.9
+              },
+              {
+                "track": "UP",
+                "from_m": 117709.0,
+                "to_m": 117765.95
+              }
+            ],
+            "source_lineage": [
+              "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 27,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "45",
+            "track": "UP",
+            "from_m": 117765.95,
+            "to_m": 118141.45,
+            "avg_wear_min": 11.59,
+            "wear_percentage": 7.94,
+            "measurement_sd": 0.66,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 117765.95,
+                "to_m": 117822.9
+              },
+              {
+                "track": "UP",
+                "from_m": 117823.0,
+                "to_m": 118084.9
+              },
+              {
+                "track": "UP",
+                "from_m": 118085.0,
+                "to_m": 118141.45
+              }
+            ],
+            "source_lineage": [
+              "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 28,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "47",
+            "track": "UP",
+            "from_m": 118141.45,
+            "to_m": 119120.45,
+            "avg_wear_min": 11.24,
+            "wear_percentage": 10.57,
+            "measurement_sd": 0.7,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 118141.45,
+                "to_m": 118197.9
+              },
+              {
+                "track": "UP",
+                "from_m": 118198.0,
+                "to_m": 119053.9
+              },
+              {
+                "track": "UP",
+                "from_m": 119054.0,
+                "to_m": 119120.45
+              }
+            ],
+            "source_lineage": [
+              "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 29,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "49",
+            "track": "UP",
+            "from_m": 119120.45,
+            "to_m": 120246.95,
+            "avg_wear_min": 11.5,
+            "wear_percentage": 8.59,
+            "measurement_sd": 0.75,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 119120.45,
+                "to_m": 119186.9
+              },
+              {
+                "track": "UP",
+                "from_m": 119187.0,
+                "to_m": 120174.9
+              },
+              {
+                "track": "UP",
+                "from_m": 120175.0,
+                "to_m": 120246.95
+              }
+            ],
+            "source_lineage": [
+              "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 30,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "51",
+            "track": "UP",
+            "from_m": 120246.95,
+            "to_m": 121337.95,
+            "avg_wear_min": 11.12,
+            "wear_percentage": 11.52,
+            "measurement_sd": 0.72,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 120246.95,
+                "to_m": 120318.9
+              },
+              {
+                "track": "UP",
+                "from_m": 120319.0,
+                "to_m": 120618.9
+              },
+              {
+                "track": "UP",
+                "from_m": 120619.0,
+                "to_m": 120659.45
+              },
+              {
+                "track": "UP",
+                "from_m": 120700.0,
+                "to_m": 121278.9
+              },
+              {
+                "track": "UP",
+                "from_m": 121279.0,
+                "to_m": 121337.95
+              }
+            ],
+            "source_lineage": [
+              "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 5
+          },
+          {
+            "record_id": 31,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "53",
+            "track": "UP",
+            "from_m": 121337.95,
+            "to_m": 122355.95,
+            "avg_wear_min": 11.36,
+            "wear_percentage": 9.64,
+            "measurement_sd": 0.56,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 121337.95,
+                "to_m": 121396.9
+              },
+              {
+                "track": "UP",
+                "from_m": 121397.0,
+                "to_m": 121430.9
+              },
+              {
+                "track": "UP",
+                "from_m": 121431.0,
+                "to_m": 121467.95
+              },
+              {
+                "track": "UP",
+                "from_m": 121505.0,
+                "to_m": 121811.9
+              },
+              {
+                "track": "UP",
+                "from_m": 121812.0,
+                "to_m": 121872.95
+              },
+              {
+                "track": "UP",
+                "from_m": 121934.0,
+                "to_m": 122286.9
+              },
+              {
+                "track": "UP",
+                "from_m": 122287.0,
+                "to_m": 122355.95
+              }
+            ],
+            "source_lineage": [
+              "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx",
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 7
+          },
+          {
+            "record_id": 32,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "55",
+            "track": "UP",
+            "from_m": 122355.95,
+            "to_m": 123698.45,
+            "avg_wear_min": 11.63,
+            "wear_percentage": 7.65,
+            "measurement_sd": 0.42,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 122355.95,
+                "to_m": 122424.9
+              },
+              {
+                "track": "UP",
+                "from_m": 122425.0,
+                "to_m": 123629.9
+              },
+              {
+                "track": "UP",
+                "from_m": 123630.0,
+                "to_m": 123698.45
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 33,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "57",
+            "track": "UP",
+            "from_m": 123698.45,
+            "to_m": 125165.45,
+            "avg_wear_min": 11.52,
+            "wear_percentage": 8.45,
+            "measurement_sd": 0.56,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 123698.45,
+                "to_m": 123766.9
+              },
+              {
+                "track": "UP",
+                "from_m": 123767.0,
+                "to_m": 125075.9
+              },
+              {
+                "track": "UP",
+                "from_m": 125076.0,
+                "to_m": 125165.45
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 34,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "59",
+            "track": "UP",
+            "from_m": 125165.45,
+            "to_m": 126464.95,
+            "avg_wear_min": 11.45,
+            "wear_percentage": 8.96,
+            "measurement_sd": 0.47,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 125165.45,
+                "to_m": 125254.9
+              },
+              {
+                "track": "UP",
+                "from_m": 125255.0,
+                "to_m": 125305.95
+              },
+              {
+                "track": "UP",
+                "from_m": 125357.0,
+                "to_m": 125496.9
+              },
+              {
+                "track": "UP",
+                "from_m": 125497.0,
+                "to_m": 125537.45
+              },
+              {
+                "track": "UP",
+                "from_m": 125578.0,
+                "to_m": 126385.9
+              },
+              {
+                "track": "UP",
+                "from_m": 126386.0,
+                "to_m": 126464.95
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 6
+          },
+          {
+            "record_id": 35,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "61",
+            "track": "UP",
+            "from_m": 126464.95,
+            "to_m": 127120.95,
+            "avg_wear_min": 11.44,
+            "wear_percentage": 9.04,
+            "measurement_sd": 0.69,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 126464.95,
+                "to_m": 126543.9
+              },
+              {
+                "track": "UP",
+                "from_m": 126544.0,
+                "to_m": 127032.9
+              },
+              {
+                "track": "UP",
+                "from_m": 127033.0,
+                "to_m": 127120.95
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 36,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "63",
+            "track": "UP",
+            "from_m": 127120.95,
+            "to_m": 128090.45,
+            "avg_wear_min": 11.27,
+            "wear_percentage": 10.34,
+            "measurement_sd": 0.47,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 127120.95,
+                "to_m": 127208.9
+              },
+              {
+                "track": "UP",
+                "from_m": 127209.0,
+                "to_m": 128011.9
+              },
+              {
+                "track": "UP",
+                "from_m": 128012.0,
+                "to_m": 128090.45
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 3
+          },
+          {
+            "record_id": 37,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "65",
+            "track": "UP",
+            "from_m": 128090.45,
+            "to_m": 129517.45,
+            "avg_wear_min": 11.37,
+            "wear_percentage": 9.57,
+            "measurement_sd": 0.53,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 128090.45,
+                "to_m": 128168.9
+              },
+              {
+                "track": "UP",
+                "from_m": 128169.0,
+                "to_m": 129297.9
+              },
+              {
+                "track": "UP",
+                "from_m": 129298.0,
+                "to_m": 129379.95
+              },
+              {
+                "track": "UP",
+                "from_m": 129462.0,
+                "to_m": 129517.45
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 4
+          },
+          {
+            "record_id": 38,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "67",
+            "track": "UP",
+            "from_m": 129517.45,
+            "to_m": 130195.45,
+            "avg_wear_min": 11.28,
+            "wear_percentage": 10.26,
+            "measurement_sd": 0.56,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 129517.45,
+                "to_m": 129572.9
+              },
+              {
+                "track": "UP",
+                "from_m": 129573.0,
+                "to_m": 129629.95
+              },
+              {
+                "track": "UP",
+                "from_m": 129687.0,
+                "to_m": 130032.9
+              },
+              {
+                "track": "UP",
+                "from_m": 130033.0,
+                "to_m": 130062.95
+              },
+              {
+                "track": "UP",
+                "from_m": 130093.0,
+                "to_m": 130128.9
+              },
+              {
+                "track": "UP",
+                "from_m": 130129.0,
+                "to_m": 130195.45
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 6
+          },
+          {
+            "record_id": 39,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "69",
+            "track": "UP",
+            "from_m": 130195.45,
+            "to_m": 130823.95,
+            "avg_wear_min": 11.98,
+            "wear_percentage": 5.29,
+            "measurement_sd": 0.72,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 130195.45,
+                "to_m": 130261.9
+              },
+              {
+                "track": "UP",
+                "from_m": 130262.0,
+                "to_m": 130322.45
+              },
+              {
+                "track": "UP",
+                "from_m": 130383.0,
+                "to_m": 130392.9
+              },
+              {
+                "track": "UP",
+                "from_m": 130393.0,
+                "to_m": 130483.9
+              },
+              {
+                "track": "UP",
+                "from_m": 130484.0,
+                "to_m": 130752.9
+              },
+              {
+                "track": "UP",
+                "from_m": 130753.0,
+                "to_m": 130823.95
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 6
+          },
+          {
+            "record_id": 40,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "69B",
+            "track": "UP",
+            "from_m": 130823.95,
+            "to_m": 131410.45,
+            "avg_wear_min": 11.78,
+            "wear_percentage": 6.61,
+            "measurement_sd": 0.54,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 130823.95,
+                "to_m": 130894.9
+              },
+              {
+                "track": "UP",
+                "from_m": 130895.0,
+                "to_m": 130898.9
+              },
+              {
+                "track": "UP",
+                "from_m": 130899.0,
+                "to_m": 130948.95
+              },
+              {
+                "track": "UP",
+                "from_m": 130999.0,
+                "to_m": 131327.9
+              },
+              {
+                "track": "UP",
+                "from_m": 131328.0,
+                "to_m": 131410.45
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 5
+          },
+          {
+            "record_id": 41,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "71",
+            "track": "UP",
+            "from_m": 131410.45,
+            "to_m": 132513.95,
+            "avg_wear_min": 11.55,
+            "wear_percentage": 8.23,
+            "measurement_sd": 0.4,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 131410.45,
+                "to_m": 131492.9
+              },
+              {
+                "track": "UP",
+                "from_m": 131493.0,
+                "to_m": 132057.9
+              },
+              {
+                "track": "UP",
+                "from_m": 132058.0,
+                "to_m": 132093.95
+              },
+              {
+                "track": "UP",
+                "from_m": 132130.0,
+                "to_m": 132429.9
+              },
+              {
+                "track": "UP",
+                "from_m": 132430.0,
+                "to_m": 132513.95
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 5
+          },
+          {
+            "record_id": 42,
+            "cycle_id": 1,
+            "line_group": "EAL",
+            "line_class": "EAL",
+            "cycle_date": "2026-10-07",
+            "tension_length": "73",
+            "track": "Siding",
+            "from_m": 132513.95,
+            "to_m": 133514.96666666667,
+            "avg_wear_min": 11.76,
+            "wear_percentage": 6.74,
+            "measurement_sd": 0.63,
+            "physical_intervals": [
+              {
+                "track": "UP",
+                "from_m": 132513.95,
+                "to_m": 132597.9
+              },
+              {
+                "track": "Siding",
+                "from_m": 132598.0,
+                "to_m": 133014.45
+              },
+              {
+                "track": "Siding",
+                "from_m": 133043.0,
+                "to_m": 133096.95
+              },
+              {
+                "track": "UP",
+                "from_m": 133150.0,
+                "to_m": 133441.9
+              },
+              {
+                "track": "UP",
+                "from_m": 133442.0,
+                "to_m": 133469.95
+              },
+              {
+                "track": "UP",
+                "from_m": 133498.0,
+                "to_m": 133514.96666666667
+              }
+            ],
+            "source_lineage": [
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx"
+            ],
+            "created_at": "2026-11-09T13:06:07.910737+00:00",
+            "updated_at": "2026-11-09T13:06:07.910737+00:00",
+            "source_type": "analysis",
+            "completeness_state": "complete",
+            "interval_count": 6
+          }
+        ],
+        "segments": [
+          {
+            "segment_id": 1,
+            "cycle_id": 1,
+            "segment_name": "Mainline UP",
+            "is_present": 1,
+            "coverage_percentage": 89.36,
+            "diagnostic_gaps": [
+              "4",
+              "D23",
+              "L01",
+              "X36",
+              "X50"
+            ],
+            "source_file_names": [
+              "20260814_EAL_U2_FOT-TAP_Exception_Report.xlsx",
+              "20260816_EAL_U3_TAP-LOW_Exception_Report.xlsx",
+              "20260901_EAL_U1_HUH-FOT_Exception_Report.xlsx"
+            ],
+            "acquisition_date_from": "2026-08-14",
+            "acquisition_date_to": "2026-09-01"
+          }
+        ],
+        "conflict_decisions": [],
+        "wire_wear_data_version": 1
+      },
+      "export_status": 200,
+      "export_sheets": {
+        "Wear Records": 43,
+        "Cycle Coverage": 13,
+        "Conflict Audit": 1,
+        "Workbook Info": 5
+      },
+      "seconds": 346.23
+    }
+  ],
+  "errors": [],
+  "sources_unchanged": true
+}

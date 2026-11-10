@@ -9,6 +9,8 @@ from typing import Iterable, Mapping, Sequence
 import numpy as np
 
 from app.core.calculation.wear_calculator import calculate_wear_percentage
+from app.core.calculation.wear_unified_model import series_identity
+from app.core.line_registry import LINE_CATALOG
 
 
 _DAYS_PER_YEAR = 365.2425
@@ -95,6 +97,10 @@ def fit_tl_trend(points: Sequence[HistoryPoint]) -> TrendResult:
     )
     try:
         slope, intercept = np.polyfit(elapsed_years, thicknesses, 1)
+        if np.ptp(thicknesses) == 0:
+            # An exactly constant history must not become a tiny positive wear
+            # rate due to polynomial fitting roundoff.
+            slope, intercept = 0.0, float(thicknesses[0])
     except (FloatingPointError, TypeError, ValueError, np.linalg.LinAlgError):
         return TrendResult(
             "insufficient_data", len(dates), None, None, None, None, None,
@@ -153,6 +159,8 @@ def _trend_row(
     if latest_wear is None and latest_thickness is not None:
         latest_wear = calculate_wear_percentage(latest_thickness)
     return {
+        **{key: latest.get(key) if latest else None for key in ("namespace", "source_id", "branch", "direction", "statistics_mode", "algorithm_version", "geometry_mode", "physical_intervals", "acquisition_date_from", "acquisition_date_to")},
+        "series_id": (latest.get("series_id") or series_identity(dict(latest))) if latest else None,
         "line_group": line_group,
         "line_class": line_class,
         "tension_length": tension_length,
@@ -180,27 +188,28 @@ def _trend_row(
 def _group_by_tl(
     records: Iterable[Mapping[str, object]],
     line_group: str,
-) -> dict[tuple[str, str], list[Mapping[str, object]]]:
-    grouped: dict[tuple[str, str], list[Mapping[str, object]]] = {}
+) -> dict[tuple[str, str, str], list[Mapping[str, object]]]:
+    grouped: dict[tuple[str, str, str], list[Mapping[str, object]]] = {}
     for record in records:
         if str(record.get("line_group", "")).upper() == line_group:
             line_class = str(record.get("line_class") or line_group).upper()
             tension_length = str(record.get("tension_length") or "").strip()
             if tension_length:
-                grouped.setdefault((line_class, tension_length), []).append(record)
+                identity = str(record.get("series_id") or series_identity(dict(record)))
+                grouped.setdefault((line_class, tension_length, identity), []).append(record)
     return grouped
 
 
 def build_dashboard(records: Iterable[Mapping[str, object]], line_group: str | None = None) -> dict:
     line = (line_group or "ALL").upper()
-    if line not in {"EAL", "TML", "ALL"}:
-        raise ValueError("line_group must be ALL, EAL, or TML")
+    if line != "ALL" and line not in LINE_CATALOG:
+        raise ValueError("line_group must be ALL or a supported parent line")
     record_list = list(records)
-    lines = ("EAL", "TML") if line == "ALL" else (line,)
+    lines = tuple(LINE_CATALOG) if line == "ALL" else (line,)
     rows = [
         _trend_row(current_line, line_class, tension_length, history)
         for current_line in lines
-        for (line_class, tension_length), history
+        for (line_class, tension_length, _identity), history
         in _group_by_tl(record_list, current_line).items()
     ]
     max_rows = [row for row in rows if row["trend_status"] == "eligible"]
@@ -239,7 +248,7 @@ def build_projection(
         "horizon_years": horizon_years,
         "line_groups": {},
     }
-    for line in ("EAL", "TML"):
+    for line in LINE_CATALOG:
         buckets = [{"year": year, "count": 0, "records": []} for year in range(start_year, end_year + 1)]
         group = {
             "year_buckets": buckets,
@@ -248,7 +257,7 @@ def build_projection(
             "non_positive_rate": [],
             "outside_horizon": [],
         }
-        for (line_class, tension_length), history in _group_by_tl(record_list, line).items():
+        for (line_class, tension_length, _identity), history in _group_by_tl(record_list, line).items():
             row = _trend_row(line, line_class, tension_length, history)
             trend: TrendResult = row.pop("_trend")
             latest = row.pop("_latest")
@@ -325,8 +334,8 @@ def build_remaining_life(
         raise ValueError(f"threshold_mm must be between 0 and {_MAX_WIRE_THICKNESS_MM}")
     record_list = list(records)
     rows: list[dict] = []
-    for line in ("EAL", "TML"):
-        for (line_class, tension_length), history in _group_by_tl(record_list, line).items():
+    for line in LINE_CATALOG:
+        for (line_class, tension_length, _identity), history in _group_by_tl(record_list, line).items():
             row = _trend_row(line, line_class, tension_length, history)
             trend: TrendResult = row.pop("_trend")
             latest = row.pop("_latest")
@@ -374,7 +383,7 @@ def build_remaining_life(
             })
             rows.append(row)
     defaults: list[dict] = []
-    for line in ("EAL", "TML"):
+    for line in LINE_CATALOG:
         eligible = [r for r in rows if r["line_group"] == line and r["trend_status"] == "eligible" and r["remaining_days"] is not None]
         if eligible:
             defaults.append(min(eligible, key=lambda r: r["remaining_days"]))

@@ -17,7 +17,7 @@ const record = (tensionLength: string, fromM: number, overrides: Partial<WearCyc
 describe('WearResultTable', () => {
   it('renders approved complete-cycle columns in backend canonical order', () => {
     render(<WearResultTable rows={[record('28', 20)]} />);
-    expect(screen.getByTestId('column-headers').textContent).toBe('Cycle DateLineTrackTension LengthFrom (m)To (m)IntervalsAvg Wear MinWear %Measurement SD');
+    expect(screen.getByTestId('column-headers').textContent).toBe('Cycle DateLineBranchTrackTension LengthFrom (m)To (m)IntervalsAvg Wear MinWear %Measurement SD');
   });
 
   it('defaults to canonical From ascending order', () => {

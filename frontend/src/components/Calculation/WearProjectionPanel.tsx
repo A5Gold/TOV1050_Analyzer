@@ -1,4 +1,5 @@
 import React from 'react';
+import WearAnalyticsFilter from './WearAnalyticsFilter';
 import {
   Alert, Box, Button, Collapse, IconButton, Paper, Skeleton, Stack, Table, TableBody,
   TableCell, TableHead, TableRow, TextField, Typography,
@@ -10,9 +11,10 @@ import type { WearProjectionRecord } from '../../types/api';
 import { ProjectionBucketChart } from './wearRecordCharts';
 
 const PRESETS = [10.2, 9.1, 8.9, 7.44, 7.24] as const;
-const PROJECTION_COLORS = { EAL: '#64b5f6', TML: '#8d6e63' } as const;
+import { wearLineColor, wearSeriesKey, wearSeriesLabel } from './wearIdentity';
 
 const WearProjectionPanel: React.FC = () => {
+  const lineFilter = useWearRecordsStore(state => state.analyticsLineGroup ?? 'All');
   const projection = useWearRecordsStore(state => state.projection);
   const loadProjection = useWearRecordsStore(state => state.loadProjection);
   const sharedThresholdMm = useWearRecordsStore(state => state.wearThresholdMm ?? 10.2);
@@ -40,8 +42,9 @@ const WearProjectionPanel: React.FC = () => {
         ? 'Threshold must be 13.2 mm or less.'
         : null;
 
-  const buckets = (['EAL', 'TML'] as const).flatMap(line =>
-    (projection?.lineGroups[line].yearBuckets ?? []).map(bucket => ({ line, ...bucket })),
+  const lineGroups = Object.keys(projection?.lineGroups ?? {}).filter(line => lineFilter === 'All' || line === lineFilter);
+  const buckets = lineGroups.flatMap(line =>
+    (projection?.lineGroups[line]?.yearBuckets ?? []).map(bucket => ({ line, ...bucket })),
   );
   const years = [...new Set(buckets.filter(bucket => bucket.count > 0).map(bucket => bucket.year))].sort((a, b) => a - b);
   const rowsForYear = (year: number) => buckets.filter(bucket => bucket.year === year).flatMap(bucket => bucket.records);
@@ -50,6 +53,7 @@ const WearProjectionPanel: React.FC = () => {
     <Stack spacing={2}>
       <Paper variant="outlined" sx={{ p: 2 }}>
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ md: 'center' }} justifyContent="space-between">
+          <WearAnalyticsFilter />
           <Box>
             <Typography variant="h6" sx={{ fontWeight: 700 }}>30-Year Thickness Projection</Typography>
             <Typography variant="body2" color="text.secondary">
@@ -101,12 +105,12 @@ const WearProjectionPanel: React.FC = () => {
       )}
 
       {projection && <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' }, gap: 2 }} aria-busy={isProjectionLoading}>
-        {(['EAL', 'TML'] as const).map(line => (
+        {lineGroups.map(line => (
           <Paper key={line} variant="outlined" sx={{ p: 1 }}>
             <ProjectionBucketChart
               title={`${line} 30-year projection`}
-              buckets={projection?.lineGroups[line].yearBuckets ?? []}
-              color={PROJECTION_COLORS[line]}
+              buckets={projection?.lineGroups[line]?.yearBuckets ?? []}
+              color={wearLineColor(line)}
             />
           </Paper>
         ))}
@@ -127,8 +131,8 @@ const WearProjectionPanel: React.FC = () => {
               <TableRow><TableCell colSpan={4} sx={{ py: 0, border: 0 }}><Collapse in={open}>
                 <Table size="small" aria-label={`${year} projection records`} sx={{ my: 1 }}>
                   <TableHead><TableRow><TableCell>Line / TL</TableCell><TableCell>Latest thickness / date</TableCell><TableCell>mm/year</TableCell><TableCell>Crossing date</TableCell><TableCell>R-squared</TableCell><TableCell>Status</TableCell></TableRow></TableHead>
-                  <TableBody>{rows.map(row => <TableRow key={`${row.lineGroup}-${row.tensionLength}`}>
-                    <TableCell>{row.lineGroup} {row.tensionLength}</TableCell><TableCell>{row.latestAvgWearMin} mm / {row.latestCycleDate}</TableCell>
+                  <TableBody>{rows.map(row => <TableRow key={wearSeriesKey(row)}>
+                    <TableCell>{wearSeriesLabel(row)}</TableCell><TableCell>{row.latestAvgWearMin} mm / {row.latestCycleDate}</TableCell>
                     <TableCell>{formatNumber(row.wearRateMmPerYear)}</TableCell><TableCell>{row.projectedCrossingDate ?? '-'}</TableCell>
                     <TableCell>{formatNumber(row.rSquared)}</TableCell><TableCell>{row.trendStatus}</TableCell>
                   </TableRow>)}</TableBody>
@@ -140,9 +144,9 @@ const WearProjectionPanel: React.FC = () => {
       </Paper>
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 2 }}>
-        <StatusList title="Already at threshold" records={statusRecords(projection, 'alreadyAtThreshold')} />
-        <StatusList title="Insufficient data" records={statusRecords(projection, 'insufficientData')} />
-        <StatusList title="Non-positive rate" records={statusRecords(projection, 'nonPositiveRate')} />
+        <StatusList title="Already at threshold" records={statusRecords(projection, 'alreadyAtThreshold', lineFilter)} />
+        <StatusList title="Insufficient data" records={statusRecords(projection, 'insufficientData', lineFilter)} />
+        <StatusList title="Non-positive rate" records={statusRecords(projection, 'nonPositiveRate', lineFilter)} />
       </Box>
     </Stack>
   );
@@ -150,14 +154,14 @@ const WearProjectionPanel: React.FC = () => {
 
 const formatNumber = (value: number | null) => value == null ? 'N/A' : value.toFixed(2);
 
-function statusRecords(projection: ReturnType<typeof useWearRecordsStore.getState>['projection'], key: 'alreadyAtThreshold' | 'insufficientData' | 'nonPositiveRate') {
-  return (['EAL', 'TML'] as const).flatMap(line => projection?.lineGroups[line][key] ?? []);
+function statusRecords(projection: ReturnType<typeof useWearRecordsStore.getState>['projection'], key: 'alreadyAtThreshold' | 'insufficientData' | 'nonPositiveRate', lineFilter = 'All') {
+  return Object.keys(projection?.lineGroups ?? {}).filter(line => lineFilter === 'All' || lineFilter === line).flatMap(line => projection?.lineGroups[line][key] ?? []);
 }
 
 function StatusList({ title, records }: { title: string; records: WearProjectionRecord[] }) {
   return <Paper variant="outlined" sx={{ p: 2 }}>
     <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{title}</Typography>
-    <Typography variant="body2" color="text.secondary">{records.length ? records.map(record => `${record.lineGroup} ${record.tensionLength}`).join(', ') : 'None'}</Typography>
+    <Typography variant="body2" color="text.secondary">{records.length ? records.map(record => wearSeriesLabel(record)).join(', ') : 'None'}</Typography>
   </Paper>;
 }
 

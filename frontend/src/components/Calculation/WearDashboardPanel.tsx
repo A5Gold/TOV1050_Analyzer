@@ -1,4 +1,6 @@
 import React from 'react';
+import { wearSeriesLabel } from './wearIdentity';
+import { PARENT_LINES } from '../../config/lineCatalog';
 import {
   Box, Paper, Stack, Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, ToggleButton, ToggleButtonGroup, Typography,
@@ -40,7 +42,7 @@ function RankingTable({ rankingKey, title, rows }: { rankingKey: RankingKey; tit
           <TableBody>
             {rows.map((row, index) => (
               <TableRow key={`${row.line_group}-${row.tension_length}-${index}`}>
-                <TableCell>{index + 1}</TableCell><TableCell>{row.line_group}</TableCell><TableCell>{row.tension_length}</TableCell>
+                <TableCell>{index + 1}</TableCell><TableCell>{row.line_group}</TableCell><TableCell>{wearSeriesLabel({ seriesId: row.series_id, branch: row.branch, track: row.track, tensionLength: row.tension_length, statisticsMode: row.statistics_mode })}</TableCell>
                 {isCurrentWear ? (
                   <>
                     <TableCell>{formatNumber(row.latest_wear_percentage, 1, '%')}</TableCell>
@@ -66,12 +68,13 @@ function RankingTable({ rankingKey, title, rows }: { rankingKey: RankingKey; tit
 const WearDashboardPanel: React.FC = () => {
   const dashboard = useWearRecordsStore(state => state.dashboard);
   const loadDashboard = useWearRecordsStore(state => state.loadDashboard);
-  const [lineFilter, setLineFilter] = React.useState<LineFilter>('All');
+  const lineFilter = useWearRecordsStore(state => state.analyticsLineGroup ?? 'All') as LineFilter;
+  const setLineFilter = useWearRecordsStore(state => state.setAnalyticsLineGroup);
 
   React.useEffect(() => { loadDashboard(); }, [loadDashboard]);
 
   const rowsFor = (key: RankingKey) => {
-    const groups: WireWearLineGroup[] = lineFilter === 'All' ? ['EAL', 'TML'] : [lineFilter];
+    const groups: WireWearLineGroup[] = lineFilter === 'All' ? Object.keys(dashboard?.line_groups ?? {}) : [lineFilter];
     const rows = groups.flatMap(group => dashboard?.line_groups[group]?.[key] ?? []);
     if (key === 'top_current_wear') {
       return rows.slice().sort((left, right) => right.latest_wear_percentage - left.latest_wear_percentage).slice(0, 5);
@@ -88,7 +91,7 @@ const WearDashboardPanel: React.FC = () => {
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
           <Typography variant="h6" sx={{ fontWeight: 700 }}>Committed wear rankings</Typography>
           <ToggleButtonGroup exclusive size="small" value={lineFilter} onChange={(_, value) => value && setLineFilter(value)}>
-            {(['All', 'EAL', 'TML'] as const).map(value => <ToggleButton key={value} value={value}>{value}</ToggleButton>)}
+            {(['All', ...PARENT_LINES]).map(value => <ToggleButton key={value} value={value}>{value}</ToggleButton>)}
           </ToggleButtonGroup>
         </Box>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: 'repeat(3, minmax(0, 1fr))' }, gap: 2 }}>
