@@ -24,7 +24,7 @@
 - 使用者指定 EAL/TML/ISL/KTL/SIL 有兩類，其他線僅 OCS；SIL metadata 尚未準備，保留未來接入能力，不捏造分類區間。
 - 2026-11-11 唯讀核對 config 10 份 workbook：全部有 Exception Boundarys/C/R；EAL、TML、ISL、KTL 含 OCS+ORCR，其餘 DRL/LAR_AEL/LAR_TCL/TKL/TKS/TWL 只有 OCS；無 SIL workbook。欄位為 UP/DN（DRL 為 UT/PL）Track FromM/ToM；EAL/TML 有反向數值區間，沿用現有方向／區間規則。未修改 workbook。
 - SIL 保留入口並顯示「Metadata 尚未就緒」，停用計算待正式 metadata 接入。
-- 已批准方案A（批次工作台優先）；Next action：正式設計builder check、釐清同月更換衝突後交最終設計審批。
+- 已批准方案A（批次工作台優先）；Next action：正式設計已完成builder check及新週期優先確認，交使用者最終設計審批。
 
 ## 需求與目的
 
@@ -371,3 +371,11 @@ Python 獨立圓弓公式數值驗算：
 - 獨立builder check已完成，提出同月更換、無13.20起點、observed範圍變化三項。後兩者已明示工程提案：全部可比歷史並標示更換未知；覆蓋差異保留計算並明顯提示限制，不新增排除門檻。待使用者最終審批，可修訂。
 - 真正產品決策仍為同月minimum與13.20更換衝突；建議該月採新週期批次最低值，保留舊來源及歷史。等待此決定再將正式設計交審批。
 - 設計審閱不代表產品測試。git diff --check通過；只提交design及request文件，不包含CSV、metadata與outputs。
+
+
+## 2026-11-11 更換優先規則確認與設計定稿
+
+- 使用者明確回答「新週期13.2 mm為優先」。同月先舊10.50再新13.20，月值採13.20；之後新週期若有13.18，僅在新週期取minimum為13.18。舊資料保留，不納入新週期OLS。
+- 正式設計第5節已移除待決兩方案，補來源日期時序（不按匯入順序）、同日無法判序的預覽衝突，以及同步保留13.20事件來源以重建週期。這些為工程補全，非新增產品問題。
+- 設計狀態Ready for design approval；獨立審閱及問題處理完成，下一步使用者審批整份正式設計，再依brainstorming進入writing-plans。
+- 本輪只修改design及request，未改產品程式、DB、metadata或原始CSV；執行git diff --check及文件diff核對，未重跑產品測試。
