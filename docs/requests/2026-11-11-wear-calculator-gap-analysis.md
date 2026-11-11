@@ -379,3 +379,12 @@ Python 獨立圓弓公式數值驗算：
 - 正式設計第5節已移除待決兩方案，補來源日期時序（不按匯入順序）、同日無法判序的預覽衝突，以及同步保留13.20事件來源以重建週期。這些為工程補全，非新增產品問題。
 - 設計狀態Ready for design approval；獨立審閱及問題處理完成，下一步使用者審批整份正式設計，再依brainstorming進入writing-plans。
 - 本輪只修改design及request，未改產品程式、DB、metadata或原始CSV；執行git diff --check及文件diff核對，未重跑產品測試。
+
+
+## 2026-11-11 原始資料差異清理與指定參考檔
+
+- 使用者要求去除AEL CSV的非必要+594376/-0。確認為工作樹差異、非本次文件commit所包含；先以SHA256核對工作區外備份，再git restore --source=HEAD --worktree還原單一檔案。其餘metadata修改未碰。
+- 備份：C:/Users/chusiukd/.codex/backups/tov1050-wear/20261111-170929-100946/20260822_AEL_UT_SHO_AWE.csv（82662556 bytes）；工作檔恢復61416 bytes；git diff --numstat針對該檔為空。
+- 正式設計第13節新增使用者列出的TML DATAC、TWL兩份CSV、TWL/TKS兩份Exception Report，五檔均確認存在並記錄大小；只核對存在，未宣稱解析／計算已驗收。
+- 參考檔用於後續原始匯入回歸及Wear Report真資料驗收；本模組仍以Exception Report為入口。TKS的branch/context須核對，不由檔名合併主線。
+- 下一步仍是完整設計審批與實作計畫；此次清理／新增參考資訊不視為批准實作。

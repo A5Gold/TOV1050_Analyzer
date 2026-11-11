@@ -207,3 +207,23 @@ flowchart TB
 - 無13.20時用全部可比歷史並標示未知：工程提案已補第5節，待最終設計審批。
 - coverage差異沿用已選最低批次平均、照算並明示限制，不新增未經確認的排除門檻：工程提案已補第4節，待最終設計審批。
 - 其餘內容足以規劃；API、分頁、線色及效能實作細節由builder決定。此為設計審閱，不等於產品測試通過。
+
+
+## 13. 使用者指定的實際參考檔（2026-11-11）
+
+以下檔案已確認存在，作為後續parser／資料流／真報表驗收輸入，唯讀使用；本輪未重新產生報表或驗算內容。
+
+| 用途 | 專案相對路徑 | 大小（bytes） |
+|---|---|---:|
+| DATAC原始輸入 | `00 Reference Document/Raw data/TML/TML_D1_260410.datac` | 7494585 |
+| CSV原始輸入（9月） | `00 Reference Document/Raw data/TWL/20260907_TWL_UT.csv` | 117229324 |
+| CSV原始輸入（6月） | `00 Reference Document/Raw data/TWL/20260630_TWL_UT.csv` | 116478369 |
+| TWL Exception Report | `02 Output Document/TWL/20260907_TWL_UT_MAINLINE_CEN_TSW_Exception_Report.xlsx` | 21277441 |
+| TKS Exception Report | `02 Output Document/TKS/20261105_TKL_DT_TKS_LHP_TKO_Exception_Report.xlsx` | 3421397 |
+
+
+- DATAC／CSV參考檔用於既有原始資料匯入與Exception Report產生流程的回歸；Wear Calculator本次入口仍為Exception Report，不因此新增raw直入月度庫。
+- TWL六月／九月CSV可用於不同量測月份的來源核對，但目前僅指定九月輸出報表；不得捏造六月已生成的報表或將CSV行當時間序列月份。
+- TKS報表檔名含TKL／TKS，須核對報表內context、方向與branch身份，不以檔名直接合併到TKL主線。
+- TWL與TKS報表用於驗證ChartData、context、TL mapping及圖表／匯出一致性；是否具備所有必要sheet／欄位待實作階段唯讀核對，不能僅因檔案存在宣稱通過。
+- 不把reference raw data加入本次開發diff。AEL `20260822_AEL_UT_SHO_AWE.csv` 的非必要594376行新增已移除；保留原HEAD檔案，操作前另存工作區外備份。
