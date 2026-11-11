@@ -203,7 +203,14 @@ def analyze(records):
         warnings.append('replacement_origin_unknown')
     if any((p['ambiguous_chronology'] for p in history)):
         warnings.append('ambiguous_chronology')
-    coverage = {json.dumps(r.get('observed_intervals', r.get('observed_range')), sort_keys=True) for r in rows}
+    coverage = set()
+    for row in rows:
+        observed = row.get('observed_intervals')
+        if observed is None:
+            observed = row.get('observed_range')
+        if observed is None and ('observed_from_m' in row or 'observed_to_m' in row):
+            observed = [row.get('observed_from_m'), row.get('observed_to_m')]
+        coverage.add(json.dumps(observed, sort_keys=True))
     if len(coverage) > 1:
         warnings.append('量測範圍不同，速率可能受覆蓋差異影響')
     classification_valid = all((r.get('wire_type') in ('OCS', 'ORCR') for r in rows))

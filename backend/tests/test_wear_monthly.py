@@ -105,3 +105,9 @@ def test_wide_endpoint_atoms_validate_monthly_and_save(tmp_path):
     assert save_batch(conn,{'records':records},0)['revision']==1
     assert len(snapshot(conn)['records'])==len(records)
     assert monthly_points(snapshot(conn)['records'])
+
+def test_ingest_observed_from_to_coverage_warning():
+    rows=[point('2024-01-10',12,observed_from_m=10.0,observed_to_m=50.0),point('2024-02-10',11,observed_from_m=10.0,observed_to_m=100.0)]
+    assert '量測範圍不同，速率可能受覆蓋差異影響' in analyze(rows)['warnings']
+    rows[1]['observed_to_m']=50.0
+    assert '量測範圍不同，速率可能受覆蓋差異影響' not in analyze(rows)['warnings']
