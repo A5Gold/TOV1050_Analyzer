@@ -68,6 +68,10 @@ def calculate(snapshot, line_group=None, from_year=None, to_year=None):
         physical_series[physical_key(r)].add(r['series_id'])
     ambiguous = {key for key, ids in physical_series.items() if len(ids) > 1}
     for a in analyses:
+        latest = a['current_points'][-1] if a['current_points'] else None
+        a['thickness_eligible'] = bool(latest and a.get('wire_type') in ('OCS','ORCR')
+                                        and 0 <= latest['avg_wear_min'] <= 13.2
+                                        and not latest.get('ambiguous_chronology') and physical_key(a) not in ambiguous)
         if physical_key(a) in ambiguous:
             a['ranking_eligible'] = False
             a['warnings'].append('incompatible_multiple_series: 請分開檢視統計模式／版本，未納入跨張力段排名')

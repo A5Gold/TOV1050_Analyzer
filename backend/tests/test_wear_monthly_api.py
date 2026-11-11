@@ -219,3 +219,14 @@ def test_same_day_replacement_conflict_visible_before_save(client, monkeypatch):
     assert not preview['can_save'] and preview['save_impact'][0]['ambiguous_chronology']
     assert preview['diagnostics']
     assert client.post(BASE+'/save',files=files,data=dict(form,preview_digest='ambiguous',expected_revision=1)).status_code == 422
+
+
+def test_incompatible_modes_cannot_double_count_physical_rank_or_annual(client):
+    seed([point('2024-01-10',12),point('2024-07-10',11)])
+    other=[dict(point('2024-01-10',12),series_id='raw',statistics_mode='cleaned_raw'),
+           dict(point('2024-07-10',11),series_id='raw',statistics_mode='cleaned_raw')]
+    seed(other)
+    snapshot=client.get(BASE+'/snapshot').json()
+    assert all(not a['ranking_eligible'] and not a['thickness_eligible'] for a in snapshot['analyses'])
+    assert snapshot['annual'][0]['total'] == 2
+    assert snapshot['annual'][0]['valid_mm'] == 0

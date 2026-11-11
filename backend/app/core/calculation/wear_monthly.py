@@ -230,7 +230,9 @@ def analyze(records):
                 cross = None
             if cross is not None:
                 years = (cross - datetime.combine(_day(fit['last_date']), datetime.min.time())).total_seconds() / (86400 * 365.25)
-                t.update(crossing_date=cross.isoformat(), year=cross.year, years=years)
+                # Calendar coordinates use UTC explicitly, matching month date-only
+                # JavaScript parsing and avoiding client timezone shifts at January 1.
+                t.update(crossing_date=cross.isoformat() + 'Z', year=cross.year, years=years)
                 t['status'] = 'observed_reached' if current[-1]['avg_wear_min'] <= threshold else 'model_already_crossed' if years <= 0 else 'over_100_years' if years > 100 else 'future'
             else:
                 t['status'] = 'over_100_years'

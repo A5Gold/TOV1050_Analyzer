@@ -33,7 +33,7 @@ def test_ols_sd_and_pp_last_fit():
     ys = [12, 11.8, 11]
     assert f['residual_sd'] == pytest.approx(math.sqrt(sum(((y - f['intercept'] - f['slope'] * x) ** 2 for x, y in zip(xs, ys)))))
     assert f['pp_per_year'] > 0
-    assert all((t['year'] == int(t['crossing_date'][:4]) for t in a['thresholds'] if t['crossing_date']))
+    assert all((t['year'] == int(t['crossing_date'][:4]) and t['crossing_date'].endswith('Z') for t in a['thresholds'] if t['crossing_date']))
 
 def test_constant_invalid_identity():
     assert analyze([point('2024-01-01', 12), point('2024-02-01', 12)])['fit']['mm_per_year'] is None
