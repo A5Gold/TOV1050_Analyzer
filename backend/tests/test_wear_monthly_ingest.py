@@ -23,6 +23,12 @@ def test_full_tl_classification_positive_overlap_and_ocs_evidence():
     assert ingest.classify_intervals(intervals, [(100, 200, "OCS"), (150, 151, "ORCR")]) == "ORCR"
 
 
+def test_wide_boundary_point_atoms_use_explicit_ocs_evidence():
+    intervals = [dict(from_m=100, to_m=100), dict(from_m=100, to_m=200), dict(from_m=200, to_m=200)]
+    assert ingest.classify_intervals(intervals, [(100, 200, "OCS"), (200, 210, "ORCR")]) == "OCS"
+    assert ingest.classify_intervals(intervals, [(100.1, 200, "OCS")]) == "unknown"
+
+
 def test_sil_unready():
     with pytest.raises(ValueError, match="尚未就緒"):
         ingest.load_roster("SIL")
@@ -108,3 +114,20 @@ def test_legacy_chart_tl_hint_is_preserved_and_ambiguous_row_is_diagnostic():
     assert len(errors) == 1 and errors[0]["source_row"] == 4
     assert errors[0]["code"] == "legacy_tl_resolution"
     assert upload.file.tell() == 0
+
+
+def test_roster_cache_invalidates_on_source_digest_and_returns_independent_rows(tmp_path, monkeypatch):
+    path = tmp_path / "TWL metadata.xlsx"
+    path.write_bytes(b"version-one")
+    monkeypatch.setattr(ingest, "get_config_dir", lambda: tmp_path)
+    calls = []
+    monkeypatch.setattr(ingest, "_load_roster", lambda line: calls.append(line) or [{"version": path.read_text()}])
+    ingest._cached_roster.cache_clear()
+    first = ingest.load_roster("TWL")
+    first[0]["version"] = "caller mutation"
+    assert ingest.load_roster("TWL") == [{"version": "version-one"}]
+    assert len(calls) == 1
+    path.write_bytes(b"version-two")
+    assert ingest.load_roster("TWL") == [{"version": "version-two"}]
+    assert len(calls) == 2
+    ingest._cached_roster.cache_clear()

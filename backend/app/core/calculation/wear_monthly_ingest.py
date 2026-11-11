@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from collections import defaultdict
 from bisect import bisect_left, bisect_right
+from copy import deepcopy
+from functools import lru_cache
 import hashlib
 import json
 import math
@@ -52,6 +54,12 @@ def classify_intervals(intervals, boundaries):
             return "ORCR"
     for interval in intervals:
         a, b = interval["from_m"], interval["to_m"]
+        if a == b:
+            # Wide atomization retains closed boundary points separately.
+            # They are classifiable from an OCS range containing that point.
+            if not any(kind == "OCS" and start <= a <= end for start, end, kind in boundaries):
+                return "unknown"
+            continue
         cursor = a
         for start, end, kind in sorted(boundaries):
             if kind != "OCS" or end < cursor:
@@ -59,7 +67,7 @@ def classify_intervals(intervals, boundaries):
             if start > cursor:
                 break
             cursor = max(cursor, end)
-        if cursor < b or a == b:
+        if cursor < b:
             return "unknown"
     return "OCS" if intervals else "unknown"
 
@@ -106,6 +114,22 @@ def _identity(line, branch, track, tl, intervals, section=None):
 
 
 def load_roster(line_group: str) -> list[dict]:
+    """Cache parsed workbooks only while every source's full SHA-256 matches."""
+    if str(line_group).upper() == "SIL":
+        raise ValueError("SIL Metadata 尚未就緒")
+    line = normalize_line(line_group)
+    paths = sorted({get_config_dir() / branch["metadata_file"]
+                    for branch in LINE_CATALOG[line]["branches"]})
+    fingerprints = tuple((str(path.resolve()), hashlib.sha256(path.read_bytes()).hexdigest()) for path in paths)
+    return deepcopy(_cached_roster(line, fingerprints))
+
+
+@lru_cache(maxsize=32)
+def _cached_roster(line, fingerprints):
+    return _load_roster(line)
+
+
+def _load_roster(line_group: str) -> list[dict]:
     if str(line_group).upper() == "SIL":
         raise ValueError("SIL Metadata 尚未就緒")
     line = normalize_line(line_group)
