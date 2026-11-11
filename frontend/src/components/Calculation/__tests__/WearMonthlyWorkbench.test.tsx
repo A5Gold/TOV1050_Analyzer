@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import WearMonthlyWorkbench from '../WearMonthlyWorkbench';
-import { MonthlyAnnualCharts, MonthlyThresholdCharts, annualRowsForRange, countYears, eligibleThreshold, thresholdFor } from '../WearMonthlyCharts';
+import { MonthlyAnnualCharts, MonthlyThresholdCharts, MonthlyTrend, annualRowsForRange, countYears, eligibleThreshold, thresholdFor } from '../WearMonthlyCharts';
 import { thicknessRankingEligible } from '../WearMonthlyAnalytics';
 import { wearMonthlyApi } from '../wearMonthlyApi';
 import type { MonthlyAnalysis, MonthlySnapshot } from '../wearMonthlyTypes';
@@ -167,4 +167,14 @@ it('keeps a custom threshold crossing later on the last measurement day eligible
   expect(Date.parse(crossing.crossing_date!)).toBeGreaterThan(Date.parse('2023-01-01'));
   expect(crossing.crossing_date).toContain('T');
   expect(eligibleThreshold(a, threshold)?.year).toBe(2023);
+});
+
+it('does not mark extrapolated current-cycle intersections inside replaced historical cycles', () => {
+  const a = { ...analysis,
+    history: [{ ...analysis.history[0], cycle_date: '2000-01-01' }, ...analysis.history],
+    thresholds: [{ threshold_mm: 10.7, status: 'observed_reached', crossing_date: '2015-01-01T00:00:00Z', year: 2015, years: -8 }],
+  };
+  render(<MonthlyTrend analysis={a} />);
+  const plot = JSON.parse(screen.getByTestId('monthly-plot').textContent!);
+  expect(plot.data.some((trace: { marker?: { symbol?: string } }) => trace.marker?.symbol === 'diamond')).toBe(false);
 });

@@ -90,7 +90,7 @@ export function MonthlyTrend({ analysis: a }: { analysis: MonthlyAnalysis }) {
   }
   a.thresholds.forEach(t => {
     data.push({ type: 'scatter', mode: 'lines', name: `${t.threshold_mm} mm`, x: [first, endDate], y: [t.threshold_mm, t.threshold_mm], line: { color: '#A7ACB4', dash: 'dot', width: 1 } });
-    if (t.crossing_date && first && t.crossing_date.slice(0, 10) >= first && t.crossing_date.slice(0, 10) <= endDate && t.threshold_mm >= 0 && t.threshold_mm <= 13.2) {
+    if (t.crossing_date && startCurrent && t.crossing_date.slice(0, 10) >= startCurrent && t.crossing_date.slice(0, 10) <= endDate && t.threshold_mm >= 0 && t.threshold_mm <= 13.2) {
       data.push({ type: 'scatter', mode: 'markers', showlegend: false, x: [t.crossing_date], y: [t.threshold_mm], marker: { symbol: 'diamond', size: 9, color: '#B45309' }, hovertemplate: `${t.threshold_mm} mm<br>${t.crossing_date}<extra>門檻交點</extra>` });
     }
   });
