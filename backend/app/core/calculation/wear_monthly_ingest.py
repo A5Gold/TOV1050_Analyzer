@@ -13,10 +13,12 @@ from openpyxl import load_workbook
 from app.core.config import get_config_dir
 from app.core.line_registry import LINE_CATALOG, normalize_context, normalize_line
 from app.core.metadata import MetadataManager
+from app.core.report_context import load_report_preflight, sheet_records
 from app.core.tov1050_metadata import TOV1050MetadataManager
 from app.core.tov1050_wide_enrichment import WideExcelEnrichmentProvider
 from .tov1050_wear_report import load_report
-from .wear_cycle_metadata import load_line_metadata
+from .wear_cycle_metadata import (load_line_metadata, build_measurement_resolution_index,
+                                  resolve_measurement_tension_length)
 from .wear_report_identity import identify_reports
 
 MODE = "report_chainage_median"
@@ -176,6 +178,34 @@ def _interval_points(points, coordinates, intervals):
     return sorted(selected.items())
 
 
+def _legacy_tl_points(upload, source, frame, index):
+    """Retain ChartData TL/section evidence through the legacy primary resolver."""
+    measurements = {int(row.source_row_number): (row.Chainage, row.wear_min)
+                    for row in frame.itertuples(index=False)
+                    if math.isfinite(row.Chainage) and math.isfinite(row.wear_min)}
+    upload.file.seek(0)
+    workbook = load_report_preflight(upload.file, sheet_names={"ChartData"})
+    groups, errors = defaultdict(list), []
+    try:
+        for row_number, raw in enumerate(sheet_records(workbook["ChartData"]), 2):
+            if row_number not in measurements:
+                continue
+            row = {str(key).strip().lower().replace(" ", "_"): value for key, value in raw.items()}
+            position, wear = measurements[row_number]
+            section = row.get("section") or source.get("section") or None
+            try:
+                tl = resolve_measurement_tension_length(source["line"], source["track"], position,
+                    index, row.get("tension_length") or None, section=section)
+                groups[tl].append((position, wear))
+            except ValueError as exc:
+                errors.append(dict(filename=source["filename"], source_row=row_number,
+                    code="legacy_tl_resolution", message=str(exc)))
+    finally:
+        workbook.close()
+        upload.file.seek(0)
+    return {tl: exact_min(points) for tl, points in groups.items()}, errors
+
+
 def build_batch(files: list[UploadFile], line_group: str, cycle_date: str) -> dict:
     from app.api.endpoints.calculation import MAX_WEAR_UPLOAD_FILES, MAX_WEAR_FILE_BYTES, MAX_WEAR_TOTAL_BYTES
     if not files:
@@ -194,6 +224,10 @@ def build_batch(files: list[UploadFile], line_group: str, cycle_date: str) -> di
     sources, cycle_date = identify_reports(files, line_group, cycle_date)
     values, lineage = defaultdict(list), defaultdict(set)
     diagnostics = []
+    legacy_index = None
+    if LINE_CATALOG[normalize_line(line_group)]["source_system"] == "TOV640":
+        legacy_index = build_measurement_resolution_index(line_group,
+            load_line_metadata(MetadataManager(config_path=get_config_dir() / f"{line_group} metadata.xlsx"), line_group))
     for upload, source in zip(files, sources):
         upload.file.seek(0)
         source["sha256"] = hashlib.sha256(upload.file.read()).hexdigest()
@@ -207,6 +241,10 @@ def build_batch(files: list[UploadFile], line_group: str, cycle_date: str) -> di
         source["input_rows"] = len(frame)
         points = exact_min(frame[["Chainage", "wear_min"]].itertuples(index=False, name=None))
         coordinates = [position for position, _ in points]
+        legacy_points = None
+        if legacy_index is not None:
+            legacy_points, errors = _legacy_tl_points(upload, source, frame, legacy_index)
+            diagnostics.extend(errors)
         source["valid_unique_chainages"] = len(points)
         source["invalid_rows"] = int((~frame[["Chainage", "wear_min"]].apply(lambda col: col.map(math.isfinite)).all(axis=1)).sum())
         source["declared_range_status"] = "unknown"
@@ -216,9 +254,11 @@ def build_batch(files: list[UploadFile], line_group: str, cycle_date: str) -> di
         for row in roster:
             if row["branch"] != context.branch or row["track"] != context.wire_track:
                 continue
-            if row.get("section") and source.get("section") and row["section"].upper() != source["section"].upper():
+            if legacy_points is None and row.get("section") and source.get("section") and row["section"].upper() != source["section"].upper():
                 continue
-            matched = _interval_points(points, coordinates, row["physical_intervals"])
+            selected = legacy_points.get(row["tension_length"], []) if legacy_points is not None else points
+            selected_coordinates = [position for position, _ in selected] if legacy_points is not None else coordinates
+            matched = _interval_points(selected, selected_coordinates, row["physical_intervals"])
             if matched:
                 values[row["series_id"]].extend(matched)
                 lineage[row["series_id"]].add(source["sha256"])

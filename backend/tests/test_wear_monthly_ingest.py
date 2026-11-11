@@ -1,4 +1,5 @@
 from io import BytesIO
+from decimal import Decimal
 
 import pandas as pd
 import pytest
@@ -80,3 +81,30 @@ def test_interval_selection_preserves_open_shared_endpoints():
     points = [(100, 10), (101, 11), (102, 12)]
     interval = dict(from_m=100, to_m=102, closed="neither")
     assert ingest._interval_points(points, [100, 101, 102], [interval, interval]) == [(101, 11)]
+
+
+def test_legacy_chart_tl_hint_is_preserved_and_ambiguous_row_is_diagnostic():
+    from app.core.calculation.wear_cycle_types import MetadataInterval
+    intervals = [MetadataInterval(tension_length=tl, track="UP", from_m=Decimal(100),
+                 to_m=Decimal(200), sheet_name="EAL UP", section=section,
+                 source_tension_lengths=(tl,)) for tl, section in [("EA001", "Mainline"), ("EA002", "RAC")]]
+    index = ingest.build_measurement_resolution_index("EAL", intervals)
+    book = Workbook()
+    sheet = book.active
+    sheet.title = "ChartData"
+    sheet.append(["Chainage", "wear_min", "Tension Length", "Section"])
+    sheet.append([150, 12, "EA001", "Mainline"])
+    sheet.append([150, 11, "EA002", "RAC"])
+    sheet.append([151, 10, None, None])
+    output = BytesIO()
+    book.save(output)
+    output.seek(0)
+    upload = UploadFile(filename="test.xlsx", file=output)
+    source = dict(line="EAL", track="UP", filename="test.xlsx", section="")
+    frame = pd.DataFrame([(150, 12, 2), (150, 11, 3), (151, 10, 4)],
+                         columns=["Chainage", "wear_min", "source_row_number"])
+    groups, errors = ingest._legacy_tl_points(upload, source, frame, index)
+    assert groups == {"EA001": [(150, 12)], "EA002": [(150, 11)]}
+    assert len(errors) == 1 and errors[0]["source_row"] == 4
+    assert errors[0]["code"] == "legacy_tl_resolution"
+    assert upload.file.tell() == 0
