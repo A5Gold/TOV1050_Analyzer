@@ -60,15 +60,24 @@ def validate_records(records):
         intervals = row.get('physical_intervals')
         if not isinstance(intervals, list) or not intervals:
             raise ValueError('missing physical_intervals')
+        has_positive_length = False
         for interval in intervals:
             if isinstance(interval, dict):
                 a, b = (interval.get('from_m', interval.get('FromM')), interval.get('to_m', interval.get('ToM')))
+                closed = interval.get('closed', 'both')
             else:
                 if not isinstance(interval, (list, tuple)) or len(interval) != 2:
                     raise ValueError('invalid interval')
                 a, b = interval
-            if _number(a) >= _number(b):
+                closed = 'both'
+            if closed not in ('both', 'neither', 'left', 'right'):
+                raise ValueError('invalid interval closure')
+            a, b = _number(a), _number(b)
+            if a > b or (a == b and closed != 'both'):
                 raise ValueError('invalid interval')
+            has_positive_length = has_positive_length or a < b
+        if not has_positive_length:
+            raise ValueError('physical TL requires a positive-length interval')
         row['cycle_date'] = _day(row.get('cycle_date')).isoformat()
         row['avg_wear_min'] = _number(row.get('avg_wear_min'))
         key = _key(row)

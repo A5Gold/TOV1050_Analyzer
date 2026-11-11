@@ -71,3 +71,37 @@ def test_coverage_warning_and_unknown_classification():
 def test_same_date_permutation_deterministic():
     rows = [point('2024-03-01', 10.5), point('2024-03-01', 13.2)]
     assert monthly_points(rows) == monthly_points(rows[::-1])
+
+@pytest.mark.parametrize('intervals', [
+    [{'from_m':10,'to_m':10,'closed':'neither'},{'from_m':10,'to_m':20,'closed':'neither'}],
+    [{'from_m':10,'to_m':10,'closed':'both'}],
+    [{'from_m':20,'to_m':10,'closed':'both'}],
+    [{'from_m':10,'to_m':20,'closed':'invalid'}],
+])
+def test_invalid_atomic_geometry_rejected(intervals):
+    from app.core.calculation.wear_monthly import validate_records
+    row=point('2024-01-01',12);row['physical_intervals']=intervals
+    with pytest.raises(ValueError):validate_records([row])
+
+def test_wide_endpoint_atoms_validate_monthly_and_save(tmp_path):
+    import json
+    import sqlite3
+    from pathlib import Path
+    from app.core.calculation.wear_monthly import validate_records
+    from app.core.calculation.wear_monthly_repository import init_schema,save_batch,snapshot
+    # Real verified TKS geometry; this representative fallback keeps CI independent
+    # of the local report/audit artifact.
+    row=point('2026-11-11',12)
+    row.update(line_group='TKL',branch='TKS',track='DT',tension_length='582',physical_intervals=[
+        {'track':'DT','from_m':63824.0,'to_m':63824.0,'closed':'both'},
+        {'track':'DT','from_m':63824.0,'to_m':63895.0,'closed':'neither'},
+        {'track':'DT','from_m':63895.0,'to_m':63895.0,'closed':'both'},
+    ])
+    artifact=Path(__file__).resolve().parents[2]/'outputs/wear-monthly-tks-verified-2026-11-11.json'
+    records=json.loads(artifact.read_text(encoding='utf-8-sig'))['records'] if artifact.exists() else [row]
+    assert validate_records(records)
+    assert len(monthly_points(records))==len({r['series_id'] for r in records})
+    conn=sqlite3.connect(tmp_path/'wide-atoms.sqlite');init_schema(conn)
+    assert save_batch(conn,{'records':records},0)['revision']==1
+    assert len(snapshot(conn)['records'])==len(records)
+    assert monthly_points(snapshot(conn)['records'])
