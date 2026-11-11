@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import WearMonthlyWorkbench from '../WearMonthlyWorkbench';
-import { MonthlyThresholdCharts, countYears, eligibleThreshold } from '../WearMonthlyCharts';
+import { MonthlyAnnualCharts, MonthlyThresholdCharts, annualRowsForRange, countYears, eligibleThreshold, thresholdFor } from '../WearMonthlyCharts';
+import { thicknessRankingEligible } from '../WearMonthlyAnalytics';
 import { wearMonthlyApi } from '../wearMonthlyApi';
 import type { MonthlyAnalysis, MonthlySnapshot } from '../wearMonthlyTypes';
 
@@ -136,3 +137,34 @@ it('previews deletion and commits only after the exclusion impact is confirmed',
   fireEvent.click(screen.getByRole('button', { name: '確認刪除' }));
   await waitFor(() => expect(wearMonthlyApi.revise).toHaveBeenCalledWith({ series_id: 'tl-a', month: '2023-01', value: undefined, delete: true, expected_revision: 5 }));
 }, 30000);
+
+it('keeps a single valid measurement in thickness rankings while excluding incompatible series', () => {
+  const single = { ...analysis, ranking_eligible: false, fit: { ...analysis.fit, status: 'insufficient_data', mm_per_year: null } };
+  expect(thicknessRankingEligible(single)).toBe(true);
+  expect(thicknessRankingEligible({ ...single, thickness_eligible: false })).toBe(false);
+  expect(thicknessRankingEligible({ ...single, warnings: ['incompatible_multiple_series: 統計模式不可比較'] })).toBe(false);
+});
+
+it('fills every selected annual year with N/A and zero valid counts while retaining the roster denominator', () => {
+  const row = { line_group: 'KTL', year: 2001, wire_type: 'OCS', mm_per_year: 0.1, pp_per_year: 0.7, valid_mm: 1, valid_pp: 1, total: 46 };
+  const filled = annualRowsForRange([row], 2000, 2002);
+  expect(filled.map(r => [r.year, r.mm_per_year, r.valid_mm, r.total])).toEqual([[2000, null, 0, 46], [2001, 0.1, 1, 46], [2002, null, 0, 46]]);
+  render(<MonthlyAnnualCharts rows={[row]} />);
+  fireEvent.change(screen.getByLabelText('開始年度'), { target: { value: '2000' } });
+  fireEvent.change(screen.getByLabelText('結束年度'), { target: { value: '2002' } });
+  const plot = JSON.parse(screen.getByTestId('monthly-plot').textContent!);
+  expect(plot.data[0].x).toEqual([2000, 2001, 2002]);
+  expect(plot.data[0].y).toEqual([null, 0.1, null]);
+  fireEvent.click(screen.getAllByRole('button', { name: '查看張力段' })[0]);
+  expect(screen.getByText('當年無量測')).toBeVisible();
+}, 30000);
+
+it('keeps a custom threshold crossing later on the last measurement day eligible', () => {
+  const a = { ...analysis, fit: { ...analysis.fit, origin: '2023-01-01', last_date: '2023-01-01', intercept: 12, slope: -1, mm_per_year: 1 } };
+  const threshold = 12 - 0.5 / 365.25;
+  const crossing = thresholdFor(a, threshold)!;
+  expect(crossing.crossing_date?.slice(0, 10)).toBe('2023-01-01');
+  expect(Date.parse(crossing.crossing_date!)).toBeGreaterThan(Date.parse('2023-01-01'));
+  expect(crossing.crossing_date).toContain('T');
+  expect(eligibleThreshold(a, threshold)?.year).toBe(2023);
+});

@@ -3,6 +3,12 @@ import { Alert, Box, Button, MenuItem, Stack, Tab, Tabs, Table, TableBody, Table
 import { MonthlyTrend } from './WearMonthlyCharts';
 import { lineColor, monthlyLabel, monthlyStatus, numberText, pointDate, type MonthlyAnalysis } from './wearMonthlyTypes';
 
+export function thicknessRankingEligible(a: MonthlyAnalysis) {
+  const incompatible = Array.isArray(a.warnings) && a.warnings.some(w => String(w).startsWith('incompatible_multiple_series'));
+  const latest = a.current_points.slice(-1)[0];
+  return a.thickness_eligible !== false && !incompatible && ['OCS', 'ORCR'].includes(a.wire_type ?? '') && Boolean(latest) && Number.isFinite(latest?.avg_wear_min) && latest.avg_wear_min >= 0 && latest.avg_wear_min <= 13.2 && a.fit.status !== 'ambiguous_chronology';
+}
+
 export function WearMonthlyAnalysis({ analyses, selected, onSelect }: { analyses: MonthlyAnalysis[]; selected: string; onSelect: (id: string) => void }) {
   const lines = [...new Set(analyses.map(a => a.line_group))].sort();
   const selectedRow = analyses.find(a => a.series_id === selected);
@@ -33,7 +39,7 @@ export function WearMonthlyDashboard({ analyses, onSelect }: { analyses: Monthly
   const filtered = analyses.filter(a => (line === 'all' || a.line_group === line) && (wireType === 'all' || a.wire_type === wireType));
   const metric = (a: MonthlyAnalysis) => unit === 'mm' ? a.fit.mm_per_year : a.fit.pp_per_year;
   const rate = filtered.filter(a => a.ranking_eligible !== false && metric(a) != null && metric(a)! > 0).sort((a, b) => metric(b)! - metric(a)!).slice(0, 5);
-  const thickness = filtered.filter(a => ['OCS', 'ORCR'].includes(a.wire_type ?? '') && a.current_points.length && Number.isFinite(a.current_points.slice(-1)[0].avg_wear_min) && a.current_points.slice(-1)[0].avg_wear_min >= 0 && a.current_points.slice(-1)[0].avg_wear_min <= 13.2 && a.fit.status !== 'ambiguous_chronology').sort((a, b) => a.current_points.slice(-1)[0].avg_wear_min - b.current_points.slice(-1)[0].avg_wear_min).slice(0, 5);
+  const thickness = filtered.filter(thicknessRankingEligible).sort((a, b) => a.current_points.slice(-1)[0].avg_wear_min - b.current_points.slice(-1)[0].avg_wear_min).slice(0, 5);
   return <Stack spacing={3}>
     <Stack direction="row" gap={1} flexWrap="wrap"><TextField select label="線路" size="small" value={line} onChange={e => setLine(e.target.value)} sx={{ minWidth: 140 }}><MenuItem value="all">全網</MenuItem>{lines.map(l => <MenuItem key={l} value={l}>{l}</MenuItem>)}</TextField><TextField select label="類型" size="small" value={wireType} onChange={e => setWireType(e.target.value)} sx={{ minWidth: 130 }}><MenuItem value="all">全部</MenuItem><MenuItem value="OCS">OCS</MenuItem><MenuItem value="ORCR">ORCR</MenuItem></TextField><ToggleButtonGroup size="small" exclusive value={unit} onChange={(_, v) => v && setUnit(v)}><ToggleButton value="mm">mm/year</ToggleButton><ToggleButton value="pp">百分點/year</ToggleButton></ToggleButtonGroup></Stack>
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: '1fr 1fr' }, gap: 3 }}>

@@ -54,7 +54,7 @@ export function thresholdFor(a: MonthlyAnalysis, threshold: number): MonthlyThre
   const last = Date.parse(pointDate(latest));
   if (!Number.isFinite(millis) || millis <= last) return null;
   const years = (millis - last) / (365.25 * 86400000);
-  return { threshold_mm: threshold, status: years > 100 ? 'over_100_years' : 'projected', crossing_date: new Date(millis).toISOString().slice(0, 10), year: new Date(millis).getUTCFullYear(), years };
+  return { threshold_mm: threshold, status: years > 100 ? 'over_100_years' : 'projected', crossing_date: new Date(millis).toISOString(), year: new Date(millis).getUTCFullYear(), years };
 }
 export function eligibleThreshold(a: MonthlyAnalysis, threshold: number) {
   const t = thresholdFor(a, threshold);
@@ -144,6 +144,18 @@ export function MonthlyThresholdCharts({ analyses }: { analyses: MonthlyAnalysis
   </Stack>;
 }
 
+export function annualRowsForRange(rows: MonthlyAnnual[], from: number, to: number, line = 'all'): MonthlyAnnual[] {
+  const groups = new Map<string, MonthlyAnnual[]>();
+  rows.filter(r => line === 'all' || r.line_group === line).forEach(r => {
+    const key = `${r.line_group}/${r.wire_type}`;
+    groups.set(key, [...(groups.get(key) ?? []), r]);
+  });
+  return [...groups.values()].flatMap(group => {
+    const template = [...group].sort((a, b) => b.year - a.year)[0];
+    return Array.from({ length: to - from + 1 }, (_, i) => group.find(r => r.year === from + i) ?? { ...template, year: from + i, mm_per_year: null, pp_per_year: null, valid_mm: 0, valid_pp: 0 });
+  });
+}
+
 export function MonthlyAnnualCharts({ rows, details = [], onSelect }: { rows: MonthlyAnnual[]; details?: (MonthlyAnalysis & { year: number })[]; onSelect?: (id: string) => void }) {
   const years = rows.map(r => r.year);
   const [from, setFrom] = useState(String(Math.min(...years, new Date().getFullYear() - 3)));
@@ -153,7 +165,7 @@ export function MonthlyAnnualCharts({ rows, details = [], onSelect }: { rows: Mo
   const [detail, setDetail] = useState<MonthlyAnnual | null>(null);
   const lines = [...new Set(rows.map(r => r.line_group))].sort();
   const validRange = Number.isInteger(Number(from)) && Number.isInteger(Number(to)) && Number(from) <= Number(to) && Number(to) - Number(from) < 300;
-  const filtered = rows.filter(r => r.year >= Number(from) && r.year <= Number(to) && (line === 'all' || line === r.line_group));
+  const filtered = validRange ? annualRowsForRange(rows, Number(from), Number(to), line) : [];
   const max = Math.max(0.01, ...filtered.map(r => (unit === 'mm' ? r.mm_per_year : r.pp_per_year) ?? 0)) * 1.15;
   return <Stack spacing={2}>
     <Stack direction="row" gap={1} flexWrap="wrap"><TextField select size="small" label="線路" value={line} onChange={e => setLine(e.target.value)} sx={{ minWidth: 120 }}><MenuItem value="all">全部線路</MenuItem>{lines.map(l => <MenuItem key={l} value={l}>{l}</MenuItem>)}</TextField>
@@ -167,8 +179,7 @@ export function MonthlyAnnualCharts({ rows, details = [], onSelect }: { rows: Mo
         return { type: 'bar', name: type, x: values.map(r => r.year), y: values.map(r => unit === 'mm' ? r.mm_per_year : r.pp_per_year), marker: { color: lineColor(l), pattern: { shape: type === 'ORCR' ? '/' : '' } }, text: values.map(r => `${unit === 'mm' ? r.valid_mm : r.valid_pp}/${r.total}`), hovertemplate: '%{x}<br>%{y:.4f}<br>有效 n/total：%{text}<extra>%{fullData.name}</extra>' } as Data;
       })} layout={{ barmode: 'group', xaxis: { title: { text: '年度' }, dtick: 1 }, yaxis: { title: { text: unit === 'mm' ? 'mm/year' : '百分點/year' }, range: [0, max] } }} /></Paper>)}
       <TableContainer><Table size="small" aria-label="年度比較資料"><TableHead><TableRow>{['線路', '年度', '類型', 'mm/year', '百分點/year', 'mm 有效/總數', '百分點 有效/總數', '明細'].map(t => <TableCell key={t}>{t}</TableCell>)}</TableRow></TableHead><TableBody>{filtered.map(r => <TableRow key={`${r.line_group}-${r.year}-${r.wire_type}`}><TableCell>{r.line_group}</TableCell><TableCell>{r.year}</TableCell><TableCell>{r.wire_type}</TableCell><TableCell>{numberText(r.mm_per_year)}</TableCell><TableCell>{numberText(r.pp_per_year)}</TableCell><TableCell>{r.valid_mm}/{r.total}</TableCell><TableCell>{r.valid_pp}/{r.total}</TableCell><TableCell><Button onClick={() => setDetail(r)}>查看張力段</Button></TableCell></TableRow>)}</TableBody></Table></TableContainer>
-      {detail && <Box><Stack direction="row" justifyContent="space-between"><Typography fontWeight={700}>{detail.line_group} · {detail.year} · {detail.wire_type} 年內張力段明細</Typography><Button onClick={() => setDetail(null)}>收起明細</Button></Stack><TableContainer><Table size="small" aria-label="年度張力段明細"><TableHead><TableRow>{['張力段', '有效月份', 'mm/year', '百分點/year', '殘差標準差', '狀態'].map(t => <TableCell key={t}>{t}</TableCell>)}</TableRow></TableHead><TableBody>{details.filter(a => a.line_group === detail.line_group && a.year === detail.year && a.wire_type === detail.wire_type).map(a => <TableRow key={a.series_id}><TableCell>{onSelect ? <Button onClick={() => onSelect(a.series_id)} title="查看此張力段的目前週期">{monthlyLabel(a)}</Button> : monthlyLabel(a)}</TableCell><TableCell>{a.current_points.length}</TableCell><TableCell>{numberText(a.fit.mm_per_year)}</TableCell><TableCell>{numberText(a.fit.pp_per_year)}</TableCell><TableCell>{numberText(a.fit.residual_sd)}</TableCell><TableCell>{a.ranking_eligible === false ? '資料不可比較' : a.fit.status === 'ok' ? '有效' : a.fit.status === 'non_declining' ? '無下降趨勢' : 'N/A'}</TableCell></TableRow>)}</TableBody></Table></TableContainer></Box>}
+      {detail && <Box><Stack direction="row" justifyContent="space-between"><Typography fontWeight={700}>{detail.line_group} · {detail.year} · {detail.wire_type} 年內張力段明細</Typography><Button onClick={() => setDetail(null)}>收起明細</Button></Stack>{!details.some(a => a.line_group === detail.line_group && a.year === detail.year && a.wire_type === detail.wire_type) && <Typography sx={{ py: 2 }}>當年無量測</Typography>}<TableContainer><Table size="small" aria-label="年度張力段明細"><TableHead><TableRow>{['張力段', '有效月份', 'mm/year', '百分點/year', '殘差標準差', '狀態'].map(t => <TableCell key={t}>{t}</TableCell>)}</TableRow></TableHead><TableBody>{details.filter(a => a.line_group === detail.line_group && a.year === detail.year && a.wire_type === detail.wire_type).map(a => <TableRow key={a.series_id}><TableCell>{onSelect ? <Button onClick={() => onSelect(a.series_id)} title="查看此張力段的目前週期">{monthlyLabel(a)}</Button> : monthlyLabel(a)}</TableCell><TableCell>{a.current_points.length}</TableCell><TableCell>{numberText(a.fit.mm_per_year)}</TableCell><TableCell>{numberText(a.fit.pp_per_year)}</TableCell><TableCell>{numberText(a.fit.residual_sd)}</TableCell><TableCell>{a.ranking_eligible === false ? '資料不可比較' : a.fit.status === 'ok' ? '有效' : a.fit.status === 'non_declining' ? '無下降趨勢' : 'N/A'}</TableCell></TableRow>)}</TableBody></Table></TableContainer></Box>}
     </>}
   </Stack>;
 }
-
