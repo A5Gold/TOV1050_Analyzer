@@ -1,0 +1,12 @@
+{
+  "source": "real TKS read-only report evidence",
+  "temporary_database_only": true,
+  "apply": {
+    "revision": 1,
+    "duplicate": false,
+    "batch_id": 1
+  },
+  "monthly_count": 4,
+  "matrix_total": 46,
+  "blank_rows": 42
+}

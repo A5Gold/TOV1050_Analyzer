@@ -1,0 +1,77 @@
+{
+  "can_save": true,
+  "line_group": "TKL",
+  "selected_cycle_date": "2026-11-11",
+  "metadata_fingerprints": [
+    "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3",
+    "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+  ],
+  "records": [
+    {
+      "series_id": "29e8641dfc14bc420049d61eb441ef3c33e1663ccc375767a0a151f56b02198a",
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "DT",
+      "tension_length": "582",
+      "wire_type": "OCS",
+      "avg_wear_min": 12.920468383188187,
+      "sample_count": 2641,
+      "source_lineage": [
+        "c5efd5529220e7208cfb3ca3f110902b19ad1668e5e15f32066b64d4d854a866"
+      ]
+    },
+    {
+      "series_id": "4b9eae7587d2e6300482522201a99af012b252606a825937471e24c0e71de9f7",
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "DT",
+      "tension_length": "580",
+      "wire_type": "OCS",
+      "avg_wear_min": 12.913010880316516,
+      "sample_count": 3033,
+      "source_lineage": [
+        "c5efd5529220e7208cfb3ca3f110902b19ad1668e5e15f32066b64d4d854a866"
+      ]
+    },
+    {
+      "series_id": "a0f283c3d974ea79219f975b34fd385bd2ab15b058e379b5556595ff32a26b6a",
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "DT",
+      "tension_length": "590",
+      "wire_type": "OCS",
+      "avg_wear_min": 12.692029563423857,
+      "sample_count": 2909,
+      "source_lineage": [
+        "c5efd5529220e7208cfb3ca3f110902b19ad1668e5e15f32066b64d4d854a866"
+      ]
+    },
+    {
+      "series_id": "c81be09dafc600ab2aaff6611dee815bcb91306e38d64c2a5885174efef5abbe",
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "DT",
+      "tension_length": "584",
+      "wire_type": "OCS",
+      "avg_wear_min": 12.842016663546152,
+      "sample_count": 5341,
+      "source_lineage": [
+        "c5efd5529220e7208cfb3ca3f110902b19ad1668e5e15f32066b64d4d854a866"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "filename": "20261105_TKL_DT_TKS_LHP_TKO_Exception_Report.xlsx",
+      "sha256": "c5efd5529220e7208cfb3ca3f110902b19ad1668e5e15f32066b64d4d854a866",
+      "line": "TKL",
+      "branch": "TKS",
+      "track": "DT",
+      "report_date": null,
+      "cycle_date": null,
+      "declared_chart_data_mode": "chainage_median",
+      "input_rows": 13088,
+      "valid_unique_chainages": 12953
+    }
+  ]
+}

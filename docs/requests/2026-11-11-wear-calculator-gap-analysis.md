@@ -3,11 +3,11 @@
 - Linear project：TOV1050_Analyzer
 - Linear issue：https://linear.app/david-chu/issue/DAV-33
 - 負責人：Codex
-- 狀態：In Review（研究與建議已完成；尚未實作新功能）
+- 狀態：In Review（重建實作及驗證已完成；待使用者驗收與來源Metadata缺口處理）
 
 ## 重建討論：使用者後續確認（優先於下方原始研究建議）
 
-此節為 brainstorming 已確認需求，尚未批准最終設計或開始實作。
+此節保留 brainstorming 歷程；最終設計已批准，實作與驗證結果以本文結尾及正式spec為準。
 
 - 完整流程：Exception Report 單／多檔上傳＋Line group＋cycle date；本批 TL 平均剩餘厚度／磨耗百分比圖表及表格、Excel 匯出；選擇保存到可讀／編輯／刪除的資料庫，再進行歷史分析。
 - 缺漏分別列「路段內缺漏」及「全線尚未上傳」。
@@ -388,3 +388,54 @@ Python 獨立圓弓公式數值驗算：
 - 正式設計第13節新增使用者列出的TML DATAC、TWL兩份CSV、TWL/TKS兩份Exception Report，五檔均確認存在並記錄大小；只核對存在，未宣稱解析／計算已驗收。
 - 參考檔用於後續原始匯入回歸及Wear Report真資料驗收；本模組仍以Exception Report為入口。TKS的branch/context須核對，不由檔名合併主線。
 - 下一步仍是完整設計審批與實作計畫；此次清理／新增參考資訊不視為批准實作。
+
+## 2026-11-11 正式實作與整合進度
+
+- 使用者已明確批准並授權實作（含按需使用子代理）；先前「待設計批准／未開始實作」僅為歷史紀錄。
+- 開發分支：`codex/wear-calculator-rebuild`。沿用現有 SQLite；新增 monthly schema、來源證據、revision CAS、audit、override/tombstone 與原子同步。測試／UI 實驗使用暫存 DB，不寫正式資料庫。
+- 已實作 exact chainage 最低值、每月1日、先辨識13.20新週期再月內minimum、365.25日等權OLS、最後擬合厚度pp/year、殘差SD n−2、年度當年slice及相容性隔離。
+- 新 `/api/calculation/wear/monthly` API 包含批次預覽／重算保存、snapshot、修訂影響預覽／保存／刪除、按需矩陣、XLSX 匯出、同步差異預覽／apply。寫入核對revision/digest；同步不自動傳播刪除，跨月更換依賴不完整則拒絕。
+- XLSX 保留完整來源（含13.20事件），長JSON分片避免Excel格長度截斷；拒絕公式、非有限值與不相容schema。匯出鎖定讀取快照，在worker執行並接受取消訊號；writer於列／sheet/save邊界協作取消，單次openpyxl ZIP save中途無法立即中斷。
+- 前端六頁已接真API，批次優先，舊版紀錄唯讀。月矩陣預設收起、分頁載入；兩榜色條、交點、30年連續零年份／Y至少4／子表收合及年度明細均已加入。
+
+### 真實資料唯讀結果
+
+- TWL報表：context=TWL/Mainline/UT，83,963 ChartData列 → 82,144唯一里程，22個實測TL；全線roster44。18段OCS，TL33/45/51/59各有0.1m真實C/R覆蓋缺口，維持整批阻擋保存並提供診斷，未修改metadata。
+- TKS報表：context=TKL/TKS/DT，13,088列 → 12,953唯一里程，4個TL，can_save=true。完整來源經Excel匯出→API差異預覽→暫存DB保存→snapshot/matrix成功：4個月值，TKL完整roster46列，其中42空白列。
+- wide provider端點零長度closed-both原子已正確處理，ORCR仍需正長度交集；legacy保留TL/section primary resolver，歧義阻擋。
+- DRL metadata目前缺DT wide sheet；SIL metadata尚未就緒，入口保留。catalog採來源SHA256快取，實測warm0.803秒、單TWL0.015秒／TKL0.025秒；cold受磁碟與其他程序負載約13–34秒。
+- 查核詳見 `outputs/wear-monthly-classification-audit-2026-11-11.md` / JSON、`outputs/wear-monthly-tks-verified-2026-11-11.json`、`outputs/wear-monthly-real-tks-flow-2026-11-11.json`。
+
+### 已執行驗證（整合仍進行）
+
+- 新monthly pytest首次整合45項通過（其後新增修訂影響測試，最終數目待結尾更新）。舊wear analytics/unified原29項亦已通過。
+- 前端tsc與Vite正式build通過；舊View測試15項通過、新UI首輪7項通過，最新修訂預覽接線再驗。
+- Playwright實際瀏覽六頁（非proposal），無pageerror；已保存batch、database、trend、dashboard、counts、annual截圖並檢視Dashboard/達標年份。內建IAB工具無法attach，改用專案Playwright執行local驗證。
+- 嘗試整個backend/tests套件，但並行負載下長時間僅完成少量，已中止；不聲稱全套通過。改跑與本變更直接相關之新模型、wear、report preflight/export回歸。
+- AEL CSV非必要diff保持空白；使用者既有7個metadata workbook修改未提交，原始報表／raw未改寫。
+- Linear MCP本工作階段已確認掛載且成功留言DAV-33；下一步：完成最新測試、獨立審閱、紀錄驗收及限定提交。
+
+### 最後獨立審閱與修復
+
+- Domain／ingest代理交叉審閱API／Excel／前端，已修：wide singleton幾何、metadata端點假unknown、legacy TL hint歧義、cross-month更換依賴、已刪月恢復投影、布林厚度拒絕、觀測範圍warning欄位、不相容實體rank、空年度N/A、自訂門檻完整時間。後端門檻ISO明示UTC，避免電腦時區改變年初判斷。
+- 保存已刪月需預覽明示恢復並攜reactivate_deleted，來源保存＋修訂置於外層savepoint原子交易；同日新舊週期無法辨時序時預覽顯示診斷並阻擋保存。
+- 修訂／刪除先讀取before/after分析預覽，顯示月值、目前週期、兩種速率、SD及有效月份，再明確確認寫入；輸入改變即撤銷舊preview。
+- 最終monthly測試：`.\venv\Scripts\python.exe -m pytest backend/tests/test_wear_monthly_api.py backend/tests/test_wear_monthly_excel.py backend/tests/test_wear_monthly.py backend/tests/test_wear_monthly_repository.py backend/tests/test_wear_monthly_ingest.py -q` → **50 passed in 12.55s**。
+- 舊模型／報表相關回歸：`python -m pytest backend/tests/test_wear_calculator.py backend/tests/test_wear_cycle_analytics.py backend/tests/test_wear_unified_model.py backend/tests/test_tov1050_wear.py backend/tests/test_tov1050_wear_api.py backend/tests/test_wear_report_preflight.py backend/tests/test_tov1050_report_export.py -q --tb=short` → **111 passed in 210.20s**。
+- 前端新UI最終11項、舊View15項均通過；TypeScript通過。最終正式build結果再補。
+- 可攜驗收摘要已納入 `docs/validation/wear-calculator-2026-11-11/`：classification-audit.md、measurement-summary.json、real-tks-flow.json；完整本機解析結果、截圖及throwaway proposal留在outputs，不夾帶進功能commit。
+- 未提交既有檔案：`config/{ISL,KTL,LAR_AEL,LAR_TCL,TKL,TKS,TWL} metadata.xlsx`（使用者原有修改）。原始資料diff保持空白。
+- 目前資料限制：TWL 33/45/51/59各0.1m分類缺口須由metadata負責人核對候選修正，未授權自動write-back；DRL缺DT wide sheet；SIL尚未就緒。此為來源Metadata限制，不以假分類解鎖。
+- Next action：確認最終build後本地交付；DAV-33維持In Review，由使用者驗收新六頁流程，metadata負責人另行處理上述來源缺口。不合併／推送，亦不將驗證資料寫入正式DB。
+
+- 最後補驗目前週期交點：不把新週期擬合線外推到舊更換週期並標交點；新增對應圖表測試。
+- 最終前端命令：`node node_modules/vitest/vitest.mjs run src/components/Calculation/__tests__/WearMonthlyWorkbench.test.tsx src/views/__tests__/WearCalculatorView.test.tsx --pool=threads --maxWorkers=1` → **27 passed (2 files), 71.09s**（新12＋舊15）。
+- 驗證用後端／Vite server已停止；真TKS來源僅存在驗證用暫存DB，未帶入正式資料庫。
+
+### 最終交付狀態
+
+- `npm run build`（程序限定NODE_USE_SYSTEM_CA=1）→ **成功**，4108 modules，Vite **2m26s**；僅既有assert browser externalization／xlsx mixed import及大bundle警告，未降低TypeScript或TLS設定。
+- 補上外部Excel欄名與數值皆強制文字的測試；最終monthly測試數目為51項（結果見Linear最終同步）。舊功能111項及前端27項通過。
+- 所有P1/P2審閱發現已修復並有回歸覆蓋。`git diff --check`通過。未聲稱全backend套件通過或已完成portable封裝。
+- 交付保留於 `codex/wear-calculator-rebuild`，不推送／合併；使用者原有metadata修改與本機outputs獨立保留。原AEL CSV沒有新增diff。
+- DAV-33更新為「重建 Wear Calculator：批次工作台、月度資料庫與分析整合」，狀態In Review。下一步為使用者使用正式launcher驗收新流程；metadata負責人依validation audit處理來源缺口。
