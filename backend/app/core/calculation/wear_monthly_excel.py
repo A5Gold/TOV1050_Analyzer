@@ -50,6 +50,8 @@ def _sheet(book, title, rows, columns=None):
     sheet.auto_filter.ref = sheet.dimensions
     for cell in sheet[1]:
         from openpyxl.styles import Font, PatternFill
+        if isinstance(cell.value, str):
+            cell.data_type = 's'
         cell.font = Font(bold=True, color="FFFFFF")
         cell.fill = PatternFill("solid", fgColor="2B63C9")
     for column in sheet.columns:

@@ -16,6 +16,15 @@ def test_batch_sheets_and_long_provenance():
     schema=dict(zip(next(book['Schema'].values),list(book['Schema'].values)[1]))
     assert schema['model_version'] and schema['geometry_version'] and schema['as_of']
 
+
+def test_external_column_names_and_values_remain_text():
+    row=dict(point('2024-01-10',12), **{'=1+1':'=2+2'})
+    content=export('batch',batch={'records':[row]})
+    sheet=load_workbook(BytesIO(content))['Batch TL Detail']
+    header=next(cell for cell in sheet[1] if cell.value == '=1+1')
+    assert header.data_type == 's'
+    assert sheet.cell(2,header.column).data_type == 's'
+
 def test_annual_detail_and_large_record_roundtrip():
     content=export('analysis',annual_details=[{'year':2024,'series_id':'s','fit':{'mm_per_year':1}}])
     assert 'Annual TL Detail' in load_workbook(BytesIO(content)).sheetnames
