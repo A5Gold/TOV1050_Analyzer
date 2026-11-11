@@ -2,7 +2,7 @@ import React from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
-import WearCalculatorView from '../WearCalculatorView';
+import WearCalculatorView from '../LegacyWearCalculatorView';
 import { useWearStore, type WearTab } from '../../store/useWearStore';
 import { useWearRecordsStore } from '../../store/useWearRecordsStore';
 import * as calculationApi from '../../api/client';
