@@ -56,19 +56,30 @@ def test_tov1050_download_chunks_preserve_binary_and_csv_bytes():
         assert _download_body(stream,line) is stream
 
 
-@pytest.mark.parametrize("streamed", [False, True])
-def test_report_four_decimal_display_preserves_full_measurement_values(streamed):
+@pytest.mark.parametrize("line, streamed", [("AEL", False), ("TWL", True), ("EAL", False), ("TML", True)])
+def test_exception_display_uses_three_decimals_and_preserves_full_measurements(line, streamed):
     value = 48430.1234567
     frame = pd.DataFrame({"Chainage": [value], "height1": [3500.1234567]})
-    results = {"Low Height": pd.DataFrame([{"FromM": value, "maxValue": 3500.1234567}])}
-    output = export_tov1050_report(results, frame) if streamed else export_analysis_report(results, frame, line="AEL")
+    results = {"Low Height": pd.DataFrame([{
+        "FromM": value, "ToM": value + 1, "length": 1.23456789,
+        "maxValue": 3500.1234567, "maxLocation": value, "Threshold Value": 3500.1234567,
+    }])}
+    output = export_analysis_report(results, frame, line=line,
+                                    progress=(lambda *args: None) if streamed else None)
     book = load_workbook(output, read_only=True)
-    for sheet_name, header, expected in (("ChartData", "Chainage", value), ("Summary", "FromM", value),
-                                         ("Low Height", "MaxValue", 3500.1234567)):
+    for sheet_name, header, expected in (
+        ("Summary", "FromM", value), ("Summary", "ToM", value + 1),
+        ("Summary", "Length", 1.23456789), ("Summary", "MaxLocation", value),
+        ("Low Height", "MaxValue", 3500.1234567), ("Low Height", "Threshold Value", 3500.1234567),
+    ):
         rows = list(book[sheet_name].rows)
         cell = rows[1][[c.value for c in rows[0]].index(header)]
-        assert cell.number_format == "0.####"
+        assert cell.number_format == "0.###"
         assert cell.value == expected
+        assert cell.data_type == "n"
+    chart_cell = book["ChartData"]["A2"]
+    assert chart_cell.value == value
+    assert chart_cell.number_format == "0.###"
     book.close()
 
 
@@ -86,6 +97,8 @@ def test_path_writer_progress_and_compact_statistics_preserve_raw_report(tmp_pat
     assert list(book["ChartData"].values)[1] == (100.125, 4500.1234567, 4500.1234567, 4500.1234567)
     stats = list(book["ChainageStatistics"].values)
     assert stats[1][stats[0].index("height1_max")] == 5000.1234567
+    stats_rows = list(book["ChainageStatistics"].rows)
+    assert stats_rows[1][stats[0].index("height1_max")].number_format == "0.###"
     assert book["_Metadata"].sheet_state == "hidden"
     book.close()
     assert ("exporting_ChartData", 1, 1, "rows") in events
@@ -157,7 +170,7 @@ def test_integer_display_has_no_decimal_separator_and_keeps_numeric_values(strea
                 for cell, value in zip(cells, values):
                     assert cell.data_type == "n"
                     assert cell.value == value
-                    assert cell.number_format == ("0" if float(value).is_integer() else "0.####")
+                    assert cell.number_format == ("0" if float(value).is_integer() else "0.###")
     finally:
         book.close()
 

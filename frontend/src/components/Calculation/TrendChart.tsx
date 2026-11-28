@@ -85,7 +85,7 @@ const TrendChart = ({ result }: TrendChartProps) => {
     margin: { t: 40, r: 20, b: 60, l: 60 },
     autosize: true,
     xaxis: { title: { text: 'Date' }, type: 'date' },
-    yaxis: { title: { text: 'avg_wear_min (mm)' } },
+    yaxis: { title: { text: 'avg_wear_min (mm)' }, hoverformat: '.3~f' },
     legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.2 },
     shapes,
     annotations,

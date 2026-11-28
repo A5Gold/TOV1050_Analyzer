@@ -16,10 +16,9 @@
  * Date: 2026-02-10
  */
 
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
+import React, { useState, useCallback, useMemo, useEffect, useId } from 'react';
 import {
   Box,
-  Grid,
   FormControl,
   InputLabel,
   Select,
@@ -38,30 +37,22 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import ClearIcon from '@mui/icons-material/Clear';
 import { ComparisonRow } from './ComparisonDataGrid';
+import { getFieldValue } from '../../utils/fieldNormalizer';
 
 // =============================================================================
 // CONSTANTS
 // =============================================================================
 
-const EXCEPTION_TYPE_OPTIONS = [
-  'All', 'Low Height', 'High Height', 'Stagger Left', 'Stagger Right', 'Wire Wear',
-] as const;
-
-const TRACK_TYPE_OPTIONS = ['All', 'Tangent', 'Curve'] as const;
-
-const LEVEL_OPTIONS = ['All', 'L1', 'L2', 'L3'] as const;
-
-const ACTION_OPTIONS = [
-  'All',
-  'Keep monitoring',
-  'Calculation',
-  'Verify on site',
-  'Verify by next 1st line PM cycle',
-  'No action required (Overshoot)',
-  'No action required (Verified within 1 year)',
-  'No action required (Overlapping area)',
-  'Pending',
-] as const;
+const SELECT_FIELDS = {
+  track: 'Track',
+  task_no: 'Task Number',
+  exception_type: 'Exception Type',
+  track_type: 'Track Type',
+  level: 'Level',
+  action: 'Action',
+} as const;
+type SelectField = keyof typeof SELECT_FIELDS;
+const SELECT_KEYS = Object.keys(SELECT_FIELDS) as SelectField[];
 
 // =============================================================================
 // TYPES
@@ -73,6 +64,8 @@ interface ComparisonFilterPanelProps {
 }
 
 interface FilterState {
+  track: string;
+  task_no: string;
   exception_type: string;
   track_type: string;
   level: string;
@@ -82,6 +75,8 @@ interface FilterState {
 }
 
 const INITIAL_FILTERS: FilterState = {
+  track: 'All',
+  task_no: 'All',
   exception_type: 'All',
   track_type: 'All',
   level: 'All',
@@ -95,48 +90,21 @@ const INITIAL_FILTERS: FilterState = {
 // =============================================================================
 
 function countActiveFilters(filters: FilterState): number {
-  let count = 0;
-  if (filters.exception_type !== 'All') count++;
-  if (filters.track_type !== 'All') count++;
-  if (filters.level !== 'All') count++;
-  if (filters.action !== 'All') count++;
-  if (filters.chainage_from !== '' && filters.chainage_to !== '') count++;
-  return count;
+  return SELECT_KEYS.filter(field => filters[field] !== 'All').length +
+    Number(filters.chainage_from !== '' && filters.chainage_to !== '');
+}
+
+function selectValue(row: ComparisonRow, field: SelectField) {
+  return String(getFieldValue(row, field, '') ?? '').trim();
 }
 
 function applyFilters(data: ComparisonRow[], filters: FilterState): ComparisonRow[] {
-  let filtered = [...data];
-
-  if (filters.exception_type !== 'All') {
-    filtered = filtered.filter(
-      (row) => row['exception type'] === filters.exception_type
-    );
-  }
-
-  if (filters.track_type !== 'All') {
-    filtered = filtered.filter(
-      (row) => row['Track Type'] === filters.track_type
-    );
-  }
-
-  if (filters.level !== 'All') {
-    filtered = filtered.filter((row) => row.level === filters.level);
-  }
-
-  if (filters.action !== 'All') {
-    filtered = filtered.filter((row) => row.action === filters.action);
-  }
-
-  // Chainage: partial overlap — only when both values provided
+  const activeFields = SELECT_KEYS.filter(field => filters[field] !== 'All');
   const chainageFrom = parseFloat(filters.chainage_from);
   const chainageTo = parseFloat(filters.chainage_to);
-  if (!isNaN(chainageFrom) && !isNaN(chainageTo)) {
-    filtered = filtered.filter(
-      (row) => row.FromM <= chainageTo && row.ToM >= chainageFrom
-    );
-  }
-
-  return filtered;
+  const filterChainage = Number.isFinite(chainageFrom) && Number.isFinite(chainageTo);
+  return data.filter(row => activeFields.every(field => selectValue(row, field) === filters[field]) &&
+    (!filterChainage || (row.FromM <= chainageTo && row.ToM >= chainageFrom)));
 }
 
 // =============================================================================
@@ -148,6 +116,12 @@ const ComparisonFilterPanel: React.FC<ComparisonFilterPanelProps> = ({
   onFilteredDataChange,
 }) => {
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
+  const filterId = useId();
+  const filterOptions = useMemo(() => Object.fromEntries(SELECT_KEYS.map(field => [
+    field,
+    [...new Set(data.map(row => selectValue(row, field)).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
+  ])) as Record<SelectField, string[]>, [data]);
 
   // Apply filters whenever data or filters change
   const filteredData = useMemo(() => applyFilters(data, filters), [data, filters]);
@@ -174,7 +148,7 @@ const ComparisonFilterPanel: React.FC<ComparisonFilterPanelProps> = ({
     (filters.chainage_from === '' && filters.chainage_to !== '');
 
   return (
-    <Accordion defaultExpanded={false} elevation={0} sx={{ mb: 1 }}>
+    <Accordion defaultExpanded={false} disableGutters elevation={0} sx={{ mb: 1, flexShrink: 0, minWidth: 0 }}>
       <AccordionSummary
         expandIcon={<ExpandMoreIcon />}
         aria-label="Toggle filters panel"
@@ -219,68 +193,24 @@ const ComparisonFilterPanel: React.FC<ComparisonFilterPanelProps> = ({
       </AccordionSummary>
 
       <AccordionDetails sx={{ pt: 0, pb: 1.5 }}>
-        <Grid container spacing={1.5}>
-          <Grid item xs={6} sm={4} md={2}>
-            <FormControl fullWidth size="small">
-              <InputLabel>Exception Type</InputLabel>
+        <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))' }}>
+          {SELECT_KEYS.map(field => (
+            <FormControl key={field} size="small" fullWidth sx={{ minWidth: 0 }}>
+              <InputLabel id={`${filterId}-${field}`}>{SELECT_FIELDS[field]}</InputLabel>
               <Select
-                value={filters.exception_type}
-                label="Exception Type"
-                onChange={(e) => handleChange('exception_type', e.target.value)}
+                labelId={`${filterId}-${field}`}
+                label={SELECT_FIELDS[field]}
+                value={filters[field]}
+                onChange={event => handleChange(field, event.target.value)}
               >
-                {EXCEPTION_TYPE_OPTIONS.map((opt) => (
-                  <MenuItem key={opt} value={opt}>{opt}</MenuItem>
+                {['All', ...new Set([...filterOptions[field], filters[field]].filter(value => value !== 'All'))].map(option => (
+                  <MenuItem key={option} value={option}>{option}</MenuItem>
                 ))}
               </Select>
             </FormControl>
-          </Grid>
+          ))}
 
-          <Grid item xs={6} sm={4} md={2}>
-            <FormControl fullWidth size="small">
-              <InputLabel>Track Type</InputLabel>
-              <Select
-                value={filters.track_type}
-                label="Track Type"
-                onChange={(e) => handleChange('track_type', e.target.value)}
-              >
-                {TRACK_TYPE_OPTIONS.map((opt) => (
-                  <MenuItem key={opt} value={opt}>{opt}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
-
-          <Grid item xs={6} sm={4} md={2}>
-            <FormControl fullWidth size="small">
-              <InputLabel>Level</InputLabel>
-              <Select
-                value={filters.level}
-                label="Level"
-                onChange={(e) => handleChange('level', e.target.value)}
-              >
-                {LEVEL_OPTIONS.map((opt) => (
-                  <MenuItem key={opt} value={opt}>{opt}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
-
-          <Grid item xs={6} sm={4} md={2}>
-            <FormControl fullWidth size="small">
-              <InputLabel>Action</InputLabel>
-              <Select
-                value={filters.action}
-                label="Action"
-                onChange={(e) => handleChange('action', e.target.value)}
-              >
-                {ACTION_OPTIONS.map((opt) => (
-                  <MenuItem key={opt} value={opt}>{opt}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
-
-          <Grid item xs={6} sm={4} md={2}>
+          <Box sx={{ minWidth: 0 }}>
             <TextField
               fullWidth
               size="small"
@@ -291,9 +221,9 @@ const ComparisonFilterPanel: React.FC<ComparisonFilterPanelProps> = ({
               onChange={(e) => handleChange('chainage_from', e.target.value)}
               placeholder="e.g. 100000"
             />
-          </Grid>
+          </Box>
 
-          <Grid item xs={6} sm={4} md={2}>
+          <Box sx={{ minWidth: 0 }}>
             <TextField
               fullWidth
               size="small"
@@ -306,8 +236,8 @@ const ComparisonFilterPanel: React.FC<ComparisonFilterPanelProps> = ({
               helperText={showChainageHint ? 'Enter both From and To' : undefined}
               FormHelperTextProps={{ sx: { fontSize: '0.65rem', mt: 0.25 } }}
             />
-          </Grid>
-        </Grid>
+          </Box>
+        </Box>
       </AccordionDetails>
     </Accordion>
   );

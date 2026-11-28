@@ -46,7 +46,6 @@ async function openChart(page: Page, duplicateMarker = false) {
   });
   await page.goto(process.env.TOV1050_E2E_URL || '/');
   await page.getByRole('button', { name: 'Exception Generator', exact: true }).click();
-  await page.getByRole('button', { name: 'Start New Analysis' }).click();
   await page.getByRole('button', { name: 'Browse', exact: true }).click();
   await page.getByRole('combobox', { name: 'Line', exact: true }).click();
   await page.getByRole('option', { name: 'TWL', exact: true }).click();
@@ -79,12 +78,13 @@ test('real pointer after hover selects markers coincident with measurement lines
   test.setTimeout(120000);
   const { plot, windows } = await openChart(page);
   try {
-    for (const [axis, y] of [['yaxis', 4000], ['yaxis2', 240], ['yaxis3', 9.5]] as const) {
+    for (const [axis, y, id] of [['yaxis', 4000, 'H'], ['yaxis2', 240, 'S'], ['yaxis3', 9.5, 'W']] as const) {
       const location = await point(page, axis, 1000, y);
       await page.mouse.move(location.x, location.y);
-      await expect(page.locator('.hoverlayer')).toContainText(/Chainage|Loc:/);
-      await expect(page.locator('.hoverlayer')).toContainText('實測值:');
-      await expect(page.locator('.hoverlayer')).not.toContainText(/來源列|SampleCount|有效樣本|ID:|height1|stagger1|wear1/);
+      const tooltip = page.getByRole('tooltip').filter({ hasText: 'Exception ID:' });
+      await expect(tooltip).toContainText(`Exception ID: ${id}`);
+      await expect(tooltip).toContainText('Chainage:');
+      await expect(tooltip).toContainText('實測值:');
       await page.mouse.click(location.x, location.y);
       await expect.poll(() => plot.evaluate((gd: any) => gd.layout.xaxis.range)).toEqual([900, 1100]);
       await expect.poll(() => windows.some(window => window.from_m === '900' && window.to_m === '1100')).toBe(true);

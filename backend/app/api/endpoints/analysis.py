@@ -45,6 +45,7 @@ from app.core.chart_thresholds import build_threshold_segments, clip_threshold_s
 from app.core.report_context import (ReportContextError, read_report_context,
                                      ensure_compatible_scopes, validate_algorithm_compatibility)
 from app.core.history_report_reader import read_history_report, read_chart_window
+from app.core.exception_report_review import read_exception_report_review, review_threshold_metadata
 from app.core.line_registry import normalize_context, normalize_line
 
 # Configure logging
@@ -313,7 +314,7 @@ def _report_chart_metadata(snapshot, chart_df):
     params = snapshot.get("params") or {}
     median_report = (snapshot.get("analysis_mode") == "median"
                      and str(params.get("line", "")).strip().upper() in LINE_WORKBOOKS)
-    metadata = {**aggregation,
+    metadata = {**aggregation, **review_threshold_metadata(snapshot),
                 "export_data_mode": "chainage_median" if median_report else "cleaned_raw",
                 "chart_row_count": len(chart_df)}
     raw_count = aggregation.get("detection_points", aggregation.get("source_points"))
@@ -712,7 +713,10 @@ def _analyze_sync(request: AnalyzeRequest, progress=None, publish=None):
             "aggregation_metadata": aggregation_metadata,
             "metadata_path": str(metadata_file.resolve()), "metadata_sha256": metadata_sha256,
             "source_stat": _source_stat(data_path) if data_path.is_file() else None,
-            "threshold_segments": build_threshold_segments(df, meta_mgr.get_all_thresholds()),
+            "threshold_segments": build_threshold_segments(
+                df, meta_mgr.get_all_thresholds(), detector=detector,
+                line=request.line, track=request.track,
+            ),
             "chart_lock": threading.RLock(),
         }
         if request.analysis_mode == "median":
@@ -1214,6 +1218,58 @@ async def get_history_chart(job_id: str, client_session_id: str = Query(..., min
                 partial(read_chart_window, paths[cycle], lower, upper, max_points=max_points,
                         preserve=tuple(preserve_m[:16])))
             return {"chart_data": payload, "chart_resolution": resolution}
+        finally:
+            JOBS.release_download(job)
+    except (JobMissing, JobExpired, JobNotReady) as exc:
+        _job_error(exc)
+
+
+@router.post("/analyze/report-review/jobs", status_code=202)
+async def create_report_review_job(file: UploadFile = File(...), client_session_id: str = Query(..., min_length=1)):
+    filename = (file.filename or "").replace("\\", "/").split("/")[-1]
+    if Path(filename).suffix.lower() != ".xlsx":
+        raise HTTPException(status_code=422, detail="請選擇 .xlsx Exception Report。")
+    if not client_session_id.strip():
+        raise HTTPException(status_code=422, detail="client_session_id is required")
+    path = JOBS.directory / f"report-review-{uuid.uuid4().hex}.xlsx"
+    admitted = False
+    try:
+        with path.open("wb") as stream:
+            while chunk := await file.read(1024 * 1024):
+                await run_in_threadpool(stream.write, chunk)
+        result = JOBS.submit("report_review", client_session_id,
+                             lambda: lambda context: read_exception_report_review(path, filename, CONFIG_DIR, context),
+                             artifacts=[path, path.with_suffix(".chart.bin")])
+        admitted = True
+        return result
+    except JobCapacityError as exc:
+        _job_error(exc)
+    finally:
+        await file.close()
+        if not admitted:
+            JOBS._remove_artifact(path)
+
+
+@router.get("/analyze/report-review/jobs/{job_id}/chart")
+async def get_review_chart(job_id: str, client_session_id: str = Query(..., min_length=1),
+                           from_m: float = Query(..., allow_inf_nan=False),
+                           to_m: float = Query(..., allow_inf_nan=False),
+                           max_points: int = Query(5000, ge=100, le=5000),
+                           preserve_m: List[float] = Query(default=[])):
+    try:
+        with JOBS.lock:
+            job = JOBS.get(job_id, client_session_id)
+            if job.kind != "report_review" or job.status != "ready":
+                raise JobNotReady("報表回看尚未完成。")
+            path = job.work["report_review_path"]
+            thresholds = job.work["report_review_thresholds"]
+            job.downloads += 1
+        try:
+            lo, hi = sorted((from_m, to_m))
+            data, resolution = await run_in_threadpool(
+                partial(read_chart_window, path, lo, hi, max_points=max_points, preserve=tuple(preserve_m[:3])))
+            return {"chart_data": data, "chart_resolution": resolution,
+                    "threshold_segments": clip_threshold_segments(thresholds, lo, hi)}
         finally:
             JOBS.release_download(job)
     except (JobMissing, JobExpired, JobNotReady) as exc:

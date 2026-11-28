@@ -1,0 +1,5071 @@
+{
+  "line_group": "TKL",
+  "cycle_date": "2026-11-11",
+  "records": [
+    {
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "DT",
+      "tension_length": "582",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 63824.0,
+          "to_m": 63824.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 63824.0,
+          "to_m": 63895.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 63895.0,
+          "to_m": 63895.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 63895.0,
+          "to_m": 64286.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 64286.0,
+          "to_m": 64286.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 64286.0,
+          "to_m": 64356.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 64356.0,
+          "to_m": 64356.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "29e8641dfc14bc420049d61eb441ef3c33e1663ccc375767a0a151f56b02198a",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139",
+      "cycle_date": "2026-11-11",
+      "avg_wear_min": 12.920468383188187,
+      "sample_count": 2641,
+      "source_lineage": [
+        "c5efd5529220e7208cfb3ca3f110902b19ad1668e5e15f32066b64d4d854a866"
+      ],
+      "observed_from_m": 63824.0,
+      "observed_to_m": 64356.0,
+      "coverage_status": "observed_points_only"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "DT",
+      "tension_length": "580",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 63276.0,
+          "to_m": 63276.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 63276.0,
+          "to_m": 63824.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 63824.0,
+          "to_m": 63824.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 63824.0,
+          "to_m": 63895.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 63895.0,
+          "to_m": 63895.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "4b9eae7587d2e6300482522201a99af012b252606a825937471e24c0e71de9f7",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139",
+      "cycle_date": "2026-11-11",
+      "avg_wear_min": 12.913010880316516,
+      "sample_count": 3033,
+      "source_lineage": [
+        "c5efd5529220e7208cfb3ca3f110902b19ad1668e5e15f32066b64d4d854a866"
+      ],
+      "observed_from_m": 63276.0,
+      "observed_to_m": 63895.0,
+      "coverage_status": "observed_points_only"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "DT",
+      "tension_length": "590",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 65284.0,
+          "to_m": 65284.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 65284.0,
+          "to_m": 65354.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 65354.0,
+          "to_m": 65354.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 65354.0,
+          "to_m": 66392.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 66392.0,
+          "to_m": 66392.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "a0f283c3d974ea79219f975b34fd385bd2ab15b058e379b5556595ff32a26b6a",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139",
+      "cycle_date": "2026-11-11",
+      "avg_wear_min": 12.692029563423857,
+      "sample_count": 2909,
+      "source_lineage": [
+        "c5efd5529220e7208cfb3ca3f110902b19ad1668e5e15f32066b64d4d854a866"
+      ],
+      "observed_from_m": 65284.0,
+      "observed_to_m": 65867.8,
+      "coverage_status": "observed_points_only"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "DT",
+      "tension_length": "584",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 64286.0,
+          "to_m": 64286.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 64286.0,
+          "to_m": 64356.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 64356.0,
+          "to_m": 64356.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 64356.0,
+          "to_m": 65284.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 65284.0,
+          "to_m": 65284.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 65284.0,
+          "to_m": 65354.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 65354.0,
+          "to_m": 65354.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "c81be09dafc600ab2aaff6611dee815bcb91306e38d64c2a5885174efef5abbe",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139",
+      "cycle_date": "2026-11-11",
+      "avg_wear_min": 12.842016663546152,
+      "sample_count": 5341,
+      "source_lineage": [
+        "c5efd5529220e7208cfb3ca3f110902b19ad1668e5e15f32066b64d4d854a866"
+      ],
+      "observed_from_m": 64286.0,
+      "observed_to_m": 65354.0,
+      "coverage_status": "observed_points_only"
+    }
+  ],
+  "sources": [
+    {
+      "filename": "20261105_TKL_DT_TKS_LHP_TKO_Exception_Report.xlsx",
+      "line": "TKL",
+      "branch": "TKS",
+      "track": "DT",
+      "direction": "DOWN",
+      "section": "TKS",
+      "task_no": "D2",
+      "tasks": [
+        "D2"
+      ],
+      "from_m": 63258.6,
+      "to_m": 65867.8,
+      "acquisition_date": "2026-11-05",
+      "acquisition_date_from": "2026-11-05",
+      "acquisition_date_to": "2026-11-05",
+      "declared_chart_data_mode": "chainage_median",
+      "sha256": "c5efd5529220e7208cfb3ca3f110902b19ad1668e5e15f32066b64d4d854a866",
+      "report_context": {
+        "line": "TKL",
+        "branch": "TKS",
+        "direction": "DOWN",
+        "track": "DT",
+        "section": "TKS",
+        "task_no": "D2",
+        "station_start": "LHP",
+        "station_end": "TKO",
+        "run_date": "20261105",
+        "legacy_session": "TKS",
+        "source_line": "TKL",
+        "source_track": "DT",
+        "algorithm": "cleaned_raw_signed_stagger_v1",
+        "algorithm_mode": "cleaned_raw"
+      },
+      "worksheet": "ChartData",
+      "statistics_mode": "report_chainage_median",
+      "representative_identity_fields": [
+        "task_run_date",
+        "task_no",
+        "pass_id",
+        "segment_id",
+        "group_id",
+        "Chainage"
+      ],
+      "input_rows": 13088,
+      "valid_unique_chainages": 12953,
+      "invalid_rows": 0,
+      "declared_range_status": "unknown"
+    }
+  ],
+  "roster": [
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "564",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 60789.0,
+          "to_m": 60789.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 60789.0,
+          "to_m": 60853.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 60853.0,
+          "to_m": 60853.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 60853.0,
+          "to_m": 61373.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 61373.0,
+          "to_m": 61373.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 61373.0,
+          "to_m": 61453.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 61453.0,
+          "to_m": 61453.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "0d22229e2213a8708f6f2ea6b9c3f6e804b26a6cce109b377c78bdb49a97471c",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "581",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 64501.0,
+          "to_m": 64501.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64501.0,
+          "to_m": 64561.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64561.0,
+          "to_m": 64561.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64561.0,
+          "to_m": 65633.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 65633.0,
+          "to_m": 65633.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "0ddda5608696951dab82da5d7e317408a172f64b218e14354aa348d0d5771bdb",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "545",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 55956.0,
+          "to_m": 55956.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 55956.0,
+          "to_m": 56012.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 56012.0,
+          "to_m": 56012.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 56012.0,
+          "to_m": 56888.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 56888.0,
+          "to_m": 56888.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 56888.0,
+          "to_m": 56927.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 56927.0,
+          "to_m": 56927.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "1453cca1ff8b5632b7c78ed4a0f92b74e4d0b4af59ce69efac2f241ebd6b24fe",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "571",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 61885.0,
+          "to_m": 61885.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61885.0,
+          "to_m": 61947.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61947.0,
+          "to_m": 61947.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61947.0,
+          "to_m": 62401.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 62401.0,
+          "to_m": 62401.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 62401.0,
+          "to_m": 62471.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 62471.0,
+          "to_m": 62471.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "1b13e66ffe83f3da8604101a8daa10c41589365ac1b6c0911b32b7d4c6ab68e0",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "577",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 63026.0,
+          "to_m": 63026.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 63026.0,
+          "to_m": 63109.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 63109.0,
+          "to_m": 63109.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 63109.0,
+          "to_m": 63302.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 63302.0,
+          "to_m": 63302.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 63302.0,
+          "to_m": 63372.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 63372.0,
+          "to_m": 63372.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "1b328b3c053ba374166502231c1ee6ad1e4dfb1a3660c2b155828dadc3e8cda4",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "155",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 59374.0,
+          "to_m": 59374.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59374.0,
+          "to_m": 59431.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59431.0,
+          "to_m": 59431.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59431.0,
+          "to_m": 59448.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59448.0,
+          "to_m": 59448.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59448.0,
+          "to_m": 59450.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59450.0,
+          "to_m": 59450.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "1e6baedafe3069e89c01c0fd36f51345f35edea0710d05c4d44fcc43ee07aeea",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "165",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 59349.0,
+          "to_m": 59349.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59349.0,
+          "to_m": 59374.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59374.0,
+          "to_m": 59374.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "1f15444d9a3c99854488dbb4b19997ea60b88e6bb83986e7bc145383be34290c",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "DT",
+      "tension_length": "582",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 63824.0,
+          "to_m": 63824.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 63824.0,
+          "to_m": 63895.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 63895.0,
+          "to_m": 63895.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 63895.0,
+          "to_m": 64286.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 64286.0,
+          "to_m": 64286.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 64286.0,
+          "to_m": 64356.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 64356.0,
+          "to_m": 64356.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "29e8641dfc14bc420049d61eb441ef3c33e1663ccc375767a0a151f56b02198a",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "574",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 62406.0,
+          "to_m": 62406.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 62406.0,
+          "to_m": 62476.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 62476.0,
+          "to_m": 62476.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 62476.0,
+          "to_m": 63023.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 63023.0,
+          "to_m": 63023.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 63023.0,
+          "to_m": 63105.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 63105.0,
+          "to_m": 63105.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "2aa7daf47b7f96349f272cd9c97e5be1fd539d9a8b8d46a00cd93d308bd89453",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "567",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 61016.0,
+          "to_m": 61016.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61016.0,
+          "to_m": 61086.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61086.0,
+          "to_m": 61086.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61086.0,
+          "to_m": 61311.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61311.0,
+          "to_m": 61311.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61311.0,
+          "to_m": 61408.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61408.0,
+          "to_m": 61408.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "2b8c07f94f16aaaadfe138bb98dc16dc36f035a069d386aeb42a251682224e2c",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "552",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 57447.0,
+          "to_m": 57447.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 57447.0,
+          "to_m": 57506.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 57506.0,
+          "to_m": 57506.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 57506.0,
+          "to_m": 58071.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 58071.0,
+          "to_m": 58071.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 58071.0,
+          "to_m": 58146.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 58146.0,
+          "to_m": 58146.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "41032cff85acc48183931ac6cb13e7bbbaaa7bba6a1adfb4d6560f0e5bb4e01b",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "578",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 64256.0,
+          "to_m": 64256.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 64256.0,
+          "to_m": 64327.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 64327.0,
+          "to_m": 64327.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 64327.0,
+          "to_m": 65632.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 65632.0,
+          "to_m": 65632.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "41e4b17f6309d00087f57155473b291ccf10164baedbbbcd6864ae9e78f096d0",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "543",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 55259.0,
+          "to_m": 55259.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 55259.0,
+          "to_m": 55275.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 55275.0,
+          "to_m": 55275.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "4a9085acea4e521bf3369bb2ac8379b9ef4c512ead4f3f33a83d035505b3f8a5",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "DT",
+      "tension_length": "580",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 63276.0,
+          "to_m": 63276.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 63276.0,
+          "to_m": 63824.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 63824.0,
+          "to_m": 63824.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 63824.0,
+          "to_m": 63895.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 63895.0,
+          "to_m": 63895.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "4b9eae7587d2e6300482522201a99af012b252606a825937471e24c0e71de9f7",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "548",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 56878.0,
+          "to_m": 56878.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 56878.0,
+          "to_m": 56919.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 56919.0,
+          "to_m": 56919.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 56919.0,
+          "to_m": 57383.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 57383.0,
+          "to_m": 57383.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 57383.0,
+          "to_m": 57421.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 57421.0,
+          "to_m": 57421.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "5a87e09007cafc46013bb34738b84537bc473a70946023756cda0a3cc69f1587",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "543",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 55412.0,
+          "to_m": 55412.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 55412.0,
+          "to_m": 55427.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 55427.0,
+          "to_m": 55427.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "627f92b9eac15adf9b3313b24665bd8a17710dfa49b87d53fde6ff657b9035ba",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "UT",
+      "tension_length": "583",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 63603.0,
+          "to_m": 63603.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 63603.0,
+          "to_m": 64094.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64094.0,
+          "to_m": 64094.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64094.0,
+          "to_m": 64163.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64163.0,
+          "to_m": 64163.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "689f8948e5c33cb4b522c9eb90a339c50f0d5db1267e99b8dc97b38a42089476",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "541",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 54956.0,
+          "to_m": 54956.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 54956.0,
+          "to_m": 55259.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 55259.0,
+          "to_m": 55259.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 55259.0,
+          "to_m": 55275.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 55275.0,
+          "to_m": 55275.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 55275.0,
+          "to_m": 55413.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 55413.0,
+          "to_m": 55413.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 55413.0,
+          "to_m": 55429.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 55429.0,
+          "to_m": 55429.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 55429.0,
+          "to_m": 55956.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 55956.0,
+          "to_m": 55956.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 55956.0,
+          "to_m": 56012.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 56012.0,
+          "to_m": 56012.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "791dfaa29bf93bab83c5f910fe538c1476cbb07fa980051e852c3828aafe6a4c",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "563",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 60282.0,
+          "to_m": 60282.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 60282.0,
+          "to_m": 60357.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 60357.0,
+          "to_m": 60357.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 60357.0,
+          "to_m": 61016.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61016.0,
+          "to_m": 61016.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61016.0,
+          "to_m": 61086.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61086.0,
+          "to_m": 61086.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "7fb71c77449ce1b6adae017760d15c1c95c4fe0b4fcfe033a6d652dd5ed75c9b",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "554",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 58071.0,
+          "to_m": 58071.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 58071.0,
+          "to_m": 58146.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 58146.0,
+          "to_m": 58146.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 58146.0,
+          "to_m": 59374.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59374.0,
+          "to_m": 59374.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59374.0,
+          "to_m": 59431.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59431.0,
+          "to_m": 59431.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59431.0,
+          "to_m": 59448.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59448.0,
+          "to_m": 59448.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "82b1a492845bdfd9357b9bf0bf0a89457f6934fbe1779cf766aa52d5531d6f97",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "UT",
+      "tension_length": "595",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 65535.0,
+          "to_m": 65535.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 65535.0,
+          "to_m": 66604.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 66604.0,
+          "to_m": 66604.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "82fe3761c99b7fa84f22382ee059fbac4dd360ffdddb2598a8e15454be896505",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "560",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 59672.0,
+          "to_m": 59672.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59672.0,
+          "to_m": 59747.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59747.0,
+          "to_m": 59747.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59747.0,
+          "to_m": 60010.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 60010.0,
+          "to_m": 60010.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 60010.0,
+          "to_m": 60089.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 60089.0,
+          "to_m": 60089.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "85aa67c93fae8c1777a49994e5dd400b24f79bd25638ab27abad82edb27ce6a9",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "562",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 60010.0,
+          "to_m": 60010.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 60010.0,
+          "to_m": 60089.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 60089.0,
+          "to_m": 60089.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 60089.0,
+          "to_m": 60789.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 60789.0,
+          "to_m": 60789.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 60789.0,
+          "to_m": 60853.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 60853.0,
+          "to_m": 60853.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "8ee623fedf2004c9def20253c11ee193693a3710e3385aa2deef5137bd806e0f",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "544",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 55413.0,
+          "to_m": 55413.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 55413.0,
+          "to_m": 55429.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 55429.0,
+          "to_m": 55429.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "93200382cb680258f60d2ba285f36ba73a3f5048b0703d805238da88f258ebdc",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "555",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 59442.0,
+          "to_m": 59442.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59442.0,
+          "to_m": 59484.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59484.0,
+          "to_m": 59484.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59484.0,
+          "to_m": 60282.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 60282.0,
+          "to_m": 60282.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 60282.0,
+          "to_m": 60357.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 60357.0,
+          "to_m": 60357.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "96cc4fe4f18874783e9970bf23319215257e6ec87194c5648baaba4b6af36aea",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "156",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 59397.0,
+          "to_m": 59397.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59397.0,
+          "to_m": 59423.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59423.0,
+          "to_m": 59423.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59423.0,
+          "to_m": 59442.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59442.0,
+          "to_m": 59442.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59442.0,
+          "to_m": 59484.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59484.0,
+          "to_m": 59484.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "9b8ab973771fc28670355ac849e0c207c321627d6d23a55c9434ed5ef43ed344",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "DT",
+      "tension_length": "590",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 65284.0,
+          "to_m": 65284.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 65284.0,
+          "to_m": 65354.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 65354.0,
+          "to_m": 65354.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 65354.0,
+          "to_m": 66392.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 66392.0,
+          "to_m": 66392.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "a0f283c3d974ea79219f975b34fd385bd2ab15b058e379b5556595ff32a26b6a",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "547",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 56888.0,
+          "to_m": 56888.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 56888.0,
+          "to_m": 56927.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 56927.0,
+          "to_m": 56927.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 56927.0,
+          "to_m": 57379.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 57379.0,
+          "to_m": 57379.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 57379.0,
+          "to_m": 57416.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 57416.0,
+          "to_m": 57416.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "a140740a6ae6fd33e1856586f71d9d1cba3b73bfba19bd639757baa9823a5a8e",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "570",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 61902.0,
+          "to_m": 61902.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 61902.0,
+          "to_m": 61973.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 61973.0,
+          "to_m": 61973.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 61973.0,
+          "to_m": 62406.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 62406.0,
+          "to_m": 62406.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 62406.0,
+          "to_m": 62476.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 62476.0,
+          "to_m": 62476.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "a3ea12c279f10cc52323f3a710983c71303002b39e33e7c0fd5311b022086c8a",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "575",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 62401.0,
+          "to_m": 62401.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 62401.0,
+          "to_m": 62471.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 62471.0,
+          "to_m": 62471.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 62471.0,
+          "to_m": 63026.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 63026.0,
+          "to_m": 63026.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 63026.0,
+          "to_m": 63109.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 63109.0,
+          "to_m": 63109.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "aabf62081ebe85ac4ad5c91523f13fac68f1b592a58ef5de30c672cf98890d8d",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "569",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 61311.0,
+          "to_m": 61311.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61311.0,
+          "to_m": 61408.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61408.0,
+          "to_m": 61408.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61408.0,
+          "to_m": 61885.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61885.0,
+          "to_m": 61885.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61885.0,
+          "to_m": 61947.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61947.0,
+          "to_m": 61947.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "b288a343c4abc93722e6483feb2a6496183eb99d7782c45c833674baeda42efe",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "549",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 57379.0,
+          "to_m": 57379.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 57379.0,
+          "to_m": 57416.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 57416.0,
+          "to_m": 57416.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 57416.0,
+          "to_m": 57467.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 57467.0,
+          "to_m": 57467.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 57467.0,
+          "to_m": 57530.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 57530.0,
+          "to_m": 57530.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "bf1a202889150322735318c2576075afe37c2dddcb86bc78ca183934ec24545d",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "DT",
+      "tension_length": "584",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 64286.0,
+          "to_m": 64286.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 64286.0,
+          "to_m": 64356.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 64356.0,
+          "to_m": 64356.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 64356.0,
+          "to_m": 65284.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 65284.0,
+          "to_m": 65284.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 65284.0,
+          "to_m": 65354.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 65354.0,
+          "to_m": 65354.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "c81be09dafc600ab2aaff6611dee815bcb91306e38d64c2a5885174efef5abbe",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "558",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 59597.0,
+          "to_m": 59597.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59597.0,
+          "to_m": 59665.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59665.0,
+          "to_m": 59665.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59665.0,
+          "to_m": 59672.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59672.0,
+          "to_m": 59672.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59672.0,
+          "to_m": 59747.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59747.0,
+          "to_m": 59747.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "d32b6ab8b6ffff88e2fd0e0b18c96b197eecb713461896cf99ce8ef7ede1c77e",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "568",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 61373.0,
+          "to_m": 61373.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 61373.0,
+          "to_m": 61453.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 61453.0,
+          "to_m": 61453.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 61453.0,
+          "to_m": 61902.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 61902.0,
+          "to_m": 61902.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 61902.0,
+          "to_m": 61973.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 61973.0,
+          "to_m": 61973.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "d6a1eb940008608920cab21742b1161545a833ffb718239dfc6dd3c04913010f",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "544",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 55260.0,
+          "to_m": 55260.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 55260.0,
+          "to_m": 55274.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 55274.0,
+          "to_m": 55274.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "dd049f08be89d8a8e520eff4f705e07e695d30a8f6c20a9bd3acc43cdaae5d91",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "576",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 63023.0,
+          "to_m": 63023.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 63023.0,
+          "to_m": 63105.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 63105.0,
+          "to_m": 63105.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 63105.0,
+          "to_m": 64256.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 64256.0,
+          "to_m": 64256.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 64256.0,
+          "to_m": 64327.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 64327.0,
+          "to_m": 64327.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "e008396ee60363bd9e416fd3e2b35d1ec6614594f12525089bbe7e447d9b44c0",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "551",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 57467.0,
+          "to_m": 57467.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 57467.0,
+          "to_m": 57530.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 57530.0,
+          "to_m": 57530.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 57530.0,
+          "to_m": 58093.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 58093.0,
+          "to_m": 58093.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 58093.0,
+          "to_m": 58168.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 58168.0,
+          "to_m": 58168.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "e0a0c0ea4b6d140bb97aadfc7cf46ea532ae95ab3393484dad6aff69c53d1264",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "UT",
+      "tension_length": "585",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 64094.0,
+          "to_m": 64094.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64094.0,
+          "to_m": 64163.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64163.0,
+          "to_m": 64163.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64163.0,
+          "to_m": 64623.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64623.0,
+          "to_m": 64623.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64623.0,
+          "to_m": 64693.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64693.0,
+          "to_m": 64693.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "e4108b83581a8860e8ce3515862f2983f8b2ba45d058556f2f291202164b2bc2",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "556",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 59431.0,
+          "to_m": 59431.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59431.0,
+          "to_m": 59448.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59448.0,
+          "to_m": 59448.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59448.0,
+          "to_m": 59450.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59450.0,
+          "to_m": 59450.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59450.0,
+          "to_m": 59597.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59597.0,
+          "to_m": 59597.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59597.0,
+          "to_m": 59665.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59665.0,
+          "to_m": 59665.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "ebad304f47efd2545d20dd0f2ac6eb01a65f351c207e14d87ed8309b721d4260",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "579",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 63302.0,
+          "to_m": 63302.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 63302.0,
+          "to_m": 63372.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 63372.0,
+          "to_m": 63372.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 63372.0,
+          "to_m": 64501.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64501.0,
+          "to_m": 64501.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64501.0,
+          "to_m": 64561.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64561.0,
+          "to_m": 64561.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "f0c51509d460d7767c3247ab57e78ba77ff8ce39a5cce9d30375471ec6c1280e",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "542",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 54948.0,
+          "to_m": 54948.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 54948.0,
+          "to_m": 55260.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 55260.0,
+          "to_m": 55260.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 55260.0,
+          "to_m": 55274.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 55274.0,
+          "to_m": 55274.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 55274.0,
+          "to_m": 55412.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 55412.0,
+          "to_m": 55412.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 55412.0,
+          "to_m": 55427.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 55427.0,
+          "to_m": 55427.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 55427.0,
+          "to_m": 55960.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 55960.0,
+          "to_m": 55960.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 55960.0,
+          "to_m": 56017.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 56017.0,
+          "to_m": 56017.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "f18358dcaf9936a5096cdab659c3a6b226d03051bda4d93bbfbb1615194fe7b1",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "UT",
+      "tension_length": "587",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 64623.0,
+          "to_m": 64623.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64623.0,
+          "to_m": 64693.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64693.0,
+          "to_m": 64693.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64693.0,
+          "to_m": 65510.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 65510.0,
+          "to_m": 65510.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "fc1eb134755221866de3e0aece23a92b00fca872479f60697945fa5aa183b37f",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "550",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 57383.0,
+          "to_m": 57383.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 57383.0,
+          "to_m": 57421.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 57421.0,
+          "to_m": 57421.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 57421.0,
+          "to_m": 57447.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 57447.0,
+          "to_m": 57447.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 57447.0,
+          "to_m": 57506.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 57506.0,
+          "to_m": 57506.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "fc29ea3640a0d38a3b0780760c5ef26396359058698d35855684c616089071a1",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "553",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 58093.0,
+          "to_m": 58093.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 58093.0,
+          "to_m": 58168.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 58168.0,
+          "to_m": 58168.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 58168.0,
+          "to_m": 59349.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59349.0,
+          "to_m": 59349.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59349.0,
+          "to_m": 59374.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59374.0,
+          "to_m": 59374.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59374.0,
+          "to_m": 59397.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59397.0,
+          "to_m": 59397.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59397.0,
+          "to_m": 59423.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59423.0,
+          "to_m": 59423.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "fc36b666b2d6f8eec1b35573f0ace75b398fac699d98d3acbd2ca87013948c81",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "546",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 55960.0,
+          "to_m": 55960.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 55960.0,
+          "to_m": 56017.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 56017.0,
+          "to_m": 56017.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 56017.0,
+          "to_m": 56878.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 56878.0,
+          "to_m": 56878.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 56878.0,
+          "to_m": 56919.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 56919.0,
+          "to_m": 56919.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "fe3c937dcaa71855d0eac290fff9bc0348e49daa039c6147edc76dab80934a13",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    }
+  ],
+  "missing_inside": {
+    "status": "unknown",
+    "records": [],
+    "reason": "報表沒有可驗證的宣告路段界限，不能以 observed 首末點推算完整覆蓋"
+  },
+  "missing_line": [
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "564",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 60789.0,
+          "to_m": 60789.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 60789.0,
+          "to_m": 60853.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 60853.0,
+          "to_m": 60853.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 60853.0,
+          "to_m": 61373.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 61373.0,
+          "to_m": 61373.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 61373.0,
+          "to_m": 61453.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 61453.0,
+          "to_m": 61453.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "0d22229e2213a8708f6f2ea6b9c3f6e804b26a6cce109b377c78bdb49a97471c",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "581",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 64501.0,
+          "to_m": 64501.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64501.0,
+          "to_m": 64561.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64561.0,
+          "to_m": 64561.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64561.0,
+          "to_m": 65633.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 65633.0,
+          "to_m": 65633.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "0ddda5608696951dab82da5d7e317408a172f64b218e14354aa348d0d5771bdb",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "545",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 55956.0,
+          "to_m": 55956.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 55956.0,
+          "to_m": 56012.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 56012.0,
+          "to_m": 56012.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 56012.0,
+          "to_m": 56888.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 56888.0,
+          "to_m": 56888.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 56888.0,
+          "to_m": 56927.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 56927.0,
+          "to_m": 56927.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "1453cca1ff8b5632b7c78ed4a0f92b74e4d0b4af59ce69efac2f241ebd6b24fe",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "571",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 61885.0,
+          "to_m": 61885.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61885.0,
+          "to_m": 61947.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61947.0,
+          "to_m": 61947.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61947.0,
+          "to_m": 62401.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 62401.0,
+          "to_m": 62401.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 62401.0,
+          "to_m": 62471.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 62471.0,
+          "to_m": 62471.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "1b13e66ffe83f3da8604101a8daa10c41589365ac1b6c0911b32b7d4c6ab68e0",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "577",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 63026.0,
+          "to_m": 63026.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 63026.0,
+          "to_m": 63109.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 63109.0,
+          "to_m": 63109.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 63109.0,
+          "to_m": 63302.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 63302.0,
+          "to_m": 63302.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 63302.0,
+          "to_m": 63372.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 63372.0,
+          "to_m": 63372.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "1b328b3c053ba374166502231c1ee6ad1e4dfb1a3660c2b155828dadc3e8cda4",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "155",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 59374.0,
+          "to_m": 59374.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59374.0,
+          "to_m": 59431.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59431.0,
+          "to_m": 59431.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59431.0,
+          "to_m": 59448.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59448.0,
+          "to_m": 59448.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59448.0,
+          "to_m": 59450.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59450.0,
+          "to_m": 59450.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "1e6baedafe3069e89c01c0fd36f51345f35edea0710d05c4d44fcc43ee07aeea",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "165",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 59349.0,
+          "to_m": 59349.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59349.0,
+          "to_m": 59374.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59374.0,
+          "to_m": 59374.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "1f15444d9a3c99854488dbb4b19997ea60b88e6bb83986e7bc145383be34290c",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "574",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 62406.0,
+          "to_m": 62406.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 62406.0,
+          "to_m": 62476.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 62476.0,
+          "to_m": 62476.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 62476.0,
+          "to_m": 63023.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 63023.0,
+          "to_m": 63023.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 63023.0,
+          "to_m": 63105.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 63105.0,
+          "to_m": 63105.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "2aa7daf47b7f96349f272cd9c97e5be1fd539d9a8b8d46a00cd93d308bd89453",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "567",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 61016.0,
+          "to_m": 61016.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61016.0,
+          "to_m": 61086.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61086.0,
+          "to_m": 61086.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61086.0,
+          "to_m": 61311.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61311.0,
+          "to_m": 61311.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61311.0,
+          "to_m": 61408.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61408.0,
+          "to_m": 61408.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "2b8c07f94f16aaaadfe138bb98dc16dc36f035a069d386aeb42a251682224e2c",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "552",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 57447.0,
+          "to_m": 57447.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 57447.0,
+          "to_m": 57506.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 57506.0,
+          "to_m": 57506.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 57506.0,
+          "to_m": 58071.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 58071.0,
+          "to_m": 58071.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 58071.0,
+          "to_m": 58146.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 58146.0,
+          "to_m": 58146.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "41032cff85acc48183931ac6cb13e7bbbaaa7bba6a1adfb4d6560f0e5bb4e01b",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "578",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 64256.0,
+          "to_m": 64256.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 64256.0,
+          "to_m": 64327.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 64327.0,
+          "to_m": 64327.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 64327.0,
+          "to_m": 65632.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 65632.0,
+          "to_m": 65632.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "41e4b17f6309d00087f57155473b291ccf10164baedbbbcd6864ae9e78f096d0",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "543",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 55259.0,
+          "to_m": 55259.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 55259.0,
+          "to_m": 55275.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 55275.0,
+          "to_m": 55275.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "4a9085acea4e521bf3369bb2ac8379b9ef4c512ead4f3f33a83d035505b3f8a5",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "548",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 56878.0,
+          "to_m": 56878.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 56878.0,
+          "to_m": 56919.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 56919.0,
+          "to_m": 56919.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 56919.0,
+          "to_m": 57383.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 57383.0,
+          "to_m": 57383.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 57383.0,
+          "to_m": 57421.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 57421.0,
+          "to_m": 57421.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "5a87e09007cafc46013bb34738b84537bc473a70946023756cda0a3cc69f1587",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "543",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 55412.0,
+          "to_m": 55412.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 55412.0,
+          "to_m": 55427.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 55427.0,
+          "to_m": 55427.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "627f92b9eac15adf9b3313b24665bd8a17710dfa49b87d53fde6ff657b9035ba",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "UT",
+      "tension_length": "583",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 63603.0,
+          "to_m": 63603.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 63603.0,
+          "to_m": 64094.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64094.0,
+          "to_m": 64094.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64094.0,
+          "to_m": 64163.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64163.0,
+          "to_m": 64163.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "689f8948e5c33cb4b522c9eb90a339c50f0d5db1267e99b8dc97b38a42089476",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "541",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 54956.0,
+          "to_m": 54956.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 54956.0,
+          "to_m": 55259.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 55259.0,
+          "to_m": 55259.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 55259.0,
+          "to_m": 55275.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 55275.0,
+          "to_m": 55275.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 55275.0,
+          "to_m": 55413.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 55413.0,
+          "to_m": 55413.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 55413.0,
+          "to_m": 55429.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 55429.0,
+          "to_m": 55429.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 55429.0,
+          "to_m": 55956.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 55956.0,
+          "to_m": 55956.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 55956.0,
+          "to_m": 56012.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 56012.0,
+          "to_m": 56012.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "791dfaa29bf93bab83c5f910fe538c1476cbb07fa980051e852c3828aafe6a4c",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "563",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 60282.0,
+          "to_m": 60282.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 60282.0,
+          "to_m": 60357.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 60357.0,
+          "to_m": 60357.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 60357.0,
+          "to_m": 61016.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61016.0,
+          "to_m": 61016.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61016.0,
+          "to_m": 61086.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61086.0,
+          "to_m": 61086.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "7fb71c77449ce1b6adae017760d15c1c95c4fe0b4fcfe033a6d652dd5ed75c9b",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "554",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 58071.0,
+          "to_m": 58071.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 58071.0,
+          "to_m": 58146.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 58146.0,
+          "to_m": 58146.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 58146.0,
+          "to_m": 59374.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59374.0,
+          "to_m": 59374.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59374.0,
+          "to_m": 59431.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59431.0,
+          "to_m": 59431.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59431.0,
+          "to_m": 59448.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59448.0,
+          "to_m": 59448.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "82b1a492845bdfd9357b9bf0bf0a89457f6934fbe1779cf766aa52d5531d6f97",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "UT",
+      "tension_length": "595",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 65535.0,
+          "to_m": 65535.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 65535.0,
+          "to_m": 66604.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 66604.0,
+          "to_m": 66604.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "82fe3761c99b7fa84f22382ee059fbac4dd360ffdddb2598a8e15454be896505",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "560",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 59672.0,
+          "to_m": 59672.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59672.0,
+          "to_m": 59747.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59747.0,
+          "to_m": 59747.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59747.0,
+          "to_m": 60010.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 60010.0,
+          "to_m": 60010.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 60010.0,
+          "to_m": 60089.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 60089.0,
+          "to_m": 60089.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "85aa67c93fae8c1777a49994e5dd400b24f79bd25638ab27abad82edb27ce6a9",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "562",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 60010.0,
+          "to_m": 60010.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 60010.0,
+          "to_m": 60089.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 60089.0,
+          "to_m": 60089.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 60089.0,
+          "to_m": 60789.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 60789.0,
+          "to_m": 60789.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 60789.0,
+          "to_m": 60853.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 60853.0,
+          "to_m": 60853.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "8ee623fedf2004c9def20253c11ee193693a3710e3385aa2deef5137bd806e0f",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "544",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 55413.0,
+          "to_m": 55413.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 55413.0,
+          "to_m": 55429.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 55429.0,
+          "to_m": 55429.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "93200382cb680258f60d2ba285f36ba73a3f5048b0703d805238da88f258ebdc",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "555",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 59442.0,
+          "to_m": 59442.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59442.0,
+          "to_m": 59484.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59484.0,
+          "to_m": 59484.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59484.0,
+          "to_m": 60282.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 60282.0,
+          "to_m": 60282.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 60282.0,
+          "to_m": 60357.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 60357.0,
+          "to_m": 60357.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "96cc4fe4f18874783e9970bf23319215257e6ec87194c5648baaba4b6af36aea",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "156",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 59397.0,
+          "to_m": 59397.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59397.0,
+          "to_m": 59423.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59423.0,
+          "to_m": 59423.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59423.0,
+          "to_m": 59442.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59442.0,
+          "to_m": 59442.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59442.0,
+          "to_m": 59484.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59484.0,
+          "to_m": 59484.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "9b8ab973771fc28670355ac849e0c207c321627d6d23a55c9434ed5ef43ed344",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "547",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 56888.0,
+          "to_m": 56888.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 56888.0,
+          "to_m": 56927.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 56927.0,
+          "to_m": 56927.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 56927.0,
+          "to_m": 57379.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 57379.0,
+          "to_m": 57379.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 57379.0,
+          "to_m": 57416.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 57416.0,
+          "to_m": 57416.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "a140740a6ae6fd33e1856586f71d9d1cba3b73bfba19bd639757baa9823a5a8e",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "570",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 61902.0,
+          "to_m": 61902.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 61902.0,
+          "to_m": 61973.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 61973.0,
+          "to_m": 61973.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 61973.0,
+          "to_m": 62406.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 62406.0,
+          "to_m": 62406.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 62406.0,
+          "to_m": 62476.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 62476.0,
+          "to_m": 62476.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "a3ea12c279f10cc52323f3a710983c71303002b39e33e7c0fd5311b022086c8a",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "575",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 62401.0,
+          "to_m": 62401.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 62401.0,
+          "to_m": 62471.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 62471.0,
+          "to_m": 62471.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 62471.0,
+          "to_m": 63026.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 63026.0,
+          "to_m": 63026.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 63026.0,
+          "to_m": 63109.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 63109.0,
+          "to_m": 63109.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "aabf62081ebe85ac4ad5c91523f13fac68f1b592a58ef5de30c672cf98890d8d",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "569",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 61311.0,
+          "to_m": 61311.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61311.0,
+          "to_m": 61408.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61408.0,
+          "to_m": 61408.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61408.0,
+          "to_m": 61885.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61885.0,
+          "to_m": 61885.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 61885.0,
+          "to_m": 61947.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 61947.0,
+          "to_m": 61947.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "b288a343c4abc93722e6483feb2a6496183eb99d7782c45c833674baeda42efe",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "549",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 57379.0,
+          "to_m": 57379.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 57379.0,
+          "to_m": 57416.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 57416.0,
+          "to_m": 57416.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 57416.0,
+          "to_m": 57467.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 57467.0,
+          "to_m": 57467.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 57467.0,
+          "to_m": 57530.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 57530.0,
+          "to_m": 57530.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "bf1a202889150322735318c2576075afe37c2dddcb86bc78ca183934ec24545d",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "558",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 59597.0,
+          "to_m": 59597.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59597.0,
+          "to_m": 59665.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59665.0,
+          "to_m": 59665.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59665.0,
+          "to_m": 59672.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59672.0,
+          "to_m": 59672.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59672.0,
+          "to_m": 59747.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59747.0,
+          "to_m": 59747.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "d32b6ab8b6ffff88e2fd0e0b18c96b197eecb713461896cf99ce8ef7ede1c77e",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "568",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 61373.0,
+          "to_m": 61373.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 61373.0,
+          "to_m": 61453.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 61453.0,
+          "to_m": 61453.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 61453.0,
+          "to_m": 61902.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 61902.0,
+          "to_m": 61902.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 61902.0,
+          "to_m": 61973.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 61973.0,
+          "to_m": 61973.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "d6a1eb940008608920cab21742b1161545a833ffb718239dfc6dd3c04913010f",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "544",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 55260.0,
+          "to_m": 55260.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 55260.0,
+          "to_m": 55274.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 55274.0,
+          "to_m": 55274.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "dd049f08be89d8a8e520eff4f705e07e695d30a8f6c20a9bd3acc43cdaae5d91",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "576",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 63023.0,
+          "to_m": 63023.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 63023.0,
+          "to_m": 63105.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 63105.0,
+          "to_m": 63105.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 63105.0,
+          "to_m": 64256.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 64256.0,
+          "to_m": 64256.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 64256.0,
+          "to_m": 64327.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 64327.0,
+          "to_m": 64327.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "e008396ee60363bd9e416fd3e2b35d1ec6614594f12525089bbe7e447d9b44c0",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "551",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 57467.0,
+          "to_m": 57467.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 57467.0,
+          "to_m": 57530.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 57530.0,
+          "to_m": 57530.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 57530.0,
+          "to_m": 58093.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 58093.0,
+          "to_m": 58093.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 58093.0,
+          "to_m": 58168.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 58168.0,
+          "to_m": 58168.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "e0a0c0ea4b6d140bb97aadfc7cf46ea532ae95ab3393484dad6aff69c53d1264",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "UT",
+      "tension_length": "585",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 64094.0,
+          "to_m": 64094.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64094.0,
+          "to_m": 64163.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64163.0,
+          "to_m": 64163.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64163.0,
+          "to_m": 64623.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64623.0,
+          "to_m": 64623.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64623.0,
+          "to_m": 64693.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64693.0,
+          "to_m": 64693.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "e4108b83581a8860e8ce3515862f2983f8b2ba45d058556f2f291202164b2bc2",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "556",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 59431.0,
+          "to_m": 59431.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59431.0,
+          "to_m": 59448.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59448.0,
+          "to_m": 59448.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59448.0,
+          "to_m": 59450.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59450.0,
+          "to_m": 59450.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59450.0,
+          "to_m": 59597.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59597.0,
+          "to_m": 59597.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 59597.0,
+          "to_m": 59665.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 59665.0,
+          "to_m": 59665.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "ebad304f47efd2545d20dd0f2ac6eb01a65f351c207e14d87ed8309b721d4260",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "579",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 63302.0,
+          "to_m": 63302.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 63302.0,
+          "to_m": 63372.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 63372.0,
+          "to_m": 63372.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 63372.0,
+          "to_m": 64501.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64501.0,
+          "to_m": 64501.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64501.0,
+          "to_m": 64561.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64561.0,
+          "to_m": 64561.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "f0c51509d460d7767c3247ab57e78ba77ff8ce39a5cce9d30375471ec6c1280e",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "542",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 54948.0,
+          "to_m": 54948.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 54948.0,
+          "to_m": 55260.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 55260.0,
+          "to_m": 55260.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 55260.0,
+          "to_m": 55274.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 55274.0,
+          "to_m": 55274.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 55274.0,
+          "to_m": 55412.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 55412.0,
+          "to_m": 55412.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 55412.0,
+          "to_m": 55427.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 55427.0,
+          "to_m": 55427.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 55427.0,
+          "to_m": 55960.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 55960.0,
+          "to_m": 55960.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 55960.0,
+          "to_m": 56017.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 56017.0,
+          "to_m": 56017.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "f18358dcaf9936a5096cdab659c3a6b226d03051bda4d93bbfbb1615194fe7b1",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "TKS",
+      "track": "UT",
+      "tension_length": "587",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 64623.0,
+          "to_m": 64623.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64623.0,
+          "to_m": 64693.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 64693.0,
+          "to_m": 64693.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 64693.0,
+          "to_m": 65510.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 65510.0,
+          "to_m": 65510.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "fc1eb134755221866de3e0aece23a92b00fca872479f60697945fa5aa183b37f",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "550",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 57383.0,
+          "to_m": 57383.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 57383.0,
+          "to_m": 57421.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 57421.0,
+          "to_m": 57421.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 57421.0,
+          "to_m": 57447.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 57447.0,
+          "to_m": 57447.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 57447.0,
+          "to_m": 57506.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 57506.0,
+          "to_m": 57506.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "fc29ea3640a0d38a3b0780760c5ef26396359058698d35855684c616089071a1",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "UT",
+      "tension_length": "553",
+      "physical_intervals": [
+        {
+          "track": "UT",
+          "from_m": 58093.0,
+          "to_m": 58093.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 58093.0,
+          "to_m": 58168.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 58168.0,
+          "to_m": 58168.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 58168.0,
+          "to_m": 59349.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59349.0,
+          "to_m": 59349.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59349.0,
+          "to_m": 59374.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59374.0,
+          "to_m": 59374.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59374.0,
+          "to_m": 59397.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59397.0,
+          "to_m": 59397.0,
+          "closed": "both"
+        },
+        {
+          "track": "UT",
+          "from_m": 59397.0,
+          "to_m": 59423.0,
+          "closed": "neither"
+        },
+        {
+          "track": "UT",
+          "from_m": 59423.0,
+          "to_m": 59423.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "fc36b666b2d6f8eec1b35573f0ace75b398fac699d98d3acbd2ca87013948c81",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    },
+    {
+      "line_group": "TKL",
+      "branch": "Mainline",
+      "track": "DT",
+      "tension_length": "546",
+      "physical_intervals": [
+        {
+          "track": "DT",
+          "from_m": 55960.0,
+          "to_m": 55960.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 55960.0,
+          "to_m": 56017.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 56017.0,
+          "to_m": 56017.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 56017.0,
+          "to_m": 56878.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 56878.0,
+          "to_m": 56878.0,
+          "closed": "both"
+        },
+        {
+          "track": "DT",
+          "from_m": 56878.0,
+          "to_m": 56919.0,
+          "closed": "neither"
+        },
+        {
+          "track": "DT",
+          "from_m": 56919.0,
+          "to_m": 56919.0,
+          "closed": "both"
+        }
+      ],
+      "statistics_mode": "report_chainage_median",
+      "geometry_version": "circular-13.2-6.6-120-v1",
+      "model_version": "monthly-exact-chainage-v1",
+      "series_id": "fe3c937dcaa71855d0eac290fff9bc0348e49daa039c6147edc76dab80934a13",
+      "wire_type": "OCS",
+      "metadata_fingerprint": "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3"
+    }
+  ],
+  "metadata_fingerprints": [
+    "89e6372a8672ddd83ed9dd12a44de7af6caf7ebe00df4881327ab937498aaae3",
+    "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+  ],
+  "statistics_mode": "report_chainage_median",
+  "algorithm_version": "monthly-exact-chainage-v1",
+  "diagnostics": [],
+  "can_save": true,
+  "preview_digest": "f71c77ce04afc514b781c86a5d8f746badffaed4838612bc6bd289408215a66d"
+}

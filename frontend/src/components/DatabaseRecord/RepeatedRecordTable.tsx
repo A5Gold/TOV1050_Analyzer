@@ -53,7 +53,6 @@ import {
   GridRowParams,
   GridRenderEditCellParams,
   useGridApiContext,
-  useGridApiRef,
   GridColumnVisibilityModel,
   GridOverlay,
   // BUG 10.9-3: GridRowSelectionModel removed - checkbox selection disabled
@@ -68,6 +67,8 @@ import { useDatabaseStore } from '../../store/useDatabaseStore';
 import { formatDateDisplay, formatDateTimeDisplay } from '../../utils/dateFormatter';
 import { getActionStyle } from '../../utils/actionStyles';
 import { getRowClassName as sharedGetRowClassName, rowStylesSx } from '../../utils/rowStyles';
+import { formatExceptionNumber, isExceptionMeasurementField } from '../../utils/exceptionNumberFormat';
+import { useTableColumns } from '../common/useTableColumns';
 
 // =============================================================================
 // PROPS INTERFACE
@@ -87,8 +88,8 @@ interface RepeatedRecordTableProps {
   pendingIds?: Set<number>;
   /** C2-3 Bug 7: Selected row IDs for row highlighting */
   selectedRowIds?: Set<number>;
-  /** D1 Bug 6: Auto-fit trigger counter */
-  autoFitTrigger?: number;
+  freezeThrough?: string;
+  onFreezeThroughChange?: (field: string) => void;
 }
 
 // =============================================================================
@@ -255,9 +256,9 @@ const RepeatedRecordTable: React.FC<RepeatedRecordTableProps> = ({
   onColumnVisibilityChange,
   pendingIds,
   selectedRowIds,
-  autoFitTrigger,
+  freezeThrough,
+  onFreezeThroughChange,
 }) => {
-  const apiRef = useGridApiRef();
   const { 
     deleteRepeatedRecord, 
     // Feature-002: Batch save functions
@@ -331,17 +332,6 @@ const RepeatedRecordTable: React.FC<RepeatedRecordTableProps> = ({
     setSelectedIds(new Set());
     onSelectionChange?.(new Set());
   }, [data, onSelectionChange]);
-
-  /** D1 Bug 6: Auto-fit columns when trigger changes */
-  useEffect(() => {
-    if (autoFitTrigger && autoFitTrigger > 0) {
-      try {
-        apiRef.current?.autosizeColumns({ includeHeaders: true, includeOutliers: true });
-      } catch (e) {
-        // DataGrid may not be ready
-      }
-    }
-  }, [autoFitTrigger, apiRef]);
 
   // =========================================================================
   // HANDLERS
@@ -600,15 +590,12 @@ const RepeatedRecordTable: React.FC<RepeatedRecordTableProps> = ({
     },
     {
       ...repeatedRecordBaseColumns.find((column) => column.field === 'from_m')!,
-      valueFormatter: (value: number) => value?.toFixed(2) ?? '-',
     },
     {
       ...repeatedRecordBaseColumns.find((column) => column.field === 'to_m')!,
-      valueFormatter: (value: number) => value?.toFixed(2) ?? '-',
     },
     {
       ...repeatedRecordBaseColumns.find((column) => column.field === 'length')!,
-      valueFormatter: (value: number) => value?.toFixed(2) ?? '-',
     },
     {
       field: 'exception_type',
@@ -620,14 +607,12 @@ const RepeatedRecordTable: React.FC<RepeatedRecordTableProps> = ({
       headerName: 'MaxValue',
       width: 90,
       type: 'number',
-      valueFormatter: (value: number) => value?.toFixed(2) ?? '-',
     },
     {
       field: 'max_location',
       headerName: 'MaxLocation',
       width: 100,
       type: 'number',
-      valueFormatter: (value: number) => value?.toFixed(2) ?? '-',
     },
     {
       field: 'overlap',
@@ -939,6 +924,10 @@ const RepeatedRecordTable: React.FC<RepeatedRecordTableProps> = ({
   // Ensure data is always a valid array to prevent DataGrid v8 crashes
   // =========================================================================
   const safeData = useMemo(() => ensureArray(data), [data]);
+  const formattedColumns = useMemo(() => columns.map(column =>
+    isExceptionMeasurementField(column.field) ? { ...column, valueFormatter: formatExceptionNumber } : column
+  ), [columns]);
+  const tableColumns = useTableColumns(formattedColumns, columnVisibility, safeData, loading, freezeThrough, onFreezeThroughChange, onColumnVisibilityChange);
   
   // BUG 10.9-3: Selection-related state removed to prevent MUI DataGrid v8 crashes
 
@@ -985,16 +974,17 @@ const RepeatedRecordTable: React.FC<RepeatedRecordTableProps> = ({
         position: 'relative',
       }}
     >
+      <Box sx={{ p: 0.75, flexShrink: 0 }}>{tableColumns.controls}</Box>
       <DataGrid
-        apiRef={apiRef}
+        apiRef={tableColumns.apiRef}
         rows={safeData}
-        columns={columns}
+        columns={formattedColumns}
         columnGroupingModel={columnGroupingModel}
         columnVisibilityModel={columnVisibility}
-        onColumnVisibilityModelChange={onColumnVisibilityChange}
+        disableColumnSelector
         loading={loading}
-        autosizeOnMount
-        autosizeOptions={{ includeHeaders: true, includeOutliers: true }}
+        onColumnWidthChange={tableColumns.onColumnWidthChange}
+        onResize={tableColumns.onResize}
         // BUG 10.6-1 FIX: Use custom footer to avoid GridFooter v8 crash
         slots={{ 
           loadingOverlay: RepeatedRecordLoadingOverlay,
@@ -1022,10 +1012,10 @@ const RepeatedRecordTable: React.FC<RepeatedRecordTableProps> = ({
         })}
         sx={{
           border: 'none',
-          height: '100%',
           flex: 1,
           minHeight: 0,
           ...rowStylesSx,
+          ...tableColumns.frozenStyles,
           '& .MuiDataGrid-main': {
             overflow: 'hidden',
           },
@@ -1110,13 +1100,13 @@ const RepeatedRecordTable: React.FC<RepeatedRecordTableProps> = ({
                 </Typography>
                 {/* Feature-005: repeat_count removed */}
                 <Typography variant="body2">
-                  <strong>From:</strong> {selectedRecord.from_m?.toFixed(2)} m
+                  <strong>From:</strong> {formatExceptionNumber(selectedRecord.from_m)} m
                 </Typography>
                 <Typography variant="body2">
-                  <strong>To:</strong> {selectedRecord.to_m?.toFixed(2)} m
+                  <strong>To:</strong> {formatExceptionNumber(selectedRecord.to_m)} m
                 </Typography>
                 <Typography variant="body2">
-                  <strong>Max Value:</strong> {selectedRecord.max_value?.toFixed(2) || '-'}
+                  <strong>Max Value:</strong> {formatExceptionNumber(selectedRecord.max_value) || '-'}
                 </Typography>
                 <Typography variant="body2">
                   <strong>Reoccurrence ID:</strong> {selectedRecord.reoccurrence_id || '-'}

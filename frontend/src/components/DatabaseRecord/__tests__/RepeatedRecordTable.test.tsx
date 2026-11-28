@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { vi } from 'vitest';
 import * as RepeatedModule from '../RepeatedRecordTable';
@@ -77,6 +77,22 @@ describe('RepeatedRecordTable', () => {
     expect(trackColumn.width).toBeLessThanOrEqual(80);
     expect(sectionColumn.width).toBeLessThanOrEqual(100);
     expect(fromMColumn.width).toBeLessThanOrEqual(90);
+  });
+
+  test('stages column visibility and applies the selection once', () => {
+    const onColumnVisibilityChange = vi.fn();
+    render(<RepeatedRecordTable data={[]} loading={false}
+      columnVisibility={{ track: false }} onColumnVisibilityChange={onColumnVisibilityChange} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show/Hide Columns' }));
+    const dialog = screen.getByRole('dialog');
+    const options = within(dialog);
+    expect(options.getByRole('checkbox', { name: 'Track', exact: true })).not.toBeChecked();
+    fireEvent.click(options.getByRole('checkbox', { name: 'Track', exact: true }));
+    fireEvent.click(options.getByRole('checkbox', { name: 'Section', exact: true }));
+    expect(onColumnVisibilityChange).not.toHaveBeenCalled();
+    fireEvent.click(options.getByRole('button', { name: 'OK' }));
+    expect(onColumnVisibilityChange).toHaveBeenCalledExactlyOnceWith({ track: true, section: false });
   });
 
   // =========================================================================

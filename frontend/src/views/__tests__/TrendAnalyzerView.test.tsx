@@ -39,6 +39,22 @@ describe('TrendAnalyzerView', () => {
     });
   });
 
+  test('keeps the Wire Wear L2 workflow notice above the optional analysis controls', () => {
+    useTrendStore.setState({
+      tabs: [makeTab({ uploadedFiles: [new File(['a'], 'history.xlsx')] })],
+    });
+    render(<TrendAnalyzerView />);
+
+    const notice = screen.getByText('Wire Wear L2 現採 Keep monitoring');
+    expect(notice).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Analyze' })).toBeEnabled();
+
+    const configuration = screen.getByRole('button', { name: 'Trend Analyzer input configuration' });
+    fireEvent.click(configuration);
+    expect(configuration).toHaveAttribute('aria-expanded', 'false');
+    expect(notice).toBeVisible();
+  });
+
   test('shows a dedicated empty-result success message after analysis completes with zero results', () => {
     useTrendStore.setState({
       tabs: [

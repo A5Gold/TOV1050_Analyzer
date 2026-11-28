@@ -332,13 +332,105 @@ class MetadataManager:
         df = self._load_sheet('threshold')
         return self._normalize_thresholds(df)
 
+    def get_location_specific_low_height(
+        self, line: str, track: str, chainages: pd.Series
+    ) -> pd.Series:
+        """Return LS Low Height L1 overrides aligned to ``chainages``.
+
+        Workbooks created before the optional sheet was introduced continue to
+        use their class thresholds without modification.
+        """
+        result = pd.Series(np.nan, index=chainages.index, dtype=float)
+        if 'Location Specific Low Height' in self._cache:
+            frame = self._cache['Location Specific Low Height']
+        else:
+            try:
+                with pd.ExcelFile(self.config_path) as workbook:
+                    if 'Location Specific Low Height' not in workbook.sheet_names:
+                        self._cache['Location Specific Low Height'] = pd.DataFrame(
+                            columns=['Line', 'Track', 'StartM', 'EndM', 'Low Height L1']
+                        )
+                        return result
+                    frame = pd.read_excel(workbook, sheet_name='Location Specific Low Height')
+                    frame.columns = frame.columns.astype(str).str.strip()
+                    required = {'Line', 'Track', 'FromM', 'ToM', 'Low Height L1'}
+                    missing = required.difference(frame.columns)
+                    if missing:
+                        raise ValueError(f"missing columns {sorted(missing)}")
+
+                    frame = frame[list(required)].copy()
+                    missing_values = frame[['Line', 'Track', 'FromM', 'ToM', 'Low Height L1']].isna().any(axis=1)
+                    frame['Line'] = frame['Line'].astype(str).str.strip().str.upper()
+                    frame['Track'] = frame['Track'].astype(str).str.strip().str.upper()
+                    for column in ('FromM', 'ToM', 'Low Height L1'):
+                        frame[column] = pd.to_numeric(frame[column], errors='coerce')
+                    invalid = missing_values
+                    invalid |= frame['Line'].astype(str).str.strip().eq('')
+                    invalid |= ~frame['Track'].isin({'UT', 'DT'})
+                    invalid |= ~frame['Low Height L1'].isin({3870, 3875, 3880, 3882, 3890})
+                    invalid |= ~np.isfinite(frame[['FromM', 'ToM', 'Low Height L1']]).all(axis=1)
+                    invalid |= frame['FromM'] > frame['ToM']
+                    if invalid.any():
+                        rows = (frame.index[invalid] + 2).tolist()
+                        raise ValueError(f"invalid Location Specific Low Height rows {rows}")
+
+                    frame['StartM'] = frame[['FromM', 'ToM']].min(axis=1)
+                    frame['EndM'] = frame[['FromM', 'ToM']].max(axis=1)
+                    merged_rows = []
+                    for (row_line, row_track), group in frame.groupby(['Line', 'Track'], sort=False):
+                        group = group.sort_values(['StartM', 'EndM'])
+                        current = None
+                        for _, row in group.iterrows():
+                            if current is not None and row['StartM'] <= current['EndM'] and row['Low Height L1'] != current['Low Height L1']:
+                                raise ValueError(
+                                    f"conflicting LS Low Height overlap at {row_line} {row_track} "
+                                    f"rows {current['Rows']} and {row.name + 2}"
+                                )
+                            if current is not None and row['StartM'] <= current['EndM'] and row['Low Height L1'] == current['Low Height L1']:
+                                current['EndM'] = max(current['EndM'], row['EndM'])
+                                current['Rows'].append(row.name + 2)
+                                continue
+                            if current is not None:
+                                merged_rows.append(current)
+                            current = {
+                                'Line': row_line, 'Track': row_track,
+                                'StartM': row['StartM'], 'EndM': row['EndM'],
+                                'Low Height L1': row['Low Height L1'], 'Rows': [row.name + 2],
+                            }
+                        if current is not None:
+                            merged_rows.append(current)
+                    frame = pd.DataFrame(
+                        merged_rows,
+                        columns=['Line', 'Track', 'StartM', 'EndM', 'Low Height L1', 'Rows'],
+                    )
+                    self._cache['Location Specific Low Height'] = frame
+            except ValueError:
+                raise
+            except Exception as exc:
+                raise ValueError(f"Failed to load Location Specific Low Height from {self.config_path}: {exc}") from exc
+        normalized_track = str(track).upper()
+        normalized_track = 'UT' if 'UP' in normalized_track or normalized_track == 'UT' else 'DT'
+        selected = frame[(frame['Line'] == str(line).upper()) & (frame['Track'] == normalized_track)]
+        if selected.empty:
+            return result
+
+        values = pd.to_numeric(chainages, errors='coerce').to_numpy(dtype=float)
+        starts = selected['StartM'].to_numpy(dtype=float)
+        ends = selected['EndM'].to_numpy(dtype=float)
+        thresholds = selected['Low Height L1'].to_numpy(dtype=float)
+        positions = np.searchsorted(starts, values, side='right') - 1
+        valid = (positions >= 0) & (values <= ends[np.maximum(positions, 0)])
+        result.iloc[np.flatnonzero(valid)] = thresholds[positions[valid]]
+        return result
+
     def _normalize_thresholds(self, df: pd.DataFrame) -> pd.DataFrame:
         """
         Adapts legacy Long Format (Excel) to Wide Format (Detector).
         """
+        source = str(getattr(self, "config_path", "<in-memory metadata>"))
         # 1. Check if already wide (has 'Low Height L1' column)
         if 'Low Height L1' in df.columns or any(column in df for column in STAGGER_LEVELS):
-            return normalize_stagger_thresholds(df, source=str(self.config_path))
+            return normalize_stagger_thresholds(df, source=source)
             
         # 2. Pivot Long to Wide
         grouped = {}
@@ -397,7 +489,7 @@ class MetadataManager:
                         previous = grouped[key][col_name]
                         if not math.isclose(abs(float(previous)), abs(float(val)), rel_tol=0, abs_tol=1e-9):
                             raise ValueError(
-                                f"{self.config_path}/threshold row {idx + 2}: conflicting Stagger magnitude "
+                                  f"{source}/threshold row {idx + 2}: conflicting Stagger magnitude "
                                 f"for Class={cls}, Track Type={tt}, {col_name}: {previous} vs {val}"
                             )
                     grouped[key][col_name] = val
@@ -407,7 +499,7 @@ class MetadataManager:
             return df
 
         normalized_df = pd.DataFrame(list(grouped.values()))
-        return normalize_stagger_thresholds(normalized_df, source=str(self.config_path))
+        return normalize_stagger_thresholds(normalized_df, source=source)
 
     # ─── Calculation Module: Tension Length Lookup ─────────────────────────────
 

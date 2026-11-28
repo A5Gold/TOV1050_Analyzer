@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  Alert, Box, Button, Chip, CircularProgress, Collapse, Divider,
+  Alert, AlertTitle, Box, Button, Chip, CircularProgress, Collapse, Divider,
   IconButton, Paper, Stack, Tab, Tabs, Tooltip, Typography
 } from '@mui/material';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
@@ -55,6 +55,10 @@ const TrendAnalyzerView: React.FC = () => {
 
   return (
     <Box sx={scrollablePageSx}>
+      <Alert severity="info" variant="outlined">
+        <AlertTitle>Wire Wear L2 現採 Keep monitoring</AlertTitle>
+        此跟進流程毋須執行趨勢計算。仍可使用下方工具手動分析歷史報表。
+      </Alert>
       {/* Tab bar */}
       <Box sx={{ display: 'flex', alignItems: 'center', borderBottom: 1, borderColor: 'divider' }}>
         <Tabs
@@ -109,7 +113,12 @@ const TrendAnalyzerView: React.FC = () => {
       <Paper sx={{ p: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: panelOpen ? 2 : 0 }}>
           <Typography variant="h6" sx={{ fontWeight: 600 }}>Trend Analyzer</Typography>
-          <IconButton size="small" onClick={() => setPanelOpen(v => !v)}>
+          <IconButton
+            size="small"
+            aria-label="Trend Analyzer input configuration"
+            aria-expanded={panelOpen}
+            onClick={() => setPanelOpen(v => !v)}
+          >
             {panelOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
           </IconButton>
         </Box>

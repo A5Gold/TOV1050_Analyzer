@@ -64,7 +64,7 @@ CONTEXT_ALIASES = {
     "task_no": ("task_no", "task no"),
     "station_start": ("station_start", "st. start", "stn start"),
     "station_end": ("station_end", "st. end", "stn end"),
-    "run_date": ("task_run_date", "task run date", "run_date", "run date"),
+    "run_date": ("task_run_date", "task run date", "run_date", "run date", "date_str"),
 }
 
 

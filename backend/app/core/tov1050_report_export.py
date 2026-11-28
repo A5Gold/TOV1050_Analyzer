@@ -8,14 +8,8 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.cell import WriteOnlyCell
 import pandas as pd
 
-from .exporter import ExcelExporter, report_number_format
+from .exporter import EXCEPTION_NUMBER_FORMAT, REPORT_MEASUREMENT_COLUMNS, ExcelExporter, report_number_format
 from .tov1050_contract import LINE_WORKBOOKS
-
-REPORT_NUMERIC_FORMAT = "0.####"
-REPORT_NUMERIC_COLUMNS = {
-    "Chainage", "stg_max", "stg_min", "height_min", "height_max", "wear_min", "wear_max",
-    *[f"{kind}{index}" for kind in ("height", "wear", "stagger") for index in range(1, 5)],
-}
 
 
 def _excel_value(value):
@@ -27,7 +21,7 @@ def _excel_value(value):
 
 
 def export_tov1050_report(results, chart_df=None, metadata=None, *, chart_statistics_df=None,
-                          output_path=None, progress=None, _numeric_format=REPORT_NUMERIC_FORMAT):
+                          output_path=None, progress=None):
     """Delegate Summary/exception generation, stream ChartData row by row.
 
     This function does not map metadata, aggregate exceptions, or downsample.
@@ -38,7 +32,7 @@ def export_tov1050_report(results, chart_df=None, metadata=None, *, chart_statis
     report_results = {name: value.copy(deep=True) if isinstance(value, pd.DataFrame) else value
                       for name, value in results.items()}
     metadata, boundary_review = ExcelExporter.metadata_export_parts(metadata)
-    small = ExcelExporter.export_report(report_results, chart_df=None, numeric_format=_numeric_format)
+    small = ExcelExporter.export_report(report_results, chart_df=None)
     source = load_workbook(small, read_only=True)
     target = Workbook(write_only=True)
     original_header = source["Summary"]["A1"]
@@ -67,8 +61,8 @@ def export_tov1050_report(results, chart_df=None, metadata=None, *, chart_statis
     def write_frame(title, frame, columns):
         sheet = target.create_sheet(title)
         header(sheet, columns)
-        formatted = [bool(_numeric_format and (column in REPORT_NUMERIC_COLUMNS
-                     or column.endswith(("_min", "_max")))) for column in columns]
+        formatted = [column in REPORT_MEASUREMENT_COLUMNS or column.endswith(("_min", "_max"))
+                     for column in columns]
         total = len(frame)
         if progress:
             progress(f"exporting_{title}", 0, total, "rows")
@@ -80,7 +74,7 @@ def export_tov1050_report(results, chart_df=None, metadata=None, *, chart_statis
                     cells.append(value)
                 else:
                     cell = WriteOnlyCell(sheet, value=value)
-                    cell._style = style(sheet, report_number_format(value, _numeric_format))
+                    cell._style = style(sheet, report_number_format(value, EXCEPTION_NUMBER_FORMAT))
                     cells.append(cell)
             sheet.append(cells)
             if progress and index % 1000 == 0:
@@ -142,11 +136,7 @@ def export_analysis_report(results, chart_df=None, metadata=None, line="", *, ch
                            output_path=None, progress=None):
     if chart_statistics_df is not None or output_path is not None or progress is not None:
         return export_tov1050_report(results, chart_df, metadata, chart_statistics_df=chart_statistics_df,
-                                     output_path=output_path, progress=progress,
-                                     _numeric_format=REPORT_NUMERIC_FORMAT if str(line).strip().upper() in LINE_WORKBOOKS else None)
-    if str(line).strip().upper() in LINE_WORKBOOKS and chart_df is not None and len(chart_df)>50_000:
-        return export_tov1050_report(results,chart_df,metadata)
-    if str(line).strip().upper() in LINE_WORKBOOKS:
-        return ExcelExporter.export_report(results, chart_df=chart_df, metadata=metadata,
-                                           numeric_format=REPORT_NUMERIC_FORMAT)
-    return ExcelExporter.export_report(results,chart_df=chart_df,metadata=metadata)
+                                     output_path=output_path, progress=progress)
+    if str(line).strip().upper() in LINE_WORKBOOKS and chart_df is not None and len(chart_df) > 50_000:
+        return export_tov1050_report(results, chart_df, metadata)
+    return ExcelExporter.export_report(results, chart_df=chart_df, metadata=metadata)

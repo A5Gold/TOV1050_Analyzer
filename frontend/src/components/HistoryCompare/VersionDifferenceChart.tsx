@@ -15,6 +15,7 @@ import {
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { AlignedComparison, AlignedMetricResult } from '../../types/api';
+import { formatExceptionNumber } from '../../utils/exceptionNumberFormat';
 
 type Metric = 'height' | 'stagger' | 'wear';
 type AxisRange = [number, number];
@@ -34,8 +35,8 @@ interface VersionDifferenceChartProps {
   sessionId: string;
 }
 
-const formatNumber = (value: number | null | undefined, digits = 2) => (
-  value == null || !Number.isFinite(value) ? 'Unavailable' : value.toFixed(digits)
+const formatNumber = (value: number | null | undefined) => (
+  value == null || !Number.isFinite(value) ? 'Unavailable' : formatExceptionNumber(value)
 );
 
 const metricLabel = (metric: Metric) => METRICS.find(item => item.value === metric)?.label ?? metric;
@@ -60,7 +61,7 @@ const buildTraces = (result: AlignedMetricResult, metric: Metric): Plotly.Data[]
         yaxis: cycle.axis,
         connectgaps: false,
         line: { color: cycle.color, width: 1.4, dash: CHANNEL_DASH[index] },
-        hovertemplate: `Chainage %{x:.2f} m<br>${cycle.label}, channel ${index + 1}: %{y}<extra></extra>`,
+        hovertemplate: `Chainage %{x:.3~f} m<br>${cycle.label}, channel ${index + 1}: %{y:.3~f}<extra></extra>`,
       });
     });
   });
@@ -76,7 +77,7 @@ const buildTraces = (result: AlignedMetricResult, metric: Metric): Plotly.Data[]
       yaxis: 'y2',
       connectgaps: false,
       line: { color: CYCLE_COLORS.difference, width: 1.6, dash: CHANNEL_DASH[index] },
-      hovertemplate: `Chainage %{x:.2f} m<br>channel ${index + 1}<br>Latest: %{customdata[0]}<br>Prev 1: %{customdata[1]}<br>Difference: %{y}<extra></extra>`,
+      hovertemplate: `Chainage %{x:.3~f} m<br>channel ${index + 1}<br>Latest: %{customdata[0]:.3~f}<br>Prev 1: %{customdata[1]:.3~f}<br>Difference: %{y:.3~f}<extra></extra>`,
     });
   });
   return traces;
@@ -191,7 +192,7 @@ const VersionDifferenceChart = ({ alignedComparison, loading, error, sessionId }
           {result.status === 'unavailable' && <Alert severity="info" sx={{ mx: 1, mb: 1 }}>{result.reason}</Alert>}
           {result.status === 'ready' && <Grid container spacing={1} sx={{ px: 1, pb: 1 }}>
             <Grid item xs={6} sm={3}><Typography variant="caption" color="text.secondary">Best shift</Typography><Typography variant="body2" fontWeight={600}>{formatNumber(result.shift_m)} m</Typography></Grid>
-            <Grid item xs={6} sm={3}><Typography variant="caption" color="text.secondary">Normalized RMSE</Typography><Typography variant="body2" fontWeight={600}>{formatNumber(result.normalized_rmse, 4)}</Typography></Grid>
+            <Grid item xs={6} sm={3}><Typography variant="caption" color="text.secondary">Normalized RMSE</Typography><Typography variant="body2" fontWeight={600}>{formatNumber(result.normalized_rmse)}</Typography></Grid>
             <Grid item xs={6} sm={3}><Typography variant="caption" color="text.secondary">Valid points</Typography><Typography variant="body2" fontWeight={600}>{result.valid_points.toLocaleString()}</Typography></Grid>
             <Grid item xs={6} sm={3}><Typography variant="caption" color="text.secondary">Overlap length</Typography><Typography variant="body2" fontWeight={600}>{formatNumber(result.overlap_length)} m</Typography></Grid>
           </Grid>}

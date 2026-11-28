@@ -4,6 +4,7 @@ import '@testing-library/jest-dom';
 import { vi } from 'vitest';
 import DatabaseRecordView from '../DatabaseRecordView';
 import { useDatabaseStore } from '../../store/useDatabaseStore';
+import apiClient from '../../api/client';
 import * as XLSX from 'xlsx';
 
 vi.mock('../../components/DatabaseRecord/RepeatedRecordTable', () => ({
@@ -13,13 +14,6 @@ vi.mock('../../components/DatabaseRecord/RepeatedRecordTable', () => ({
 
 vi.mock('../../store/useDatabaseStore', () => ({
   useDatabaseStore: vi.fn(),
-}));
-
-vi.mock('xlsx', () => ({
-  read: vi.fn(),
-  utils: {
-    sheet_to_json: vi.fn(),
-  },
 }));
 
 type StoreState = {
@@ -64,7 +58,9 @@ const createStoreState = (overrides: Partial<StoreState> = {}): StoreState => ({
   repeatedRecordsError: null,
   fetchRepeatedRecords: vi.fn().mockResolvedValue(undefined),
   exportRepeatedRecords: vi.fn().mockResolvedValue(undefined),
-  importRepeatedRecords: vi.fn().mockResolvedValue({ created_count: 1, updated_count: 0 }),
+  importRepeatedRecords: vi.fn().mockResolvedValue({
+    created_count: 1, updated_count: 0, skipped_count: 1, error_count: 0, defaulted_level_count: 1,
+  }),
   setRepeatedFilters: vi.fn(),
   clearRepeatedFilters: vi.fn(),
   fetchDistinctValues: vi.fn().mockResolvedValue([]),
@@ -86,9 +82,6 @@ const createStoreState = (overrides: Partial<StoreState> = {}): StoreState => ({
 
 describe('DatabaseRecordView', () => {
   const mockUseDatabaseStore = useDatabaseStore as unknown as ReturnType<typeof vi.fn>;
-  const mockXlsxRead = XLSX.read as unknown as ReturnType<typeof vi.fn>;
-  const mockSheetToJson = XLSX.utils.sheet_to_json as unknown as ReturnType<typeof vi.fn>;
-
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -104,6 +97,28 @@ describe('DatabaseRecordView', () => {
       expect(storeState.setRepeatedFilters).toHaveBeenCalledWith({ line: 'EAL', date_type: 'saved_at' });
       expect(storeState.fetchRepeatedRecords).toHaveBeenCalledWith({ line: 'EAL', date_type: 'saved_at' });
     });
+  });
+
+  test('previews criteria and submits only the confirmed IDs in one bulk request', async () => {
+    const storeState = createStoreState();
+    mockUseDatabaseStore.mockReturnValue(storeState);
+    Object.assign(useDatabaseStore, { getState: () => ({ ...storeState, repeatedFilters: { line: 'EAL' } }) });
+    const post = vi.spyOn(apiClient, 'post').mockResolvedValueOnce({ data: { record_ids: [6, 12, 18] } })
+      .mockResolvedValueOnce({ data: { deleted_count: 3 } });
+    render(<DatabaseRecordView />);
+    storeState.fetchRepeatedRecords.mockClear();
+    storeState.fetchLineCounts.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Batch Delete', exact: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Preview deletion' }));
+    const confirm = await screen.findByRole('button', { name: 'Confirm Delete 3 Records' });
+    expect(post).toHaveBeenCalledTimes(1);
+    fireEvent.click(confirm);
+    expect(await screen.findByText('Deleted 3 records')).toBeInTheDocument();
+    expect(post).toHaveBeenCalledTimes(2);
+    expect(post).toHaveBeenNthCalledWith(2, '/database/repeated-records/batch-delete', { record_ids: [6, 12, 18] });
+    expect(storeState.fetchRepeatedRecords).toHaveBeenCalledTimes(1);
+    expect(storeState.fetchLineCounts).toHaveBeenCalledTimes(1);
+    post.mockRestore();
   });
 
   test('distinguishes complete total from loaded rows and scopes batch edit to loaded rows', () => {
@@ -133,45 +148,33 @@ describe('DatabaseRecordView', () => {
     );
   });
 
-  test('imports Excel file and calls import API with defaults', async () => {
+  test('imports the master list after auxiliary sheets and keeps each row scope and Excel date', async () => {
     const storeState = createStoreState();
     mockUseDatabaseStore.mockReturnValue(storeState);
-
-    const records = [
-      {
-        exception_id: 'EX-001',
-        line: 'EAL',
-        track: 'UP',
-        date_str: '20250101',
-      },
-    ];
-
-    mockXlsxRead.mockReturnValue({
-      SheetNames: ['Sheet1'],
-      Sheets: { Sheet1: {} },
-    });
-    mockSheetToJson.mockReturnValue(records);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([['Sheet', 'FromM']]), 'TL Boundaries');
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([
+      ['ID', 'Line', 'Track', 'Run Date', 'Last Updated'],
+      ['EX-001', 'TKL', 'DT', 46037, 46037.5],
+      [],
+      ['EX-002', 'TKL', 'UT', '2026/01/16'],
+    ]), 'Follow-up Action Master List');
+    const buffer = XLSX.write(workbook, { type: 'array', bookType: 'xlsx' });
+    const file = new File([buffer], 'records.xlsx');
+    Object.defineProperty(file, 'arrayBuffer', { value: async () => buffer });
 
     const { container } = render(<DatabaseRecordView />);
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [file] } });
 
-    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
-    const file = new File([new Uint8Array([1, 2, 3])], 'records.xlsx', {
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    });
-    Object.defineProperty(file, 'arrayBuffer', {
-      value: vi.fn().mockResolvedValue(new ArrayBuffer(8)),
-    });
-
-    fireEvent.change(fileInput, { target: { files: [file] } });
-
-    await waitFor(() => {
-      expect(storeState.importRepeatedRecords).toHaveBeenCalledWith({
-        records,
-        line: 'EAL',
-        track: 'UP',
-        date_str: '20250101',
-      });
-    });
+    await waitFor(() => expect(storeState.importRepeatedRecords).toHaveBeenCalledWith({
+      master_list: true,
+      records: [
+        { ID: 'EX-001', Line: 'TKL', Track: 'DT', 'Run Date': '2026/01/15', 'Last Updated': '2026/01/15 12:00:00', __excel_row: 2 },
+        { ID: 'EX-002', Line: 'TKL', Track: 'UT', 'Run Date': '2026/01/16', __excel_row: 4 },
+      ],
+    }));
+    expect(await screen.findByText(/1 skipped, 0 errors\. Missing Level defaulted to L3 for 1 new record/)).toBeInTheDocument();
   });
 
   // Bug-002: Filter Reset Tests

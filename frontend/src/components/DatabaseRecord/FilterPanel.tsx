@@ -17,10 +17,9 @@
  * Date: 2026-02-06
  */
 
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, useId } from 'react';
 import {
   Box,
-  Grid,
   FormControl,
   InputLabel,
   Select,
@@ -38,7 +37,7 @@ import FilterListIcon from '@mui/icons-material/FilterList';
 import ClearIcon from '@mui/icons-material/Clear';
 
 import { useDatabaseStore } from '../../store/useDatabaseStore';
-import { DatabaseFilters } from '../../types/api';
+import { DatabaseFilters, SavedRepeatedRecord } from '../../types/api';
 import { formatDateToCompact } from '../../utils/dateFormatter';
 import { lineDefinition, branchOptionsForLine } from '../../config/lineCatalog';
 
@@ -47,25 +46,7 @@ import { lineDefinition, branchOptionsForLine } from '../../config/lineCatalog';
 // =============================================================================
 
 
-const LEVEL_OPTIONS = ['All', 'L1', 'L2', 'L3'] as const;
-const ACTION_OPTIONS = [
-  'Pending',
-  'Keep monitoring',
-  'Calculation',
-  'Verify on site',
-  'Verify by next 1st line PM cycle',
-  'No action required (Overshoot)',
-  'No action required (Verified within 1 year)',
-  'No action required (Overlapping area)',
-] as const;
-const EXCEPTION_TYPE_OPTIONS = [
-  'All',
-  'Low Height',
-  'High Height',
-  'Stagger Left',
-  'Stagger Right',
-  'Wire Wear',
-] as const;
+const DISTINCT_FIELDS = ['track', 'level', 'exception_type', 'action', 'task_no'] as const;
 const DATE_TYPE_OPTIONS = [
   { value: 'saved_at', label: 'Saved Date' },
   { value: 'task_run_date', label: 'Task Run Date' },
@@ -95,6 +76,8 @@ interface FilterPanelProps {
   section: string | null;
   /** Loading state from parent */
   loading: boolean;
+  records: SavedRepeatedRecord[];
+  open: boolean;
 }
 
 interface LocalFilterState {
@@ -203,6 +186,8 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   line,
   section,
   loading,
+  records,
+  open,
 }) => {
   // Store actions
   const {
@@ -217,25 +202,32 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   // =========================================================================
   const [filters, setFilters] = useState<LocalFilterState>(INITIAL_FILTER_STATE);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const filterId = useId();
 
-  // Dynamic dropdown options for Task Number
-  const [taskNumberOptions, setTaskNumberOptions] = useState<string[]>([]);
+  const [distinctValues, setDistinctValues] = useState<Partial<Record<typeof DISTINCT_FIELDS[number], string[]>>>({});
 
   // =========================================================================
   // EFFECTS
   // =========================================================================
 
-  // Fetch Task Number distinct values when line changes
   useEffect(() => {
-    const loadTaskNumbers = async () => {
-      const values = await fetchDistinctValues('task_no', line);
-      setTaskNumberOptions(values);
-    };
-    loadTaskNumbers();
-  }, [line, fetchDistinctValues]);
+    if (!open) return;
+    let active = true;
+    const { section: filterSection, session } = buildApiFilters(INITIAL_FILTER_STATE, line, section);
+    void Promise.all(DISTINCT_FIELDS.map(async field => [
+      field, await fetchDistinctValues(field, line, { section: filterSection, session }),
+    ] as const)).then(results => {
+      if (active) setDistinctValues(previous => {
+        const current = Object.fromEntries(results.filter(([, values]) => values.length));
+        return JSON.stringify(previous) === JSON.stringify(current) ? previous : current;
+      });
+    });
+    return () => { active = false; };
+  }, [open, line, section, records, fetchDistinctValues]);
 
   // Fetch the complete server-side subset whenever line or section changes.
   useEffect(() => {
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     const apiFilters = buildApiFilters(filters, line, section);
     clearRepeatedFilters();
     setRepeatedFilters(apiFilters);
@@ -309,6 +301,13 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   // =========================================================================
 
   const activeFilterCount = useMemo(() => countActiveFilters(filters), [filters]);
+  const optionsFor = (field: typeof DISTINCT_FIELDS[number], current: string, defaults: readonly string[] = []) => {
+    const fromRows = records.map(row => row[field]).filter((value): value is string => typeof value === 'string' && value.trim() !== '');
+    const values = [...(distinctValues[field] ?? []), ...fromRows];
+    return Array.from(new Set([...values, ...defaults, current]))
+      .filter(value => value && value !== 'All')
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  };
 
   // Chainage hint: show when only one value is entered
   const showChainageHint =
@@ -359,101 +358,109 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
       </Box>
 
       <Box>
-        <Grid container spacing={1.5}>
+        <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))' }}>
           {/* Row 1: Track, Level, Exception Type, Task Number */}
-          <Grid item xs={6} sm={4} md={2}>
+          <Box sx={{ minWidth: 0 }}>
             <FormControl fullWidth size="small">
-              <InputLabel>Track</InputLabel>
+              <InputLabel id={filterId + '-track'}>Track</InputLabel>
               <Select
+                labelId={filterId + '-track'}
                 value={filters.track}
                 label="Track"
                 onChange={(e) => handleFilterChange('track', e.target.value)}
               >
-                {['All', ...(lineDefinition(line)?.directions ?? [])].map((opt) => (
+                {['All', ...optionsFor('track', filters.track, [
+                  ...(lineDefinition(line)?.directions ?? []),
+                  ...(line === 'EAL' ? ['S1'] : []),
+                ])].map((opt) => (
                   <MenuItem key={opt} value={opt}>
                     {opt}
                   </MenuItem>
                 ))}
               </Select>
             </FormControl>
-          </Grid>
+          </Box>
 
-          <Grid item xs={6} sm={4} md={2}>
+          <Box sx={{ minWidth: 0 }}>
             <FormControl fullWidth size="small">
-              <InputLabel>Level</InputLabel>
+              <InputLabel id={filterId + '-level'}>Level</InputLabel>
               <Select
+                labelId={filterId + '-level'}
                 value={filters.level}
                 label="Level"
                 onChange={(e) => handleFilterChange('level', e.target.value)}
               >
-                {LEVEL_OPTIONS.map((opt) => (
+                {['All', ...optionsFor('level', filters.level)].map((opt) => (
                   <MenuItem key={opt} value={opt}>
                     {opt}
                   </MenuItem>
                 ))}
               </Select>
             </FormControl>
-          </Grid>
+          </Box>
 
-          <Grid item xs={6} sm={4} md={2}>
+          <Box sx={{ minWidth: 0 }}>
             <FormControl fullWidth size="small">
-              <InputLabel>Exception Type</InputLabel>
+              <InputLabel id={filterId + '-exception-type'}>Exception Type</InputLabel>
               <Select
+                labelId={filterId + '-exception-type'}
                 value={filters.exception_type}
                 label="Exception Type"
                 onChange={(e) => handleFilterChange('exception_type', e.target.value)}
               >
-                {EXCEPTION_TYPE_OPTIONS.map((opt) => (
+                {['All', ...optionsFor('exception_type', filters.exception_type)].map((opt) => (
                   <MenuItem key={opt} value={opt}>
                     {opt}
                   </MenuItem>
                 ))}
               </Select>
             </FormControl>
-          </Grid>
+          </Box>
 
           {/* Task Number: Dynamic dropdown from API */}
-          <Grid item xs={6} sm={4} md={2}>
+          <Box sx={{ minWidth: 0 }}>
             <FormControl fullWidth size="small">
-              <InputLabel>Task Number</InputLabel>
+              <InputLabel id={filterId + '-task-number'}>Task Number</InputLabel>
               <Select
+                labelId={filterId + '-task-number'}
                 value={filters.task_number}
                 label="Task Number"
                 onChange={(e) => handleFilterChange('task_number', e.target.value)}
                 renderValue={(selected) => selected || 'All'}
               >
                 <MenuItem value="">All</MenuItem>
-                {taskNumberOptions.map((opt) => (
+                {optionsFor('task_no', filters.task_number).map((opt) => (
                   <MenuItem key={opt} value={opt}>
                     {opt}
                   </MenuItem>
                 ))}
               </Select>
             </FormControl>
-          </Grid>
+          </Box>
 
           {/* Action Filter */}
-          <Grid item xs={6} sm={4} md={2}>
+          <Box sx={{ minWidth: 0 }}>
             <FormControl fullWidth size="small">
-              <InputLabel>Action</InputLabel>
+              <InputLabel id={filterId + '-action'}>Action</InputLabel>
               <Select
+                labelId={filterId + '-action'}
                 value={filters.action}
                 label="Action"
                 onChange={(e) => handleFilterChange('action', e.target.value)}
                 renderValue={(selected) => selected || 'All'}
               >
                 <MenuItem value="">All</MenuItem>
-                {ACTION_OPTIONS.map((opt) => (
+                {optionsFor('action', filters.action).map((opt) => (
                   <MenuItem key={opt} value={opt}>
                     {opt}
                   </MenuItem>
                 ))}
               </Select>
             </FormControl>
-          </Grid>
+          </Box>
 
           {/* Row 2: Date Toggle + Date From + Date To */}
-          <Grid item xs={12} sm={4} md={2}>
+          <Box sx={{ minWidth: 0 }}>
             <ToggleButtonGroup
               value={filters.date_type}
               exclusive
@@ -474,9 +481,9 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
                 </ToggleButton>
               ))}
             </ToggleButtonGroup>
-          </Grid>
+          </Box>
 
-          <Grid item xs={6} sm={4} md={2}>
+          <Box sx={{ minWidth: 0 }}>
             <TextField
               fullWidth
               size="small"
@@ -488,9 +495,9 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
               value={filters.date_from}
               onChange={(e) => handleFilterChange('date_from', e.target.value)}
             />
-          </Grid>
+          </Box>
 
-          <Grid item xs={6} sm={4} md={2}>
+          <Box sx={{ minWidth: 0 }}>
             <TextField
               fullWidth
               size="small"
@@ -502,10 +509,10 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
               value={filters.date_to}
               onChange={(e) => handleFilterChange('date_to', e.target.value)}
             />
-          </Grid>
+          </Box>
 
           {/* Row 3: Chainage From + Chainage To */}
-          <Grid item xs={6} sm={4} md={2}>
+          <Box sx={{ minWidth: 0 }}>
             <TextField
               fullWidth
               size="small"
@@ -517,9 +524,9 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
               onChange={(e) => handleFilterChange('chainage_from', e.target.value)}
               placeholder="e.g. 1000"
             />
-          </Grid>
+          </Box>
 
-          <Grid item xs={6} sm={4} md={2}>
+          <Box sx={{ minWidth: 0 }}>
             <TextField
               fullWidth
               size="small"
@@ -535,8 +542,8 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
                 sx: { fontSize: '0.65rem', mt: 0.25 },
               }}
             />
-          </Grid>
-        </Grid>
+          </Box>
+        </Box>
       </Box>
     </Box>
   );

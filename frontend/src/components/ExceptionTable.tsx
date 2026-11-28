@@ -7,6 +7,7 @@ import {
 } from '@mui/material';
 import FilterListOffIcon from '@mui/icons-material/FilterListOff';
 import { AnalysisResponse, ExceptionRecord } from '../types/api';
+import { formatExceptionNumber, isExceptionMeasurementField } from '../utils/exceptionNumberFormat';
 
 import { safetyColors } from '../theme/AppTheme';
 import { alpha } from '@mui/material/styles';
@@ -85,7 +86,7 @@ const ExceptionTable = ({ result, taskRunData }: ExceptionTableProps) => {
     const status = peakEvidence(row)[statusKey];
     if (status && status !== 'matched') return {
       label: evidenceStatuses[status] || '資料待確認',
-      reason: `峰值位置 ${row.maxLocation} m：${evidenceStatuses[status] || status}。報表欄位沿用例外範圍內首個非空值。`,
+      reason: `峰值位置 ${formatExceptionNumber(row.maxLocation)} m：${evidenceStatuses[status] || status}。報表欄位沿用例外範圍內首個非空值。`,
     };
     const capability = result?.metadata_capabilities?.capabilities[enrichmentCapabilities[field]];
     return capability?.status === 'unavailable'
@@ -367,8 +368,8 @@ const ExceptionTable = ({ result, taskRunData }: ExceptionTableProps) => {
                           // Original logic for row data
                           const value = (row as any)[column.id];
                           displayValue = value;
-                          if (typeof value === 'number') {
-                            displayValue = value.toFixed(2);
+                          if (typeof value === 'number' || isExceptionMeasurementField(column.id)) {
+                            displayValue = formatExceptionNumber(value);
                           }
                         }
                         
@@ -403,16 +404,16 @@ const ExceptionTable = ({ result, taskRunData }: ExceptionTableProps) => {
         <DialogContent dividers>
           <Typography paragraph>正式欄位只使用核准區間，並沿用例外範圍內首個非空值。下列 Bracket 觀察及候選配對只供參考，未套用至報表。</Typography>
           {evidenceRow && <>
-            <Typography paragraph>例外 {evidenceRow.FromM}–{evidenceRow.ToM} m；峰值 {evidenceRow.maxLocation} m。</Typography>
+            <Typography paragraph>例外 {formatExceptionNumber(evidenceRow.FromM)}–{formatExceptionNumber(evidenceRow.ToM)} m；峰值 {formatExceptionNumber(evidenceRow.maxLocation)} m。</Typography>
             {(['tl_status', 'overlap_status', 'landmark_status'] as const).map((key, i) =>
               <Typography key={key}>{['TL', 'Overlap', 'Landmark'][i]} 峰值位置狀態：{evidenceStatuses[peakEvidence(evidenceRow)[key] || ''] || '未有核准區間'}</Typography>)}
             <Typography variant="body2" sx={{ my: 2 }}>以下列出觀察範圍與例外前後 100 m 相交的 TL；觀察範圍不代表實體邊界，也不能據此推斷 Overlap。</Typography>
             {(result.metadata_capabilities?.boundary_review || []).filter(review =>
               review.observed_from_m <= evidenceRow.ToM + 100 && review.observed_to_m >= evidenceRow.FromM - 100
             ).map(review => <Box key={review.tension_length} sx={{ borderTop: 1, borderColor: 'divider', py: 1 }}>
-              <Typography fontWeight="bold">{review.tension_length}：{review.point_count} 個觀察點，{review.observed_from_m}–{review.observed_to_m} m</Typography>
-              <Typography variant="body2">已知終端：{review.known_boundaries.map(b => `${b.bracket} @ ${b.chainage_m} m (${b.wire_role})`).join('；') || '未有終端標記'}</Typography>
-              <Typography variant="body2">候選：{review.candidate ? `${review.candidate.from_m}–${review.candidate.to_m} m（待核准）` : '未能配對 Contact 兩端'}</Typography>
+              <Typography fontWeight="bold">{review.tension_length}：{review.point_count} 個觀察點，{formatExceptionNumber(review.observed_from_m)}–{formatExceptionNumber(review.observed_to_m)} m</Typography>
+              <Typography variant="body2">已知終端：{review.known_boundaries.map(b => `${b.bracket} @ ${formatExceptionNumber(b.chainage_m)} m (${b.wire_role})`).join('；') || '未有終端標記'}</Typography>
+              <Typography variant="body2">候選：{review.candidate ? `${formatExceptionNumber(review.candidate.from_m)}–${formatExceptionNumber(review.candidate.to_m)} m（待核准）` : '未能配對 Contact 兩端'}</Typography>
               <Typography variant="body2">缺口：{review.gaps.map(gap => gapLabels[gap] || gap).join('；') || '配對、連續範圍及完整性待核准'}</Typography>
               <details><summary>來源列</summary><Typography variant="body2">{review.source_rows.map(r => `${r.sheet} 第 ${r.excel_row} 列 ← ${r.source_sheet || '未提供來源工作表'} ${r.source_excel_row || ''}`).join('；')}</Typography></details>
             </Box>)}

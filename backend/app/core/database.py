@@ -1512,8 +1512,11 @@ def _build_repeated_record_predicates(
             clauses.append(f"({_REPEATED_RECORD_SECTION_SQL}) = ?")
             params.append(context.branch.lower())
     if filters.get('track'):
-        direction = normalize_direction(filters['track'])
-        aliases = ('UP', 'UT', 'U') if direction == 'UP' else ('DOWN', 'DN', 'DT', 'D')
+        if str(filters['track']).strip().upper() == 'S1':
+            aliases = ('S1',)
+        else:
+            direction = normalize_direction(filters['track'])
+            aliases = ('UP', 'UT', 'U') if direction == 'UP' else ('DOWN', 'DN', 'DT', 'D')
         clauses.append(f"UPPER(TRIM(track)) IN ({','.join('?' for _ in aliases)})")
         params.extend(aliases)
     if filters.get('session'):
@@ -1679,6 +1682,29 @@ def delete_repeated_record(conn: sqlite3.Connection, record_id: int) -> bool:
         (record_id,)
     )
     return cursor.rowcount > 0
+
+
+def get_repeated_record_ids(conn: sqlite3.Connection, filters: Dict[str, Any]) -> List[int]:
+    """Return the exact matching IDs across all pages for deletion preview."""
+    where, params = _build_repeated_record_predicates(filters)
+    return [row[0] for row in conn.execute(
+        f"SELECT record_id FROM saved_repeated_exceptions {where} ORDER BY record_id", params
+    )]
+
+
+def delete_repeated_records(conn: sqlite3.Connection, record_ids: List[int]) -> int:
+    """Delete explicit IDs within the caller's transaction, or raise to roll it back."""
+    ids = sorted(set(record_ids))
+    count = 0
+    for start in range(0, len(ids), 900):
+        batch = ids[start:start + 900]
+        placeholders = ','.join('?' for _ in batch)
+        count += conn.execute(
+            f"DELETE FROM saved_repeated_exceptions WHERE record_id IN ({placeholders})", batch
+        ).rowcount
+    if count != len(ids):
+        raise LookupError("One or more records no longer exist. Preview the deletion again.")
+    return count
 
 
 def _format_date_for_export(value: Optional[str]) -> str:
@@ -2292,8 +2318,10 @@ def import_repeated_records_from_data(
     records: List[Dict[str, Any]],
     line: str,
     track: str,
-    date_str: str
-    ,session: str = 'Mainline'
+    date_str: str,
+    session: str = 'Mainline',
+    *,
+    master_list: bool = False,
 ) -> Dict[str, int]:
     """
     Import repeated exception records from parsed Excel data.
@@ -2323,6 +2351,7 @@ def import_repeated_records_from_data(
     skipped_count = 0
     error_count = 0
 
+    defaulted_level_count = 0
     for rec in records:
         try:
             # Normalize display headers → snake_case + clean NaN
@@ -2350,6 +2379,18 @@ def import_repeated_records_from_data(
             """, (exc_id, rec_line, rec_track, rec_session, rec_date, rec_date_alt))
 
             existing = cursor.fetchone()
+
+            if master_list:
+                level = str(rec.get('level') or '').strip()
+                if level and level not in {'L1', 'L2', 'L3'}:
+                    raise ValueError(f"Excel 第 {rec['__excel_row']} 列：無效 Level {level}")
+                if not existing:
+                    if not level:
+                        defaulted_level_count += 1
+                    rec['level'] = level or 'L3'
+                    for field in ('exception_type', 'from_m', 'to_m'):
+                        if rec.get(field) in (None, ''):
+                            raise ValueError(f"Excel 第 {rec['__excel_row']} 列：缺少 {field}")
 
             if existing:
                 record_id = existing['record_id']
@@ -2405,8 +2446,9 @@ def import_repeated_records_from_data(
                         action, check_date, checked_by, check_result, remarks,
                         verify_deadline, verify_date, verify_result, verified_by,
                         adjust_deadline, adjust_date, adjust_result, adjusted_by,
-                        line, track, session, date_str
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        line, track, session, date_str,
+                        task_run_date, task_no, station_start, station_end
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
                     exc_id,
                     rec.get('exception_type', ''),
@@ -2444,10 +2486,18 @@ def import_repeated_records_from_data(
                     rec_track,
                     rec_session,
                     rec_date,
+                    rec.get('task_run_date'),
+                    rec.get('task_no'),
+                    rec.get('station_start'),
+                    rec.get('station_end'),
                 ))
                 created_count += 1
 
         except sqlite3.Error as e:
+            if master_list:
+                if isinstance(e, (sqlite3.IntegrityError, sqlite3.ProgrammingError)):
+                    raise ValueError(f"Excel 第 {rec['__excel_row']} 列：{e}") from e
+                raise
             logger.error(f"Failed to import record {rec.get('exception_id', 'unknown')}: {e}")
             error_count += 1
 
@@ -2460,6 +2510,7 @@ def import_repeated_records_from_data(
         'created_count': created_count,
         'updated_count': updated_count,
         'skipped_count': skipped_count,
+        'defaulted_level_count': defaulted_level_count,
         'error_count': error_count,
     }
 
@@ -2481,6 +2532,8 @@ def get_distinct_values(
     conn: sqlite3.Connection,
     field: str,
     line: str = None,
+    section: Optional[str] = None,
+    session: Optional[str] = None,
 ) -> List[str]:
     """
     Get distinct non-null values for a field from saved_repeated_exceptions.
@@ -2497,15 +2550,14 @@ def get_distinct_values(
     if field not in ALLOWED_DISTINCT_FIELDS:
         return []
 
-    query = f"SELECT DISTINCT {field} FROM saved_repeated_exceptions WHERE {field} IS NOT NULL AND {field} != ''"
-    params: List[Any] = []
-
-    if line:
-        query += " AND line = ?"
-        params.append(line)
-
-    query += f" ORDER BY {field} ASC"
-
+    where, params = _build_repeated_record_predicates({
+        'line': line, 'section': section, 'session': session,
+    })
+    query = f"""
+        SELECT DISTINCT {field} FROM saved_repeated_exceptions
+        {where} AND {field} IS NOT NULL AND TRIM({field}) != ''
+        ORDER BY {field} COLLATE NOCASE
+    """
     cursor = conn.execute(query, params)
     return [str(row[0]) for row in cursor.fetchall()]
 

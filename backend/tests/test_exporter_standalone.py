@@ -48,7 +48,7 @@ def test_export_history_compare():
         'id': [1],
         'FromM': [100],
         'ToM': [200],
-        'length': [100],
+        'length': [100.1234567],
         'exception type': ['Height'],
         'maxValue': [5.1],
         'maxLocation': [150],
@@ -77,6 +77,19 @@ def test_export_history_compare():
     # We check the last row which should have our data
     val = df_read[('EXCEPTION', 'ID')].iloc[-1]
     assert val == 1
+
+    from openpyxl import load_workbook
+    with io.BytesIO(output.getvalue()) as raw:
+        book = load_workbook(raw)
+        try:
+            sheet = book["Summary"]
+            length_col = next(cell.column for cell in sheet[2] if cell.value == "Length")
+            length_cell = sheet.cell(row=sheet.max_row, column=length_col)
+            assert length_cell.value == 100.1234567
+            assert length_cell.data_type == "n"
+            assert length_cell.number_format == "0.###"
+        finally:
+            book.close()
     
     print("PASS")
 

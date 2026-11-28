@@ -116,7 +116,7 @@ function TabPanel(props: TabPanelProps) {
     >
       {value === index && (
         <Box sx={{ 
-          pt: 2, 
+          pt: 1,
           height: 'auto',
           minHeight: 0,
           display: 'flex', 
@@ -339,13 +339,15 @@ const LineTabPanel: React.FC<LineTabPanelProps> = ({
 
       {/* Phase 10.10-C / Phase 11 Issue 3: FilterPanel per line tab (independent filter state) */}
       {/* key={selectedLine} ensures each line gets its own FilterPanel instance */}
-      <Collapse in={filterOpen} unmountOnExit={false}>
-        <Paper sx={{ mb: 1, flexShrink: 0 }}>
+      <Collapse in={filterOpen} unmountOnExit={false} sx={{ flexShrink: 0, minWidth: 0 }}>
+        <Paper sx={{ mb: 1 }}>
           <FilterPanel
             key={selectedLine}
             line={selectedLine}
             section={selectedSection}
             loading={loading}
+            records={filteredRecords}
+            open={filterOpen}
           />
         </Paper>
       </Collapse>

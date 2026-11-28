@@ -29,6 +29,9 @@ export interface AnalysisSession {
   track: string;
   dateStr: string;
   analysisMode?: AnalysisMode;
+  reportReview?: boolean;
+  reportUpload?: { processed: number; total?: number };
+  configCollapsed?: boolean;
   
   // Optional fields for custom file naming
   taskNo?: string;
@@ -79,6 +82,16 @@ export interface CompareSession {
   loading: boolean;
   error: string | null;
   
+  // Review state belongs to the result that produced the rows and proposal versions.
+  pendingChanges?: Map<string, Record<string, any>>;
+  selectedRowIds?: Set<string>;
+  pendingReviewProposals?: Array<Record<string, any>>;
+  approvedReviewProposals?: Array<Record<string, any>>;
+  check1YearSummary?: Record<string, number>;
+  checking1Year?: boolean;
+  columnVisibilityModel?: Record<string, boolean>;
+  freezeThrough?: string;
+
   // View State
   tabIndex: number; // For internal "Summary" vs "Previous" tabs
 }

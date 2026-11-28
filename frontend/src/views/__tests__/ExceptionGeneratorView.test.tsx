@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { vi } from 'vitest';
 import apiClient from '../../api/client';
@@ -147,7 +147,7 @@ test('median export sends revision and mode without a sampled chart payload', as
   vi.mocked(apiClient.post).mockResolvedValueOnce({ data: { ...ready, kind: 'export' } });
   vi.mocked(apiClient.get).mockRejectedValueOnce(new Error('Download interrupted'));
   render(<ExceptionGeneratorView />);
-  fireEvent.click(screen.getByRole('button', { name: '匯出例外報表' }));
+  fireEvent.click(screen.getByRole('button', { name: '匯出告警報表' }));
   await waitFor(() => expect(apiClient.post).toHaveBeenCalledWith('/export/report/jobs', {
     client_session_id: 'tab-a', analysis_revision: 'revision-a', chart_data_mode: 'chainage_median',
   }, { timeout: 30_000 }));
@@ -166,9 +166,9 @@ test('raw overview disables report export and can return to median analysis', as
   vi.mocked(apiClient.post).mockResolvedValueOnce({ data: ready });
   vi.mocked(apiClient.get).mockResolvedValueOnce({ data: { ...result, analysis_mode: 'median' } });
   render(<ExceptionGeneratorView />);
-  expect(screen.getByRole('button', { name: '匯出例外報表' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: '匯出告警報表' })).toBeDisabled();
   expect(screen.getByRole('button', { name: /Table/ })).toBeDisabled();
-  fireEvent.click(screen.getByRole('button', { name: '返回例外分析' }));
+  fireEvent.click(screen.getByRole('button', { name: '返回告警分析' }));
   await waitFor(() => expect(apiClient.post).toHaveBeenCalledWith('/analysis/jobs', expect.objectContaining({
     analysis_mode: 'median', chart_data_mode: 'chainage_median',
   }), { timeout: 30_000 }));
@@ -187,21 +187,84 @@ test('offers original data overview at import with explicit raw mode', async () 
   }), { timeout: 30_000 }));
 });
 
+test('opens an Excel review in a separate tab without regenerating the report', async () => {
+  vi.clearAllMocks();
+  useAnalysisStore.getState().resetAnalysisSessions();
+  useAnalysisStore.getState().addAnalysisSession(createSession('raw-workspace'));
+  vi.mocked(apiClient.post).mockResolvedValueOnce({ data: { ...ready, kind: 'report_review' } });
+  vi.mocked(apiClient.get).mockResolvedValueOnce({
+    data: {
+      ...result, report_review_job_id: ready.job_id,
+      report_diagnostics: ['已使用報表門檻'],
+      params: { file_path: 'inspection.xlsx', date_str: '20261128', line: 'KTL', track: 'DT',
+        section: 'Mainline', task_no: 'D1', station_start: 'TIK', station_end: 'WHA' },
+    },
+  });
+  render(<ExceptionGeneratorView />);
+  fireEvent.change(screen.getByLabelText('Excel Exception Report'), {
+    target: { files: [new File(['workbook'], 'inspection.xlsx')] },
+  });
+  expect(await screen.findByTestId('chart-component')).toBeInTheDocument();
+  expect(screen.getByText('20261128 · KTL · DT · Mainline · D1 · TIK → WHA')).toBeInTheDocument();
+  expect(screen.getByText('已使用報表門檻')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '原始資料概覽' })).not.toBeInTheDocument();
+  expect(apiClient.post).toHaveBeenCalledTimes(1);
+  expect(apiClient.post).toHaveBeenCalledWith('/analyze/report-review/jobs', expect.any(FormData),
+    expect.objectContaining({ params: { client_session_id: useAnalysisStore.getState().activeAnalysisTabId },
+      timeout: 120_000 }));
+  fireEvent.click(screen.getByRole('button', { name: 'Table' }));
+  expect(screen.getByTestId('exception-table')).toBeInTheDocument();
+  expect(useAnalysisStore.getState().analysisSessions).toHaveLength(2);
+});
+
+test('shows Excel progress during upload and while reading the report', async () => {
+  vi.mocked(apiClient.post).mockReset();
+  vi.mocked(apiClient.get).mockReset();
+  useAnalysisStore.getState().resetAnalysisSessions();
+  let acceptUpload!: (response: unknown) => void;
+  vi.mocked(apiClient.post).mockImplementationOnce(() => new Promise(resolve => { acceptUpload = resolve; }));
+  render(<ExceptionGeneratorView />);
+  fireEvent.change(screen.getByLabelText('Excel Exception Report'), {
+    target: { files: [new File(['workbook'], 'inspection.xlsx')] },
+  });
+  expect(screen.getByRole('progressbar', { name: '上傳 Excel 報表' })).not.toHaveAttribute('aria-valuenow');
+  act(() => vi.mocked(apiClient.post).mock.calls[0][2]?.onUploadProgress?.({ loaded: 25, total: 100, bytes: 25 }));
+  expect(screen.getByRole('progressbar', { name: '上傳 Excel 報表' })).toHaveAttribute('aria-valuenow', '25');
+  await act(async () => acceptUpload({ data: {
+    ...ready, kind: 'report_review', status: 'running', stage: 'reading_report', processed: 2500, unit: 'rows',
+  } }));
+  expect(screen.getByRole('progressbar', { name: '讀取 Excel 報表' })).not.toHaveAttribute('aria-valuenow');
+  expect(screen.getByText(/已處理 2,500 rows/)).toBeInTheDocument();
+});
+
+test('collapses and expands configuration without clearing fields', () => {
+  useAnalysisStore.getState().resetAnalysisSessions();
+  render(<ExceptionGeneratorView />);
+  fireEvent.change(screen.getByLabelText('Task Number (Optional)'), { target: { value: 'TASK-1' } });
+  fireEvent.click(screen.getByRole('button', { name: '收合' }));
+  expect(screen.queryByRole('heading', { name: 'Input Configuration' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '展開 Input Configuration' }));
+  expect(screen.getByLabelText('Task Number (Optional)')).toHaveValue('TASK-1');
+});
+
 test('selects distinct TOV640 runs sharing a task code and sends legacy direction', async () => {
   vi.clearAllMocks();
   useAnalysisStore.getState().resetAnalysisSessions();
   useAnalysisStore.getState().addAnalysisSession(createSession('legacy-run'));
   render(<ExceptionGeneratorView />);
-  const quick = screen.getByRole('combobox', { name: 'Quick select run (TOV640 / TOV1050)' });
-  fireEvent.change(quick, { target: { value: 'EAL' } });
-  fireEvent.keyDown(quick, { key: 'ArrowDown' });
-  fireEvent.click(await screen.findByRole('option', { name: 'EAL · U2 · UT · Mainline · FOT → TAP' }));
+  const quick = within(screen.getByRole('table', { name: 'Quick select run' }));
+  const click = (name: string) => fireEvent.click(quick.getByRole('button', { name, exact: true }));
+  click('TOV640');
+  click('EAL');
+  click('UP');
+  click('Mainline');
+  click('U2');
+  click('套用 FOT → TAP');
   expect(useAnalysisStore.getState().analysisSessions[0]).toMatchObject({
     line: 'EAL', taskNo: 'U2', track: 'UP', section: 'Mainline', stationStart: 'FOT', stationEnd: 'TAP',
   });
-  fireEvent.change(quick, { target: { value: 'RAC U' } });
-  fireEvent.keyDown(quick, { key: 'ArrowDown' });
-  fireEvent.click(await screen.findByRole('option', { name: 'EAL · RAC U · UT · RAC · RAC → RAC' }));
+  click('RAC');
+  click('套用 RAC → RAC');
   expect(useAnalysisStore.getState().analysisSessions[0]).toMatchObject({
     line: 'EAL', taskNo: 'RAC U', track: 'UP', section: 'RAC', stationStart: 'RAC', stationEnd: 'RAC',
   });
@@ -214,17 +277,37 @@ test('selects distinct TOV640 runs sharing a task code and sends legacy directio
   }), { timeout: 30_000 }));
 }, 15000);
 
-test('shows unsupported SIL suggestions disabled without making them analysis options', async () => {
+test('offers EAL siding within Track and retains the supported LOW S1 request context', () => {
+  vi.clearAllMocks();
+  useAnalysisStore.getState().resetAnalysisSessions();
+  useAnalysisStore.getState().addAnalysisSession(createSession('siding-run'));
+  render(<ExceptionGeneratorView />);
+  const quick = within(screen.getByRole('table', { name: 'Quick select run' }));
+  fireEvent.click(quick.getByRole('button', { name: 'TOV640' }));
+  fireEvent.click(quick.getByRole('button', { name: 'EAL' }));
+  fireEvent.click(quick.getByRole('button', { name: 'S1' }));
+  expect(quick.getByRole('button', { name: 'LOW S1' })).toHaveAttribute('aria-pressed', 'true');
+  expect(useAnalysisStore.getState().analysisSessions[0].line).toBe('TWL');
+  fireEvent.click(quick.getByRole('button', { name: '套用 LOW → LOW' }));
+  expect(useAnalysisStore.getState().analysisSessions[0]).toMatchObject({
+    line: 'EAL', track: 'UP', section: 'LOW S1', taskNo: 'S1', stationStart: 'LOW', stationEnd: 'LOW',
+  });
+});
+
+test('supports a TOV1050 TKS run and keeps unsupported SIL disabled', () => {
   vi.clearAllMocks();
   useAnalysisStore.getState().resetAnalysisSessions();
   useAnalysisStore.getState().addAnalysisSession(createSession('unsupported-run'));
   render(<ExceptionGeneratorView />);
-  const quick = screen.getByRole('combobox', { name: 'Quick select run (TOV640 / TOV1050)' });
-  fireEvent.change(quick, { target: { value: 'SIL' } });
-  fireEvent.keyDown(quick, { key: 'ArrowDown' });
-  const unsupported = await screen.findAllByRole('option', { name: /^SIL ·/ });
-  expect(unsupported).toHaveLength(2);
-  expect(unsupported.every(option => option.getAttribute('aria-disabled') === 'true')).toBe(true);
-  expect(useAnalysisStore.getState().analysisSessions[0].line).toBe('TWL');
+  const quick = within(screen.getByRole('table', { name: 'Quick select run' }));
+  fireEvent.click(quick.getByRole('button', { name: 'TOV1050' }));
+  expect(quick.getByRole('button', { name: 'SIL（未支援）' })).toBeDisabled();
+  fireEvent.click(quick.getByRole('button', { name: 'TKL' }));
+  fireEvent.click(quick.getByRole('button', { name: 'UP' }));
+  fireEvent.click(quick.getByRole('button', { name: 'TKS' }));
+  fireEvent.click(quick.getByRole('button', { name: '套用 TKO → LHP' }));
+  expect(useAnalysisStore.getState().analysisSessions[0]).toMatchObject({
+    line: 'TKL', track: 'UT', section: 'TKS', taskNo: 'U2', stationStart: 'TKO', stationEnd: 'LHP',
+  });
   expect(apiClient.post).not.toHaveBeenCalled();
 });

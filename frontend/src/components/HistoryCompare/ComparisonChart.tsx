@@ -4,6 +4,7 @@ import Plot from 'react-plotly.js';
 import { Box, Typography, Paper, Button, FormGroup, FormControlLabel, Checkbox, Grid, Chip } from '@mui/material';
 import ClearIcon from '@mui/icons-material/Clear';
 import { ExceptionRecord } from '../../types/api';
+import { formatExceptionNumber } from '../../utils/exceptionNumberFormat';
 
 interface ComparisonChartProps {
   chartData: (Record<string, (number | null)[]> | null)[] | undefined;
@@ -141,7 +142,7 @@ const ComparisonChart = ({ chartData, selectedRow, onClearSelection, sessionId, 
                       dash: dashStyles[subIdx % 4] 
                   },
                   opacity: opacity, // Vary opacity for "Different saturation" feel
-                  hoverinfo: 'y+name'
+                  hovertemplate: '%{y:.3~f}<extra>%{fullData.name}</extra>'
               });
           }
       };
@@ -308,15 +309,15 @@ const ComparisonChart = ({ chartData, selectedRow, onClearSelection, sessionId, 
                     </Grid>
                     <Grid item xs="auto">
                         <Typography variant="caption" color="text.secondary" display="block">MaxValue</Typography>
-                        <Typography variant="body2">{selectedRow.maxValue ?? '-'}</Typography>
+                        <Typography variant="body2">{formatExceptionNumber(selectedRow.maxValue) || '-'}</Typography>
                     </Grid>
                     <Grid item xs="auto">
                         <Typography variant="caption" color="text.secondary" display="block">MaxLocation</Typography>
-                        <Typography variant="body2">{selectedRow.maxLocation ?? '-'}</Typography>
+                        <Typography variant="body2">{formatExceptionNumber(selectedRow.maxLocation) || '-'}</Typography>
                     </Grid>
                     <Grid item xs="auto">
                         <Typography variant="caption" color="text.secondary" display="block">Length</Typography>
-                        <Typography variant="body2">{selectedRow.length ?? '-'}</Typography>
+                        <Typography variant="body2">{formatExceptionNumber(selectedRow.length) || '-'}</Typography>
                     </Grid>
                 </Grid>
             </Paper>

@@ -1048,9 +1048,89 @@ class TestDistinctValuesAPI:
         )
         assert response.status_code == 400
 
+    def test_task_numbers_use_the_same_section_scope_as_repeated_records(self, sectioned_repeated_records):
+        response = self.client.get(
+            "/api/database/repeated-records/distinct-values",
+            params={"field": "task_no", "line": "EAL", "section": "LOW S1"},
+        )
+        records = self.client.get(
+            "/api/database/repeated-records",
+            params={"line": "EAL", "section": "LOW S1"},
+        )
+        assert response.status_code == records.status_code == 200
+        expected = sorted({row["task_no"] for row in records.json()["records"]})
+        assert expected
+        assert response.json()["values"] == expected
+
     def test_get_distinct_values_missing_field_returns_422(self):
         """Should return 422 when field parameter is missing."""
         response = self.client.get(
             "/api/database/repeated-records/distinct-values"
         )
         assert response.status_code == 422
+
+
+def test_batch_delete_previews_full_line_scope_and_deletes_only_confirmed_ids(test_client):
+    from app.core.database import get_database
+
+    def insert(count, line, action, start):
+        with get_database().get_connection() as conn:
+            conn.executemany(
+                """INSERT INTO saved_repeated_exceptions
+                   (exception_id, exception_type, level, from_m, to_m, line, track,
+                    session, section, action, date_str, saved_at)
+                   VALUES (?, 'Low Height', 'L1', 100, 110, ?, 'UP',
+                           'Mainline', 'Mainline', ?, '20261128', '2026-11-28 10:30:00')""",
+                [(f'bulk-{start + index}', line, action) for index in range(count)],
+            )
+
+    insert(1050, 'EAL', 'Pending', 0)
+    insert(1, 'EAL', 'Keep monitoring', 1050)
+    insert(1, 'TML', 'Pending', 1051)
+    endpoint = "/api/database/repeated-records/batch-delete"
+    preview = test_client.post(endpoint + "/preview", json={
+        "line": "EAL", "section": "Mainline", "action": "Pending",
+        "level": "L1", "date_from": "2026-11-28", "date_to": "2026-11-28",
+    })
+    ids = preview.json()["record_ids"]
+    assert len(ids) == 1050
+    insert(1, 'EAL', 'Pending', 1052)
+    stale = test_client.post(endpoint, json={"record_ids": [*ids, max(ids) + 10000]})
+    assert stale.status_code == 409
+    with get_database().get_connection() as conn:
+        assert conn.execute(
+            "SELECT COUNT(*) FROM saved_repeated_exceptions WHERE exception_id LIKE 'bulk-%'"
+        ).fetchone()[0] == 1053
+    deleted = test_client.post(endpoint, json={"record_ids": ids})
+    assert deleted.status_code == 200
+    assert deleted.json() == {"deleted_count": 1050}
+    with get_database().get_connection() as conn:
+        assert [row[0] for row in conn.execute(
+            "SELECT exception_id FROM saved_repeated_exceptions WHERE exception_id LIKE 'bulk-%' ORDER BY record_id"
+        )] == ['bulk-1050', 'bulk-1051', 'bulk-1052']
+
+
+def test_follow_up_export_formats_measurements_without_rounding_stored_values(test_client):
+    from io import BytesIO
+    from openpyxl import load_workbook
+    from app.core.database import get_database
+
+    measurement = 123.4567890123
+    with get_database().get_connection() as conn:
+        conn.execute(
+            """INSERT INTO saved_repeated_exceptions
+               (exception_id, exception_type, level, from_m, to_m, line, track, session, date_str)
+               VALUES ('precision-export', 'Low Height', 'L1', ?, 125, 'EAL', 'UP', 'Mainline', '20261128')""",
+            (measurement,),
+        )
+    response = test_client.get("/api/database/repeated-records/export", params={"line": "EAL"})
+    assert response.status_code == 200
+    with BytesIO(response.content) as content:
+        workbook = load_workbook(content)
+        sheet = workbook.active
+        fields = {cell.value: cell.column for cell in sheet[1]}
+        row = next(row for row in sheet.iter_rows(min_row=2) if row[fields["ID"] - 1].value == "precision-export")
+        assert row[fields["FromM"] - 1].value == measurement
+        assert row[fields["FromM"] - 1].number_format == "0.###"
+        assert row[fields["ToM"] - 1].value == 125
+        workbook.close()

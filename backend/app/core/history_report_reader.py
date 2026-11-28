@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 from .report_context import (ReportContext, ReportContextError, context_values,
-                             load_report_preflight, read_report_context, sheet_records)
+                             load_report_preflight, metadata_values, read_report_context, sheet_records)
 
 
 EXCEPTION_SHEETS = ("Low Height", "High Height", "Wire Wear", "Stagger Left", "Stagger Right")
@@ -27,7 +27,7 @@ CONTEXT_COLUMNS = {name for aliases in (
     ("branch", "session", "legacy_session", "section"),
     ("track", "direction", "source_track"),
     ("task_no", "task no", "station_start", "st. start", "station_end", "st. end"),
-    ("task_run_date", "task run date", "run_date", "run date"),
+    ("task_run_date", "task run date", "run_date", "run date", "date_str"),
 ) for name in aliases}
 _MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 _REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -140,9 +140,10 @@ def iter_chart_rows(path: Path, wanted: set[str] | None = None):
                     sheet_data.clear()
 
 
-def _exception_frame(workbook) -> pd.DataFrame:
+def _exception_frame(workbook, *, prefer_summary=False) -> pd.DataFrame:
     individual = [name for name in EXCEPTION_SHEETS if name in workbook.sheetnames]
-    sheets = individual or (["Summary"] if "Summary" in workbook.sheetnames else [])
+    summary = ["Summary"] if "Summary" in workbook.sheetnames else []
+    sheets = (summary or individual) if prefer_summary else (individual or summary)
     frames = []
     for name in sheets:
         records = list(sheet_records(workbook[name]))
@@ -176,11 +177,16 @@ def _exception_frame(workbook) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
-def read_history_report(path: Path, filename: str, progress=None, *, cache_chart=False, preflight=False) -> HistoryReport:
+def read_history_report(path: Path, filename: str, progress=None, *, cache_chart=False, preflight=False,
+                        prefer_summary=False, on_chart_row=None, report_metadata=None) -> HistoryReport:
     """Validate the complete scope and optionally persist chart signals in a leased numeric cache."""
     workbook = load_report_preflight(path, sheet_names={"Summary", "_Metadata", *EXCEPTION_SHEETS})
     try:
-        exceptions = _exception_frame(workbook)
+        exceptions = _exception_frame(workbook, prefer_summary=prefer_summary)
+        if report_metadata is not None:
+            if not set(workbook.sheetnames).intersection(("Summary", *EXCEPTION_SHEETS)):
+                raise ReportContextError("找不到 Summary 或例外告警工作表。", "INVALID_REPORT_SCHEMA")
+            report_metadata.update(metadata_values(workbook))
         if preflight:
             context = read_report_context(workbook, filename, chart_rows=exceptions.to_dict(orient="records"))
             return HistoryReport(filename, path, context, exceptions, 0, None)
@@ -190,10 +196,14 @@ def read_history_report(path: Path, filename: str, progress=None, *, cache_chart
         minimum, maximum = math.inf, -math.inf
         count = 0
         wanted = CONTEXT_COLUMNS | {name.casefold() for name in (CHART_COLUMNS if cache_chart else ("Chainage",))}
+        if on_chart_row is not None:
+            wanted |= {"class", "track type", "segment_id", "pass_id"}
         cache = path.with_suffix(".chart.bin").open("wb") if cache_chart else None
         def observed_rows():
             try:
                 for row in iter_chart_rows(path, wanted):
+                    if on_chart_row is not None:
+                        on_chart_row(row)
                     if cache is not None:
                         cache.write(struct.pack("<13d", *(float(row[name]) if isinstance(row.get(name), (int, float))
                                                          else math.nan for name in CHART_COLUMNS)))
@@ -229,14 +239,14 @@ def read_history_report(path: Path, filename: str, progress=None, *, cache_chart
 
 
 def read_chart_window(path: Path, from_m: float, to_m: float, *, max_points: int = 5000,
-                      preserve: tuple[float, ...] = ()) -> tuple[dict, dict]:
+                      preserve: tuple[float, ...] = (), progress=None) -> tuple[dict, dict]:
     """Return a bounded min/max envelope for one requested chart viewport."""
     if not (math.isfinite(from_m) and math.isfinite(to_m)):
         raise ValueError("Chart bounds must be finite")
     if from_m > to_m:
         from_m, to_m = to_m, from_m
     wanted = {column.casefold() for column in CHART_COLUMNS}
-    buckets = max(1, (max_points // 2 - 16) // (2 + 2 * (len(CHART_COLUMNS) - 1)))
+    buckets = max(1, (max_points // 2 - len(preserve)) // (2 + 2 * (len(CHART_COLUMNS) - 1)))
     extrema = [dict() for _ in range(buckets)]
     nearest = {value: (math.inf, -1, None) for value in preserve if math.isfinite(value)}
     raw = []
@@ -274,6 +284,8 @@ def read_chart_window(path: Path, from_m: float, to_m: float, *, max_points: int
         item["_gap_counts"] = gap_counts.copy()
         index = count
         count += 1
+        if progress and count % 25000 == 0:
+            progress(count)
         if not over_limit:
             raw.append((index, item))
             if len(raw) > max_points:
@@ -323,6 +335,8 @@ def read_chart_window(path: Path, from_m: float, to_m: float, *, max_points: int
             previous = item
         selected = with_gaps
     payload = {column: [row[column] for _, row in selected] for column in CHART_COLUMNS}
+    if progress:
+        progress(count)
     return payload, {"source_points": count, "returned_points": len(selected),
                      "strategy": "raw" if not over_limit else "min_max_envelope", "from_m": from_m, "to_m": to_m,
                      "target_points": max_points}

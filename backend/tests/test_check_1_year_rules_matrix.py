@@ -45,10 +45,16 @@ def test_height_families_do_not_cross_match():
     assert result["status"] == "unmatched"
 
 
-def test_l3_stagger_without_candidate_keeps_monitoring():
+def test_l3_stagger_without_candidate_remains_pending():
     result = evaluate_recurrence(exception(level="L3"), [], line="EAL", track="UP")
-    assert result["status"] == "keep_monitoring"
-    assert result["exception"]["action"] == "Keep monitoring"
+    assert result["status"] == "unmatched"
+    assert result["exception"]["action"] == "Pending"
+
+
+def test_l3_stagger_with_candidate_still_checks_database():
+    result = evaluate_recurrence(exception(level="L3"), [candidate()], line="EAL", track="UP")
+    assert result["status"] == "auto_verified"
+    assert result["exception"]["reoccurrence_id"] == "old-10"
 
 
 def test_non_pending_is_skipped_and_review_proposal_is_staged():

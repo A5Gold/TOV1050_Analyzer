@@ -5,6 +5,24 @@ import type { AnalysisResponse } from '../../types/api';
 
 afterEach(cleanup);
 
+it('shows exception measurements with up to three decimals without changing source values', () => {
+  const record = {
+    id: 'precision', 'exception type': 'Low Height', level: 'L1',
+    FromM: 1200.1234567, ToM: 1210.4, length: 10.2765433,
+    maxLocation: 1205.9876543, maxValue: -123.45678, 'Threshold Value': 4100,
+    'Tension Length': '0012',
+  };
+  const response = { exceptions: { 'Low Height': [record] } } as unknown as AnalysisResponse;
+
+  render(<ExceptionTable result={response} />);
+
+  const row = within(screen.getByText('precision').closest('tr')!);
+  for (const value of ['1200.123', '1210.4', '10.277', '1205.988', '-123.457', '4100', '0012']) {
+    expect(row.getByText(value)).toBeInTheDocument();
+  }
+  expect(record.length).toBe(10.2765433);
+});
+
 describe('ExceptionTable enrichment data states', () => {
   it('shows position-specific gaps and review evidence without filling a candidate into formal columns', () => {
     const response = {

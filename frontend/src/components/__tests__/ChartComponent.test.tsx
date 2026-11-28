@@ -45,7 +45,7 @@ describe('ChartComponent median/raw detail', () => {
     expect(line).toMatchObject({ mode: 'lines', y: [10, 12], connectgaps: false });
     expect(line.customdata[0]).toEqual([4, 1002, 3, 4]);
     expect(line.customdata.flat().every((value: any) => value != null)).toBe(true);
-    expect(line.hovertemplate).toBe('Chainage: %{x:.4f} m<br>實測值: %{y:.4f} mm<extra></extra>');
+    expect(line.hovertemplate).toBe('Chainage: %{x:.3~f} m<br>實測值: %{y:.3~f} mm<extra></extra>');
     expect(traces.every((trace: any) => trace.xaxis === 'x')).toBe(true);
     expect(mocks.props.layout.xaxis).toMatchObject({ anchor: 'y3' });
     for (const axis of ['yaxis', 'yaxis2', 'yaxis3']) expect(mocks.props.layout[axis].anchor).toBe('x');
@@ -53,7 +53,21 @@ describe('ChartComponent median/raw detail', () => {
     expect(select).not.toHaveBeenCalled();
     act(() => mocks.props.onClick({ points: [{ data: traces.find((t: any) => t.name === 'High Height Dots'), text: 'E1', pointIndex: 0 }] }));
     expect(select).toHaveBeenCalledWith('E1');
-    expect(traces.find((t: any) => t.name === 'High Height Dots').hovertemplate).toBe(line.hovertemplate);
+    expect(traces.find((t: any) => t.name === 'High Height Dots')).toMatchObject({
+      text: ['E1'],
+      hovertemplate: 'Exception ID: %{text}<br>' + line.hovertemplate,
+    });
+  });
+
+  it('uses the default Height range, supports manual zoom, and restores the default on reset', () => {
+    render(<ChartComponent result={result()} selectedExceptionId={null} onSelectException={vi.fn()} sessionId="A" />);
+    expect(mocks.props.layout.yaxis).toMatchObject({ range: [3800, 4200], autorange: false });
+    expect(mocks.props.layout.yaxis2.range).toBeUndefined();
+    expect(mocks.props.layout.yaxis3.range).toBeUndefined();
+    act(() => mocks.props.onRelayout({ 'yaxis.range[0]': 3500, 'yaxis.range[1]': 7200 }));
+    expect(mocks.props.layout.yaxis.range).toEqual([3500, 7200]);
+    act(() => mocks.props.onDoubleClick());
+    expect(mocks.props.layout.yaxis).toMatchObject({ range: [3800, 4200], autorange: false });
   });
 
   it('debounces arbitrary zooms and sends the session/revision and median mode', async () => {

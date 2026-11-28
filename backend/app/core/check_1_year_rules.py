@@ -8,7 +8,6 @@ import hashlib
 import json
 
 ACTION_VERIFIED = "No action required (Verified within 1 year)"
-ACTION_KEEP_MONITORING = "Keep monitoring"
 NO_ACTIONS = {
     ACTION_VERIFIED.casefold(),
     "No action required (Overshoot)".casefold(),
@@ -155,12 +154,7 @@ def evaluate_recurrence(
         if from_m <= location <= to_m:
             eligible.append(candidate)
     if not eligible:
-        status = "keep_monitoring" if identity == "stagger" and level == "L3" else "unmatched"
-        proposed = ACTION_KEEP_MONITORING if status == "keep_monitoring" else None
-        updated = dict(exception)
-        if proposed:
-            updated["action"] = proposed
-        return {"status": status, "reason": None, "exception": updated}
+        return {"status": "unmatched", "reason": None, "exception": dict(exception)}
     target = sorted(eligible, key=_candidate_sort_key, reverse=True)[0]
     target_action = str(_field(target, "action") or "").strip()
     if identity == "stagger" and level == "L3":

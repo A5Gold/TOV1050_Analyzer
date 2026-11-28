@@ -88,7 +88,10 @@ const OperatorGuide: React.FC = () => (
         <Typography variant="h6" component="h3" gutterBottom>中位實測樣本、圖表與資料品質</Typography>
         <GuideFlow steps={measurementFlow} label="雙格式清洗與中位樣本資料流" desktopColumns={4} />
         <Typography variant="body2" sx={{ mt: 2, mb: 2, maxWidth: '76ch' }}>
-          同 Km 群內每個 channel 獨立選取中位實測樣本，不產生兩個樣本的平均值；偶數群的中間兩個樣本取採集較早者。各 channel 可能來自不同來源列，hover 可查來源列、SampleCount 及有效樣本數。圖表與報表使用相同代表資料，不額外濾噪。
+          在 Exception Generator 選「開啟 Excel 例外報表」，可在獨立分頁查看原報表的告警、圖表及門檻。讀取時會顯示上傳與處理進度。舊報表如缺少完整門檻，畫面會說明可用的門檻來源。處理原始檔時，可透過 Quick select run 依系統、路線、方向、區段、任務與車站快速帶入設定。
+        </Typography>
+        <Typography variant="body2" sx={{ mb: 2, maxWidth: '76ch' }}>
+          滑鼠移到告警標記可查看 Exception ID、里程和實測值。Height 圖表初始與重設範圍為 3,800–4,200 mm，可手動縮放查看範圍外的資料。圖表與報表量測值最多顯示三位小數。同 Km 的各量測通道使用獨立選取的中位實測樣本。偶數樣本組取中央兩筆中採集較早者。
         </Typography>
         <TableContainer><Table size="small" aria-label="Exception graph interaction contract">
           <TableHead><TableRow><TableCell>項目</TableCell><TableCell>操作及限制</TableCell></TableRow></TableHead>
@@ -189,6 +192,9 @@ const OperatorGuide: React.FC = () => (
       <Box component="section" id="operator-trend-stagger" sx={sectionSx}>
         <Typography variant="h6" component="h3" gutterBottom>Trend 與 Stagger</Typography>
         <Typography variant="subtitle1" component="h4" fontWeight={700} gutterBottom>Wire Wear L2 Trend</Typography>
+        <Alert severity="info" sx={{ mb: 1.5 }}>
+          Wire Wear L2 的例行跟進使用 Check Keep Monitoring，毋須執行趨勢計算。下列規則適用於手動進行的歷史分析。
+        </Alert>
         <Typography variant="body2" color="text.secondary" sx={{ maxWidth: '76ch', mb: 1.5 }}>
           Trend 只分析最新週期、ACTION 空白的 L2 Wire Wear 候選；Case B 另要求 ID 出現在 n_Repeated。同一主線／分支／方向下，每個日期在對應區間內取 wear_min 最小值，再做線性回歸。結果保留 Track、Section、Task No 及起終站；缺值如實呈現，不將 AEL 改成 EAL。
         </Typography>
@@ -213,6 +219,9 @@ const OperatorGuide: React.FC = () => (
         <Typography variant="h6" component="h3" gutterBottom>保存、匯出與拒絕診斷</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ maxWidth: '76ch', mb: 2 }}>
           Wear cycle 只有在位置已解析、UNKNOWN 為零、conflict 全部接受、preview_digest 與 data_version 仍有效時才可原子保存。保存後的 Excel 與 sync package 使用同一已提交資料。
+        </Typography>
+        <Typography variant="body2" sx={{ maxWidth: '76ch', mb: 2 }}>
+          Database 與 History Compare 會自動調整欄寬。可在 Freeze through column 旁開啟 Show/Hide Columns，勾選多欄後按 OK 一次套用。Database 的 Batch Delete 在頂列，請核對預覽範圍和筆數後再確認。
         </Typography>
         <Stack spacing={3}>
           <StagedChangesVisual />

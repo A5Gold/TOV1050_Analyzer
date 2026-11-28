@@ -7,6 +7,7 @@ import {
 import FilterListIcon from '@mui/icons-material/FilterList';
 import { AnalysisResponse, ExceptionRecord } from '../types/api';
 import { safetyColors } from '../theme/AppTheme';
+import { formatExceptionNumber } from '../utils/exceptionNumberFormat';
 
 const LEVEL_COLORS: Record<string, string> = {
   'L1': safetyColors.l1, 
@@ -77,7 +78,7 @@ const ExceptionList = ({ result, selectedExceptionId, onSelectException }: Excep
       <Box sx={{ p: 2, borderBottom: 1, borderColor: 'divider', bgcolor: 'background.default' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
           <FilterListIcon sx={{ mr: 1, color: 'text.secondary' }} />
-          <Typography variant="h6">Exceptions</Typography>
+            <Typography variant="h6">告警</Typography>
           <Box sx={{ flexGrow: 1 }} />
           <Chip label={`${filteredItems.length} items`} size="small" />
         </Box>
@@ -118,7 +119,7 @@ const ExceptionList = ({ result, selectedExceptionId, onSelectException }: Excep
       <List sx={{ flexGrow: 1, overflow: 'auto', p: 0 }}>
         {filteredItems.length === 0 ? (
           <Box sx={{ p: 3, textAlign: 'center' }}>
-            <Typography variant="body2" color="text.secondary">No exceptions found.</Typography>
+            <Typography variant="body2" color="text.secondary">沒有告警</Typography>
           </Box>
         ) : (
           filteredItems.map((item) => (
@@ -171,10 +172,10 @@ const ExceptionList = ({ result, selectedExceptionId, onSelectException }: Excep
 
                   <Box sx={{ display: 'flex', width: '100%', justifyContent: 'space-between' }}>
                     <Typography variant="body2" color="text.secondary">
-                      Loc: {item.maxLocation.toFixed(2)}m
+                      Loc: {formatExceptionNumber(item.maxLocation)}m
                     </Typography>
                     <Typography variant="body2" color="text.primary" fontWeight="medium">
-                      Val: {item.maxValue.toFixed(2)}
+                      Val: {formatExceptionNumber(item.maxValue)}
                     </Typography>
                   </Box>
                   
@@ -184,18 +185,19 @@ const ExceptionList = ({ result, selectedExceptionId, onSelectException }: Excep
                     </Typography>
                     {item['Tension Length'] && (
                       <Typography variant="caption" color="text.secondary">
-                        TL: {item['Tension Length']}
+                        TL: {typeof item['Tension Length'] === 'number'
+                          ? formatExceptionNumber(item['Tension Length']) : item['Tension Length']}
                       </Typography>
                     )}
                   </Box>
 
                   <Box sx={{ display: 'flex', width: '100%', justifyContent: 'space-between', mt: 0.5 }}>
                      <Typography variant="caption" color="text.secondary">
-                      Len: {item.length.toFixed(2)}m
+                      Len: {formatExceptionNumber(item.length)}m
                     </Typography>
-                    {item['Threshold Value'] && (
+                    {item['Threshold Value'] != null && (
                       <Typography variant="caption" color="text.secondary">
-                        Thresh: {item['Threshold Value']}
+                        Thresh: {formatExceptionNumber(item['Threshold Value'])}
                       </Typography>
                     )}
                   </Box>

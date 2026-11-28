@@ -409,11 +409,16 @@ class ExceptionDetector:
         # Enforce numeric type and use np.nan for missing
         return pd.to_numeric(threshold_series, errors='coerce').fillna(np.nan)
 
-    def _group_consecutive(self, mask_series: pd.Series, df: pd.DataFrame, value_col: str, agg_func: str, section_name: str) -> pd.DataFrame:
+    def _group_consecutive(
+        self, mask_series: pd.Series, df: pd.DataFrame, value_col: str, agg_func: str,
+        section_name: str, additional_boundary: Optional[pd.Series] = None,
+    ) -> pd.DataFrame:
         if not mask_series.any():
             return pd.DataFrame()
 
         boundary = mask_series.ne(mask_series.shift())
+        if additional_boundary is not None:
+            boundary = boundary | additional_boundary.reindex(df.index, fill_value=False)
         # Reduced inputs explicitly identify source/context/pass gaps. Legacy
         # frames without this field keep their established grouping behaviour.
         if 'segment_id' in df:
@@ -523,6 +528,24 @@ class ExceptionDetector:
         l1_series = self._get_vectorized_threshold(df, thresholds, exc_type, f"{exc_type} L1")
         l2_series = self._get_vectorized_threshold(df, thresholds, exc_type, f"{exc_type} L2")
 
+        location_boundary = None
+        if exc_type == 'Low Height' and mode == 'min' and self.meta_mgr is not None and 'Chainage' in df:
+            ls_lookup = getattr(self.meta_mgr, 'get_location_specific_low_height', None)
+            if callable(ls_lookup):
+                location_thresholds = ls_lookup(line, track, df['Chainage'])
+                if isinstance(location_thresholds, pd.Series):
+                    location_thresholds = location_thresholds.reindex(df.index)
+                    location_mask = location_thresholds.notna()
+                    l1_series = l1_series.where(~location_mask, location_thresholds)
+                    l2_series = l2_series.copy()
+                    l2_series.loc[location_mask] = np.nan
+                    previous_location_threshold = location_thresholds.shift()
+                    same_location_threshold = (
+                        location_thresholds.eq(previous_location_threshold)
+                        | (location_thresholds.isna() & previous_location_threshold.isna())
+                    )
+                    location_boundary = ~same_location_threshold.fillna(False)
+
         active_thresholds = pd.concat([l1_series, l2_series], axis=1)
 
         # 2. Determine Gatekeeper
@@ -537,7 +560,9 @@ class ExceptionDetector:
         mask = mask & gatekeeper.notna()
 
         # 3. Grouping
-        result_df = self._group_consecutive(mask, df, agg_col, mode, section_name)
+        result_df = self._group_consecutive(
+            mask, df, agg_col, mode, section_name, additional_boundary=location_boundary,
+        )
         if result_df.empty: return result_df
             
         # 4. Classification Loop (Priority: L1 > L2)
@@ -552,6 +577,15 @@ class ExceptionDetector:
             # Fix: manual lookup also had wrong args
             l1_raw = self._manual_threshold_lookup(thresholds, exc_type, f"{exc_type} L1", cls)
             l2_raw = self._manual_threshold_lookup(thresholds, exc_type, f"{exc_type} L2", cls)
+
+            if exc_type == 'Low Height' and mode == 'min' and self.meta_mgr is not None:
+                ls_lookup = getattr(self.meta_mgr, 'get_location_specific_low_height', None)
+                if callable(ls_lookup):
+                    peak_chainage = pd.Series([row['maxLocation']], index=[idx])
+                    location_thresholds = ls_lookup(line, track, peak_chainage)
+                    if isinstance(location_thresholds, pd.Series) and pd.notna(location_thresholds.iloc[0]):
+                        l1_raw = location_thresholds.iloc[0]
+                        l2_raw = np.nan
             
             # Robust Type Casting (Handle strings in Excel)
             l1_val = pd.to_numeric(l1_raw, errors='coerce') if l1_raw is not None else np.nan

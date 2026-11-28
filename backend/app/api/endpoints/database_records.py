@@ -21,7 +21,7 @@ Date: 2026-01-31
 
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictInt
 from typing import Dict, List, Optional, Any
 import pandas as pd
 import io
@@ -43,13 +43,17 @@ from app.core.database import (
     get_repeated_record_branch_counts,
     update_repeated_record_workflow,
     delete_repeated_record,
+    delete_repeated_records,
+    get_repeated_record_ids,
     export_repeated_records_to_df,
     # New functions (2026-01-31)
     check_1_year_records,
     import_repeated_records_from_data,
 )
 from app.core.check_1_year_rules import evaluate_recurrence, append_recurrence_ids, target_version, parse_date
+from app.core.exporter import ExcelExporter, EXCEPTION_NUMBER_COLUMNS, EXCEPTION_NUMBER_FORMAT
 from app.core.line_registry import normalize_context, normalize_line
+from app.core.master_list_import import resolve_master_list_rows
 from app.core.database import _build_repeated_record_predicates
 
 # Configure logging
@@ -175,10 +179,24 @@ class UpdateRepeatedRecordRequest(BaseModel):
 class ImportRecordsRequest(BaseModel):
     """Request model for importing records from Excel data."""
     records: List[Dict[str, Any]]
-    line: str
-    track: str
+    master_list: bool = False
+    line: str = ''
+    track: str = ''
     session: Optional[str] = None
-    date_str: str
+    date_str: str = ''
+
+
+class BatchDeletePreviewRequest(BaseModel):
+    line: str
+    action: Optional[str] = None
+    level: Optional[str] = None
+    section: Optional[str] = None
+    date_from: Optional[str] = None
+    date_to: Optional[str] = None
+
+
+class BatchDeleteRequest(BaseModel):
+    record_ids: List[StrictInt]
 
 
 class ImportRecordsResponse(BaseModel):
@@ -188,6 +206,8 @@ class ImportRecordsResponse(BaseModel):
     created_count: int
     updated_count: int
     error_count: int
+    skipped_count: int = 0
+    defaulted_level_count: int = 0
 
 
 class Check1YearRequest(BaseModel):
@@ -374,6 +394,8 @@ async def save_repeated_records(request: SaveRepeatedRecordsRequest) -> SaveSucc
 async def get_distinct_field_values(
     field: str = Query(..., description="Field name to get distinct values for"),
     line: Optional[str] = Query(None, description="Optional line filter"),
+    section: Optional[str] = Query(None),
+    session: Optional[str] = Query(None),
 ):
     """
     Get distinct non-null values for a field from saved_repeated_exceptions.
@@ -393,7 +415,7 @@ async def get_distinct_field_values(
     try:
         db = get_database()
         with db.get_connection() as conn:
-            values = get_distinct_values(conn, field, line=line)
+            values = get_distinct_values(conn, field, line=line, section=section, session=session)
 
         return {
             "status": "success",
@@ -695,6 +717,37 @@ async def batch_update_repeated_records(request: BatchUpdateRequest) -> BatchUpd
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@router.post("/database/repeated-records/batch-delete/preview")
+def preview_repeated_record_deletion(request: BatchDeletePreviewRequest):
+    """List matching IDs across all pages so confirmation uses a stable selection."""
+    try:
+        normalize_line(request.line)
+        if request.date_from and request.date_to and request.date_from > request.date_to:
+            raise ValueError("The From date must be on or before the To date.")
+        with get_database().get_connection() as conn:
+            ids = get_repeated_record_ids(conn, {
+                'line': request.line, 'action': request.action, 'level': request.level,
+                'section': request.section, 'date_from': request.date_from, 'date_to': request.date_to,
+                'date_type': 'saved_at',
+            })
+        return {"record_ids": ids}
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.post("/database/repeated-records/batch-delete")
+def batch_delete_repeated_records(request: BatchDeleteRequest):
+    """Delete only the confirmed IDs in one transaction."""
+    if not request.record_ids or any(record_id <= 0 for record_id in request.record_ids):
+        raise HTTPException(status_code=422, detail="Provide at least one valid record ID.")
+    try:
+        with get_database().get_connection() as conn:
+            count = delete_repeated_records(conn, request.record_ids)
+        return {"deleted_count": count}
+    except LookupError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
 @router.delete("/database/repeated-records/{record_id}", response_model=SuccessResponse)
 async def delete_repeated_record_endpoint(record_id: int) -> SuccessResponse:
     """
@@ -776,6 +829,7 @@ async def export_repeated_records(
         # Generate Excel file
         output = io.BytesIO()
         with pd.ExcelWriter(output, engine='openpyxl') as writer:
+            sheet_name = 'Follow-up Action Master List'
             if df.empty:
                 # Create empty DataFrame with headers
                 empty_df = pd.DataFrame(columns=[
@@ -783,9 +837,12 @@ async def export_repeated_records(
                     'from_m', 'to_m', 'action', 'check_date', 'checked_by',
                     'line', 'track', 'date_str', 'saved_at'
                 ])
-                empty_df.to_excel(writer, sheet_name='Follow-up Action Master List', index=False)
+                empty_df.to_excel(writer, sheet_name=sheet_name, index=False)
             else:
-                df.to_excel(writer, sheet_name='Follow-up Action Master List', index=False)
+                df.to_excel(writer, sheet_name=sheet_name, index=False)
+                ExcelExporter._format_measurements(
+                    writer.sheets[sheet_name], EXCEPTION_NUMBER_COLUMNS, EXCEPTION_NUMBER_FORMAT,
+                )
         
         output.seek(0)
         
@@ -837,23 +894,34 @@ async def import_repeated_records(request: ImportRecordsRequest) -> ImportRecord
     - `error_count`: Number of failed records
     """
     try:
-        context, validated_rows = _validate_record_batch(request.line, request.track, request.session, request.records)
-        normalized_session = context.legacy_session
         if not request.records:
             raise HTTPException(
                 status_code=400,
                 detail="No records to import. The records list is empty."
             )
         
+        if request.master_list:
+            if request.track or request.session or request.date_str:
+                raise ValueError('主清單的方向、分支及日期必須逐列提供')
+            validated_rows = resolve_master_list_rows(request.records, request.line)
+            line, track, session = '', '', ''
+        else:
+            if not request.line or not request.track or not request.date_str:
+                raise ValueError('匯入需要路線、方向及量測日期')
+            context, validated_rows = _validate_record_batch(request.line, request.track, request.session, request.records)
+            line, track, session = context.line, context.wire_track, context.legacy_session
         db = get_database()
         with db.get_connection() as conn:
+            if request.master_list:
+                conn.execute('BEGIN IMMEDIATE')
             result = import_repeated_records_from_data(
                 conn=conn,
                 records=validated_rows,
-                line=context.line,
-                track=context.wire_track,
+                line=line,
+                track=track,
                 date_str=request.date_str,
-                session=normalized_session
+                session=session,
+                master_list=request.master_list,
             )
         
         total_processed = result['created_count'] + result['updated_count'] + result['error_count']
@@ -864,7 +932,9 @@ async def import_repeated_records(request: ImportRecordsRequest) -> ImportRecord
             message=f"Imported {total_processed} records: {result['created_count']} created, {result['updated_count']} updated",
             created_count=result['created_count'],
             updated_count=result['updated_count'],
-            error_count=result['error_count']
+            error_count=result['error_count'],
+            skipped_count=result['skipped_count'],
+            defaulted_level_count=result.get('defaulted_level_count', 0),
         )
     
     except HTTPException:
@@ -1019,7 +1089,7 @@ async def check_1_year_record(request: Check1YearRequest) -> Check1YearResponse:
                     proposal["exception_id"] = row.get("id") or row.get("exception_id")
                     proposals.append(proposal)
                 updated_exceptions.append(row)
-        counts = {status: sum(1 for result in results if result["status"] == status) for status in ("auto_verified", "review_required", "keep_monitoring", "unmatched", "skipped")}
+        counts = {status: sum(1 for result in results if result["status"] == status) for status in ("auto_verified", "review_required", "unmatched", "skipped")}
         match_count = counts["auto_verified"] + counts["review_required"]
         
         logger.info(f"Check 1 year: {match_count} matches found for {request.line}/{request.track}")
@@ -1032,7 +1102,6 @@ async def check_1_year_record(request: Check1YearRequest) -> Check1YearResponse:
             checked_count=len(updated_exceptions),
             auto_verified_count=counts["auto_verified"],
             review_required_count=counts["review_required"],
-            keep_monitoring_count=counts["keep_monitoring"],
             unmatched_count=counts["unmatched"],
             skipped_count=counts["skipped"],
             review_proposals=proposals,

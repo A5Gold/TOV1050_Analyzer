@@ -72,6 +72,8 @@ export interface ChartThresholdSegment {
 }
 
 export interface AnalysisResponse {
+  report_review_job_id?: string;
+  report_diagnostics?: string[];
   threshold_segments?: ChartThresholdSegment[];
   chart_domain?: { from_m: number; to_m: number } | null;
   status: string;
@@ -463,17 +465,19 @@ export interface RepeatedRecordsResponse {
 /**
  * Request to import repeated records from Excel data
  */
-export interface ImportRecordsRequest {
-  records: Record<string, any>[];
-  line: string;
-  track: string;
-  date_str: string;
-}
+export type ImportRecordsRequest = {
+  records: Record<string, unknown>[];
+} & (
+  | { master_list: true }
+  | { master_list?: false; line: string; track: string; date_str: string }
+);
 
 /**
  * Response from import operation
  */
 export interface ImportRecordsResponse {
+  skipped_count: number;
+  defaulted_level_count: number;
   status: string;
   message: string;
   created_count: number;

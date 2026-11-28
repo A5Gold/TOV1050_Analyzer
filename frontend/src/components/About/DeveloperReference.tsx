@@ -143,6 +143,9 @@ const DeveloperReference: React.FC<DeveloperReferenceProps> = ({
           ))}</TableBody>
         </Table></TableContainer>
         <Typography variant="body2" sx={{ mt: 2, maxWidth: '76ch' }}>
+          Excel 回看使用獨立 report-review 工作，從工作簿讀取 Summary、ChartData 及已保存的門檻，縮放時從報表快取取樣。表格、圖表提示與 Excel 的小數限制套用在顯示層。
+        </Typography>
+        <Typography variant="body2" sx={{ mt: 1, maxWidth: '76ch' }}>
           分析及報表匯出以 background job 回報 stage/progress；匯出只提交 client_session_id、analysis_revision 及 mode，由後端快照重建完整報表。detail 的有限 range 正規化後與 chart_domain 取交集；UI debounce 250ms、AbortController 與 generation guard 隔離舊回覆。後端數值索引每 revision 準備一次，window cache 有界。Raw 快取過期需重讀完整來源，detail timeout 為 120 秒並提供載入提示與取消；median 維持 30 秒。冷／熱效能須分開量度。
         </Typography>
       </Box>
@@ -150,7 +153,7 @@ const DeveloperReference: React.FC<DeveloperReferenceProps> = ({
       <Box component="section" id="developer-check-1-year" sx={sectionSx}>
         <Typography variant="h6" component="h3" gutterBottom>Check 1 Year API 與 staged contract</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ maxWidth: '76ch', mb: 2 }}>
-          `POST /database/repeated-records/check-1-year` 回傳每列 `check_1_year_status` 與分類 counts：checked、match、auto_verified、review_required、keep_monitoring、unmatched、skipped。counts 總和必須等於 exceptions 數量；Check 階段不寫入 review proposal 的 target。
+          `POST /database/repeated-records/check-1-year` 回傳每列 `check_1_year_status` 與分類計數。結果分為 auto_verified、review_required、unmatched、skipped。Check Keep Monitoring 在比較分頁產生暫存編輯。
         </Typography>
         <TableContainer sx={{ mb: 2 }}>
           <Table size="small" aria-label="Check 1 Year API decision matrix">

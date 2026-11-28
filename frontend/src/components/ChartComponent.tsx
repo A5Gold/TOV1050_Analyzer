@@ -7,6 +7,7 @@ import { AnalysisResponse, ExceptionRecord } from '../types/api';
 import apiClient from '../api/client';
 import { DEFAULT_CHART_PREFERENCES, useAnalysisStore, type ChartMetric, type ChartLevel } from '../store/useAnalysisStore';
 import { hitTestExceptionMarkers, type MarkerHit } from './chartMarkerHitTest';
+import { formatExceptionNumber } from '../utils/exceptionNumberFormat';
 
 const LEVEL_COLORS: Record<string, string> = {
   'L1': '#d32f2f', // Red
@@ -17,7 +18,8 @@ const METRICS: { key: ChartMetric; label: string }[] = [
   { key: 'height', label: 'Height' }, { key: 'stagger', label: 'Stagger' }, { key: 'wear', label: 'Wire Wear' },
 ];
 const LEVELS: ChartLevel[] = ['L1', 'L2', 'L3'];
-const MEASUREMENT_HOVER = 'Chainage: %{x:.4f} m<br>實測值: %{y:.4f} mm<extra></extra>';
+const MEASUREMENT_HOVER = 'Chainage: %{x:.3~f} m<br>實測值: %{y:.3~f} mm<extra></extra>';
+const HEIGHT_OVERVIEW_RANGE = [3800, 4200];
 
 interface ChartComponentProps {
   result: AnalysisResponse | null;
@@ -65,6 +67,7 @@ const ChartComponent = ({ result, selectedExceptionId, onSelectException, sessio
   const showThresholds = preferences.showThresholds;
   const [thresholdAnchor, setThresholdAnchor] = useState<HTMLElement | null>(null);
   const [markerChoices, setMarkerChoices] = useState<{ hits: MarkerHit[]; left: number; top: number; identity: string } | null>(null);
+  const [hoveredMarker, setHoveredMarker] = useState<{ id: string; left: number; top: number; identity: string } | null>(null);
   const [showLegend, setShowLegend] = useState(true);
   const [layoutState, setLayoutState] = useState<Partial<Plotly.Layout>>({});
   const [chartData, setChartData] = useState<AnalysisResponse['chart_data']>({});
@@ -134,8 +137,9 @@ const ChartComponent = ({ result, selectedExceptionId, onSelectException, sessio
     setDetailLoading(false);
     setDetailError(null);
     setDetailCancelled(false);
-    setLayoutState({ xaxis: { autorange: true, anchor: 'y3' },
-      yaxis: { autorange: true, domain: [0.70, 1], anchor: 'x' },
+    setLayoutState({ uirevision: `${identity}:overview:${++focusGeneration.current}`,
+      xaxis: { autorange: true, anchor: 'y3' },
+      yaxis: { autorange: false, range: [...HEIGHT_OVERVIEW_RANGE] },
       yaxis2: { autorange: true, domain: [0.35, 0.65], anchor: 'x' },
       yaxis3: { autorange: true, domain: [0, 0.30], anchor: 'x' } });
     onSelectException(null);
@@ -197,20 +201,26 @@ const ChartComponent = ({ result, selectedExceptionId, onSelectException, sessio
     setDetailCancelled(false);
     const timer = window.setTimeout(() => {
       if (!isCurrent()) return;
-      apiClient.get<DetailResponse>(
-      '/analyze/chart-data',
-      {
+      const reviewId = result.report_review_job_id;
+      const endpoint = reviewId ? `/analyze/report-review/jobs/${reviewId}/chart` : '/analyze/chart-data';
+      const windowParams = {
+        from_m: detailWindow.from,
+        to_m: detailWindow.to,
+        client_session_id: sessionId,
+      };
+      apiClient.get<DetailResponse>(endpoint, {
         signal: controller.signal,
         // Raw cache expiry requires a full source read; measured cold loads
         // exceed 30 seconds. Median detail keeps its normal response budget.
         timeout: isRaw ? 120000 : 30000,
-        params: {
-          from_m: detailWindow?.from,
-          to_m: detailWindow?.to,
+        ...(reviewId && { paramsSerializer: { indexes: null } }),
+        params: reviewId ? { ...windowParams, max_points: 5000,
+          preserve_m: selectedException ? [selectedException.FromM, selectedException.ToM, selectedException.maxLocation] : [],
+        } : {
+          ...windowParams,
           max_points: 12000,
           file_path: result?.params.file_path,
           line: result?.params.line,
-          client_session_id: sessionId,
           analysis_revision: result.analysis_revision,
           chart_data_mode: dataMode,
         },
@@ -231,7 +241,7 @@ const ChartComponent = ({ result, selectedExceptionId, onSelectException, sessio
     });
     }, 250);
     return () => { cancelled = true; controller.abort(); window.clearTimeout(timer); };
-  }, [detailWindow, retryNonce, dataMode, isRaw, result, sessionId, identity]);
+  }, [detailWindow, retryNonce, dataMode, isRaw, result, sessionId, identity, selectedException]);
 
   // Handle Chart Zoom based on Selection
   useEffect(() => {
@@ -352,7 +362,7 @@ const ChartComponent = ({ result, selectedExceptionId, onSelectException, sessio
                 symbol: 'circle',
                 line: { color: 'white', width: 1 }
             },
-            hovertemplate: MEASUREMENT_HOVER,
+            hovertemplate: `Exception ID: %{text}<br>${MEASUREMENT_HOVER}`,
         });
     });
   }
@@ -441,7 +451,8 @@ const ChartComponent = ({ result, selectedExceptionId, onSelectException, sessio
       anchor: 'y3' as any, 
       showticklabels: true 
     },
-    yaxis: { title: { text: 'Height (mm)' }, domain: [0.70, 1], anchor: 'x', showgrid: true },
+    yaxis: { title: { text: 'Height (mm)' }, domain: [0.70, 1], anchor: 'x', showgrid: true,
+      autorange: false, range: [...HEIGHT_OVERVIEW_RANGE] },
     yaxis2: { title: { text: 'Stagger (mm)' }, domain: [0.35, 0.65], anchor: 'x', showgrid: true },
     yaxis3: { title: { text: 'Wear (mm)' }, domain: [0, 0.30], anchor: 'x', showgrid: true },
   };
@@ -457,6 +468,8 @@ const ChartComponent = ({ result, selectedExceptionId, onSelectException, sessio
   };
 
   const chartTitle = `${result.params.date_str}_${result.params.line}_${result.params.section}_${result.params.track}`;
+  const marker = showMarkers && hoveredMarker?.identity === identity
+    ? Object.values(result.exceptions).flat().find(item => item.id === hoveredMarker.id) : undefined;
 
   return (
     <Box sx={{ width: '100%', height: '100%', p: 1, display: 'flex', flexDirection: 'column' }}>
@@ -549,7 +562,31 @@ const ChartComponent = ({ result, selectedExceptionId, onSelectException, sessio
       {!detailLoading && resolution?.strategy === 'empty' && <Alert severity="info" sx={{ mb: 1 }}>此範圍沒有資料。</Alert>}
       {isRaw && <Typography variant="caption" sx={{ mb: 1, px: 1 }}>原始量測依採集次序連線；概覽可能取樣，放大後載入該範圍細節。此模式不進行例外分析。</Typography>}
 
-      <Paper variant="outlined" sx={{ p: 1, flex: '1 0 540px', minHeight: 540, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <Paper
+        variant="outlined"
+        sx={{ p: 1, flex: '1 0 540px', minHeight: 540, display: 'flex', flexDirection: 'column',
+          overflow: 'hidden', position: 'relative', ...(marker && { '& .hoverlayer': { visibility: 'hidden' } }) }}
+        onMouseMove={event => {
+          if (!showMarkers || event.buttons) { if (hoveredMarker) setHoveredMarker(null); return; }
+          const hit = hitTestExceptionMarkers(chartRef.current?.el, event.clientX, event.clientY)[0];
+          if (!hit) { if (hoveredMarker) setHoveredMarker(null); return; }
+          if (hoveredMarker?.id === hit.id && hoveredMarker.identity === identity) return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          setHoveredMarker({ id: hit.id, identity, left: event.clientX - bounds.left, top: event.clientY - bounds.top });
+        }}
+        onMouseLeave={() => setHoveredMarker(null)}
+      >
+        {marker && hoveredMarker && (
+          <Box role="tooltip" sx={{ position: 'absolute', zIndex: 2, pointerEvents: 'none',
+            left: `clamp(8px, ${hoveredMarker.left + 10}px, 100% - 270px)`,
+            top: Math.max(8, hoveredMarker.top - 34), maxWidth: 260, px: 0.75, py: 0.5,
+            bgcolor: 'background.paper', color: 'text.primary', border: 1,
+            borderColor: LEVEL_COLORS[marker.level] || 'divider', borderRadius: 0.5, fontSize: 12, overflowWrap: 'anywhere' }}>
+            <Box>Exception ID: {marker.id}</Box>
+            <Box>Chainage: {formatExceptionNumber(marker.maxLocation)} m</Box>
+            <Box>實測值: {formatExceptionNumber(marker.maxValue)} mm</Box>
+          </Box>
+        )}
         <Plot
           ref={chartRef}
           data={traces}
@@ -592,6 +629,14 @@ const ChartComponent = ({ result, selectedExceptionId, onSelectException, sessio
             if (Object.keys(changes).some(key => /^xaxis\d*\.autorange$/.test(key) && changes[key])) {
               resetOverview();
               return;
+            }
+            if (changes['yaxis.autorange'] === true) {
+              setLayoutState(previous => ({ ...previous, yaxis: { autorange: true } }));
+            } else {
+              const range = changes['yaxis.range'] ?? [changes['yaxis.range[0]'], changes['yaxis.range[1]']];
+              if (Array.isArray(range) && range.length === 2 && range.every(Number.isFinite)) {
+                setLayoutState(previous => ({ ...previous, yaxis: { autorange: false, range } }));
+              }
             }
             const axis = Object.keys(changes).find(key => /^xaxis\d*\.range(?:\[0\])?$/.test(key));
             if (!axis) return;

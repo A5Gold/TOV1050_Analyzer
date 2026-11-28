@@ -27,6 +27,7 @@ import type {
   VersionDifferenceComparison,
   VersionDifferenceResponse,
 } from '../../types/api';
+import { formatExceptionNumber } from '../../utils/exceptionNumberFormat';
 import {
   VERSION_DIFFERENCE_CYCLES,
   type VersionDifferenceComparisonKey,
@@ -75,8 +76,8 @@ const cycleLabel = (key: VersionDifferenceComparisonKey) => cycleForComparison(k
 
 const metricLabel = (metric: Metric) => METRICS.find(item => item.value === metric)?.label ?? metric;
 
-const formatNumber = (value: number | null | undefined, digits = 2) => (
-  value == null || !Number.isFinite(value) ? 'Unavailable' : value.toFixed(digits)
+const formatNumber = (value: number | null | undefined) => (
+  value == null || !Number.isFinite(value) ? 'Unavailable' : formatExceptionNumber(value)
 );
 
 const moveItem = <T,>(items: T[], index: number, direction: -1 | 1): T[] => {
@@ -258,8 +259,8 @@ const channelTraces = (
       ? result.chainage.map((_, pointIndex) => [result.latest?.[index]?.[pointIndex], result.previous?.[index]?.[pointIndex]])
       : undefined,
     hovertemplate: valueKey === 'difference'
-      ? `Chainage %{x:.2f} m<br>Channel ${index + 1}<br>Latest: %{customdata[0]}<br>Previous: %{customdata[1]}<br>Difference: %{y}<extra></extra>`
-      : `Chainage %{x:.2f} m<br>${groupLabel}, channel ${index + 1}: %{y}<extra></extra>`,
+      ? `Chainage %{x:.3~f} m<br>Channel ${index + 1}<br>Latest: %{customdata[0]:.3~f}<br>Previous: %{customdata[1]:.3~f}<br>Difference: %{y:.3~f}<extra></extra>`
+      : `Chainage %{x:.3~f} m<br>${groupLabel}, channel ${index + 1}: %{y:.3~f}<extra></extra>`,
   },
 }));
 
@@ -285,7 +286,7 @@ const ComparisonSummary = ({ comparison, result }: { comparison: VersionDifferen
     <Typography variant="subtitle2" fontWeight={750} sx={{ mb: 1 }}>{comparisonLabel(comparison)}</Typography>
     <Grid container spacing={1}>
       <Grid item xs={6} sm={3}><Typography variant="caption" color="text.secondary">Best shift</Typography><Typography variant="body2" fontWeight={700}>{formatNumber(result.shift_m)} m</Typography></Grid>
-      <Grid item xs={6} sm={3}><Typography variant="caption" color="text.secondary">Normalized RMSE</Typography><Typography variant="body2" fontWeight={700}>{formatNumber(result.normalized_rmse, 4)}</Typography></Grid>
+      <Grid item xs={6} sm={3}><Typography variant="caption" color="text.secondary">Normalized RMSE</Typography><Typography variant="body2" fontWeight={700}>{formatNumber(result.normalized_rmse)}</Typography></Grid>
       <Grid item xs={6} sm={3}><Typography variant="caption" color="text.secondary">Valid points</Typography><Typography variant="body2" fontWeight={700}>{result.valid_points.toLocaleString()}</Typography></Grid>
       <Grid item xs={6} sm={3}><Typography variant="caption" color="text.secondary">Overlap length</Typography><Typography variant="body2" fontWeight={700}>{formatNumber(result.overlap_length)} m</Typography></Grid>
     </Grid>

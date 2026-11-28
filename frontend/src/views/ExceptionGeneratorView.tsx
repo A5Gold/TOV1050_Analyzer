@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Box, Button, Card, CardContent, FormControl, InputLabel,
   MenuItem, Select, TextField, Typography, CircularProgress,
-  Alert, ToggleButton, ToggleButtonGroup, Stack, Paper, Tabs, Tab, Snackbar, Autocomplete, Chip
+  Alert, ToggleButton, ToggleButtonGroup, Stack, Paper, Tabs, Tab, Snackbar, Chip
 } from '@mui/material';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -17,6 +17,8 @@ import CloseIcon from '@mui/icons-material/Close';
 import AddIcon from '@mui/icons-material/Add';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import DownloadIcon from '@mui/icons-material/Download';
+import UploadIcon from '@mui/icons-material/Upload';
+import ViewSidebarOutlinedIcon from '@mui/icons-material/ViewSidebarOutlined';
 // SaveIcon removed - Sub-module 1 deprecated
 
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
@@ -30,6 +32,7 @@ import ExceptionTable from '../components/ExceptionTable';
 import { useAnalysisStore, createAnalysisSession } from '../store/useAnalysisStore';
 // useDatabaseStore removed - Sub-module 1 (Exception Record) deprecated
 import ExceptionAlgorithmDialog from '../components/ExceptionGenerator/ExceptionAlgorithmDialog';
+import QuickRunTable from '../components/ExceptionGenerator/QuickRunTable';
 import TaskLoadingState from '../components/TaskLoadingState';
 import AnalysisWorkspaceSkeleton from '../components/AnalysisWorkspaceSkeleton';
 import { fillDataRegionSx, scrollablePageSx } from '../utils/pageLayout';
@@ -57,6 +60,7 @@ const ExceptionGeneratorView = () => {
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [toast, setToast] = useState<{ open: boolean; message: string; severity: 'info' | 'success' | 'error' }>({ open: false, message: '', severity: 'info' });
   const [isDragActive, setIsDragActive] = React.useState(false);
+  const reportInput = React.useRef<HTMLInputElement>(null);
 
   const handleCloseToast = () => setToast({ ...toast, open: false });
 
@@ -92,6 +96,7 @@ const ExceptionGeneratorView = () => {
   const activeSession = analysisSessions.find(s => s.id === activeAnalysisTabId);
   const exporting = !!activeSession?.exporting;
   const rawOverview = activeSession?.result?.analysis_mode === 'raw_overview';
+  const reportReview = Boolean(activeSession?.reportReview);
 
   const selectedRunPreset = activeSession
     ? RUN_PRESETS.find(preset => {
@@ -105,8 +110,12 @@ const ExceptionGeneratorView = () => {
     }) || null
     : null;
 
-  const applyRunPreset = (preset: RunPreset | null) => {
-    if (!activeSession || !preset || !preset.supported) return;
+  const toggleConfiguration = () => {
+    if (activeSession) updateAnalysisSession(activeSession.id, { configCollapsed: !activeSession.configCollapsed });
+  };
+
+  const applyRunPreset = (preset: RunPreset) => {
+    if (!activeSession || !preset.supported) return;
     updateAnalysisSession(activeSession.id, {
       ...analysisContextForRun(preset),
       result: null,
@@ -213,7 +222,44 @@ const ExceptionGeneratorView = () => {
       });
     } catch (error) {
       if (ownsJob(id, initial, 'analysisJob')) updateAnalysisSession(id, {
-        error: await jobErrorMessage(error, '分析失敗'), loading: false,
+        error: await jobErrorMessage(error, getSession(id)?.reportReview ? '無法開啟 Excel 例外報表。' : '分析失敗'), loading: false,
+      });
+    }
+  };
+
+  const handleOpenReport = async (file: File) => {
+    if (!file.name.toLowerCase().endsWith('.xlsx')) {
+      setToast({ open: true, message: '請選擇 .xlsx Exception Report。', severity: 'error' });
+      return;
+    }
+    const session = {
+      ...createAnalysisSession(file.name), reportReview: true, configCollapsed: true, loading: true,
+    };
+    addAnalysisSession(session);
+    const upload = new FormData();
+    upload.append('file', file);
+    try {
+      const { data: job } = await apiClient.post<BackgroundJob>('/analyze/report-review/jobs', upload, {
+        params: { client_session_id: session.id }, timeout: 120_000,
+        headers: { 'Content-Type': 'multipart/form-data' },
+        onUploadProgress: ({ loaded, total }) => {
+          const current = getSession(session.id);
+          if (current?.loading && !current.analysisJob) {
+            updateAnalysisSession(session.id, { reportUpload: { processed: loaded, total } });
+          }
+        },
+      });
+      if (!getSession(session.id)) {
+        void apiClient.post(`/jobs/${job.job_id}/cancel`, null, {
+          params: { client_session_id: session.id }, timeout: JOB_REQUEST_TIMEOUT,
+        }).catch(() => undefined);
+        return;
+      }
+      updateAnalysisSession(session.id, { analysisJob: job, reportUpload: undefined });
+      await observeAnalysis(session.id, job);
+    } catch (error) {
+      if (getSession(session.id)) updateAnalysisSession(session.id, {
+        loading: false, error: await jobErrorMessage(error, '無法開啟 Excel 例外報表。'),
       });
     }
   };
@@ -310,7 +356,7 @@ const ExceptionGeneratorView = () => {
 
   // Dynamic Section Logic for Active Session
   useEffect(() => {
-    if (!activeSession) return;
+    if (!activeSession || activeSession.reportReview) return;
       const validSections = sectionsForLine(activeSession.line);
     if (!validSections.includes(activeSession.section)) {
        updateAnalysisSession(activeSession.id, {
@@ -338,9 +384,14 @@ const ExceptionGeneratorView = () => {
                         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}
                             alignItems={{ xs: 'stretch', sm: 'center' }} justifyContent="space-between">
                             <Typography variant="h6" component="h1">Input Configuration</Typography>
+                            <Button
+                                size="small" startIcon={<ViewSidebarOutlinedIcon />}
+                                aria-expanded={true} aria-controls="generator-config-panel"
+                                onClick={toggleConfiguration}
+                            >收合</Button>
                         </Stack>
                         <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                            例外判定及報表使用完整清理後資料；圖表以同 Km 中位實測樣本顯示，不另加噪訊濾波。
+                            告警判定及報表使用完整清理後資料；圖表以同 Km 中位實測樣本顯示，不另加噪訊濾波。
                         </Typography>
                         {activeSession.error && !activeSession.result && <Alert severity="error" sx={{ mt: 1 }}>{activeSession.error}</Alert>}
                     </Box>
@@ -404,25 +455,15 @@ const ExceptionGeneratorView = () => {
                             {/* Parameters */}
                             <Box sx={{ mt: 2, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2 }}>
                             <Box sx={{ gridColumn: '1 / -1' }}>
-                                <Autocomplete
+                                <QuickRunTable
+                                    key={activeSession.id}
                                     disabled={activeSession.loading || isActiveJob(activeSession.analysisJob)}
-                                    size="small"
-                                    options={RUN_PRESETS}
-                                    groupBy={option => option.sourceSystem}
-                                    value={selectedRunPreset}
-                                    onChange={(_, value) => applyRunPreset(value)}
-                                    getOptionLabel={(option) => `${option.sourceLine} · ${option.taskNo} · ${option.track} · ${option.section} · ${option.stationStart} → ${option.stationEnd}${option.supported ? '' : '（未支援）'}`}
-                                    getOptionDisabled={option => !option.supported}
-                                    isOptionEqualToValue={(option, value) => option.id === value.id}
-                                    renderOption={(props, option) => <li {...props} key={option.id} title={option.unsupportedReason ?? undefined}>{`${option.sourceLine} · ${option.taskNo} · ${option.track} · ${option.section} · ${option.stationStart} → ${option.stationEnd}`}{!option.supported && ' — 尚無正式 metadata'}</li>}
-                                    renderInput={(params) => (
-                                        <TextField {...params} label="Quick select run (TOV640 / TOV1050)" placeholder="搜尋路線、任務、方向或車站" />
-                                    )}
-                                    noOptionsText="No standard run for this line"
+                                    selected={selectedRunPreset}
+                                    onSelect={applyRunPreset}
                                 />
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.75 }}>
                                     <Typography variant="caption" color="text.secondary">
-                                        快選依最新版 Run List 填入設定；下方欄位仍可手動調整。SIL 尚無正式 metadata，暫停分析。
+                                        選取車站組合即可帶入 Run List 設定，下方欄位仍可手動調整。
                                     </Typography>
                                     {!selectedRunPreset && (activeSession.taskNo || activeSession.stationStart || activeSession.stationEnd) && (
                                         <Chip size="small" variant="outlined" color="warning" label="Custom override" />
@@ -608,7 +649,20 @@ const ExceptionGeneratorView = () => {
                 />
             ))}
         </Tabs>
-        <Stack direction="row" spacing={1} sx={{ p: 1 }}>
+        <Stack direction="row" useFlexGap spacing={1} sx={{ p: 1, flexWrap: 'wrap' }}>
+            <input
+                ref={reportInput} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                aria-label="Excel Exception Report" hidden
+                onChange={event => {
+                    const file = event.target.files?.[0];
+                    event.target.value = '';
+                    if (file) void handleOpenReport(file);
+                }}
+            />
+            <Button variant="outlined" size="small" startIcon={<UploadIcon />}
+                onClick={() => reportInput.current?.click()}>
+                開啟 Excel 例外報表
+            </Button>
             {/* Logic Button Left of New Analysis */}
             <Button
                 startIcon={<HelpOutlineIcon />}
@@ -641,7 +695,20 @@ const ExceptionGeneratorView = () => {
 
       {/* Main Content Area */}
       <Box sx={{ ...fillDataRegionSx, flexGrow: 1, flexDirection: { xs: 'column', lg: 'row' }, overflowY: { xs: 'auto', lg: 'hidden' } }}>
-        <Box component="aside" aria-label="Input Configuration" sx={{ width: { xs: '100%', lg: 360 }, flexShrink: 0, minHeight: { lg: 0 }, overflowY: { lg: 'auto' }, borderRight: { lg: 1 }, borderColor: 'divider' }}>{renderConfiguration()}</Box>
+        {activeSession && !reportReview && (
+          <Box component="aside" aria-label="Input Configuration"
+            sx={{ width: { xs: '100%', lg: activeSession.configCollapsed ? 'auto' : 360 }, flexShrink: 0,
+              minHeight: { lg: 0 }, overflowY: { lg: 'auto' }, borderRight: { lg: 1 }, borderColor: 'divider' }}>
+            {activeSession.configCollapsed && (
+              <Button startIcon={<ViewSidebarOutlinedIcon />} aria-label="展開 Input Configuration"
+                aria-expanded={false} aria-controls="generator-config-panel" onClick={toggleConfiguration} sx={{ m: 1 }}>
+                展開
+              </Button>
+            )}
+            <Box id="generator-config-panel" hidden={activeSession.configCollapsed}
+              sx={{ height: { lg: '100%' }, minHeight: 0 }}>{renderConfiguration()}</Box>
+          </Box>
+        )}
         <Box sx={{ flexGrow: 1, minWidth: 0, minHeight: 400, overflowY: 'auto' }}>
         {activeSession ? (
             // Show Active Session
@@ -667,22 +734,27 @@ const ExceptionGeneratorView = () => {
                                 {activeSession.label}
                             </Typography>
                             <Typography variant="caption" color="text.secondary">
-                                {activeSession.line} - {activeSession.track} - {activeSession.section} ({activeSession.dateStr})
+                                {reportReview
+                                  ? [activeSession.result.params.date_str, activeSession.result.params.line, activeSession.result.params.track,
+                                     activeSession.result.params.section, activeSession.result.params.task_no,
+                                     [activeSession.result.params.station_start, activeSession.result.params.station_end].filter(Boolean).join(' → ')]
+                                    .filter(Boolean).join(' · ')
+                                  : `${activeSession.line} - ${activeSession.track} - ${activeSession.section} (${activeSession.dateStr})`}
                             </Typography>
-                            <Button
+                            {!reportReview && <Button
                                 variant="outlined"
                                 size="small"
                                 startIcon={exporting ? <CircularProgress size={16} /> : <DownloadIcon />}
                                 onClick={handleExport}
                                 disabled={rawOverview || exporting || activeSession.downloadStatus === 'downloading' || isActiveJob(activeSession.exportJob)}
                             >
-                                匯出例外報表
-                            </Button>
-                            <Button variant="outlined" size="small"
+                                匯出告警報表
+                            </Button>}
+                            {!reportReview && <Button variant="outlined" size="small"
                               onClick={() => handleAnalyze(rawOverview ? 'median' : 'raw_overview')}
                               disabled={activeSession.loading || exporting || activeSession.downloadStatus === 'downloading' || isActiveJob(activeSession.exportJob)}>
-                              {rawOverview ? '返回例外分析' : '原始資料概覽'}
-                            </Button>
+                              {rawOverview ? '返回告警分析' : '原始資料概覽'}
+                            </Button>}
                         </Stack>
 
                         <ToggleButtonGroup
@@ -702,7 +774,10 @@ const ExceptionGeneratorView = () => {
                         </ToggleButtonGroup>
                     </Paper>
 
-                    {rawOverview && <Alert severity="info">原始資料概覽：略過例外偵測，不能匯出例外報表。切回例外分析會重新讀取原檔。</Alert>}
+                    {rawOverview && <Alert severity="info">原始資料概覽：略過告警偵測，不能匯出告警報表。切回告警分析會重新讀取原檔。</Alert>}
+                    {reportReview && activeSession.result.report_diagnostics?.map(diagnostic =>
+                      <Alert key={diagnostic} severity="info">{diagnostic}</Alert>,
+                    )}
                     {exporting && (
                       <Box sx={{ px: 2, pt: 1 }}>
                         <TaskLoadingState stage="exporting" exportMode progress={activeSession.exportJob} />
@@ -743,12 +818,12 @@ const ExceptionGeneratorView = () => {
                                 <ExceptionTable
                                   result={activeSession.result}
                                   taskRunData={{
-                                    line: activeSession.line,
-                                    track: activeSession.track,
-                                    task_no: activeSession.taskNo,
-                                    station_start: activeSession.stationStart,
-                                    station_end: activeSession.stationEnd,
-                                    task_run_date: activeSession.dateStr,
+                                    line: reportReview ? activeSession.result.params.line : activeSession.line,
+                                    track: reportReview ? activeSession.result.params.track : activeSession.track,
+                                    task_no: reportReview ? activeSession.result.params.task_no : activeSession.taskNo,
+                                    station_start: reportReview ? activeSession.result.params.station_start : activeSession.stationStart,
+                                    station_end: reportReview ? activeSession.result.params.station_end : activeSession.stationEnd,
+                                    task_run_date: reportReview ? activeSession.result.params.date_str : activeSession.dateStr,
                                   }}
                                 />
                             </Box>
@@ -756,7 +831,21 @@ const ExceptionGeneratorView = () => {
                     </Box>
                 </Box>
             ) : (
-              activeSession.loading || isActiveJob(activeSession.analysisJob) ? (
+              reportReview ? (
+                <Stack role="region" aria-label="Excel 例外報表回看" aria-busy={activeSession.loading} spacing={1} sx={{ p: 2 }}>
+                  {activeSession.error && <Alert severity="error">{activeSession.error}</Alert>}
+                  {activeSession.loading && <TaskLoadingState
+                    reportReview
+                    stage={activeSession.analysisJob ? 'reading_report' : 'uploading_report'}
+                    progress={activeSession.analysisJob}
+                    upload={activeSession.reportUpload}
+                  />}
+                  {isActiveJob(activeSession.analysisJob) &&
+                    <Button onClick={() => cancelJob(activeSession.id, activeSession.analysisJob!, 'analysisJob')}>取消讀取</Button>}
+                  {!activeSession.loading && (isActiveJob(activeSession.analysisJob) || activeSession.analysisJob?.status === 'ready') &&
+                    <Button onClick={() => observeAnalysis(activeSession.id, activeSession.analysisJob!)}>重試查詢</Button>}
+                </Stack>
+              ) : activeSession.loading || isActiveJob(activeSession.analysisJob) ? (
                 <Box role="region" aria-label="Analysis results working" aria-busy={true} sx={{ p: 3 }}><Typography color="text.secondary">正在分析資料，完成後結果會顯示於此。</Typography></Box>
               ) : <AnalysisWorkspaceSkeleton />
             )

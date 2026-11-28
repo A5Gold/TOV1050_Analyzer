@@ -276,6 +276,26 @@ describe('LineTabPanel', () => {
   // =========================================================================
 
   describe('Normal functionality', () => {
+    test('offers the EAL siding and task numbers beyond the loaded page', async () => {
+      const store = mockUseDatabaseStore();
+      store.fetchDistinctValues.mockImplementation(async (field: string) =>
+        ({ track: ['UP', 'DN', 'S1'], task_no: ['U1', 'U12'] })[field] ?? []
+      );
+      render(
+        <LineTabPanel records={[createMockRecord({ task_no: 'U1' })]} loading={false}>
+          {mockChildrenFn}
+        </LineTabPanel>
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Expand filter panel' }));
+      fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Track', exact: true }));
+      fireEvent.click(screen.getByRole('option', { name: 'S1', exact: true }));
+      expect(store.fetchRepeatedRecords).toHaveBeenCalledWith(expect.objectContaining({ line: 'EAL', track: 'S1' }));
+      fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Task Number', exact: true }));
+      expect(await screen.findByRole('option', { name: 'U12', exact: true })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('option', { name: 'U12', exact: true }));
+      expect(store.fetchRepeatedRecords).toHaveBeenCalledWith(expect.objectContaining({ track: 'S1', task_number: 'U12' }));
+    });
+
     test('keeps filters collapsed by default and uses the line panel toggle', async () => {
       render(
         <LineTabPanel records={[]} loading={false}>

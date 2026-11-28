@@ -163,7 +163,9 @@ describe('ComparisonDataGrid Logic', () => {
                 Section: 'Mainline'
             }];
             
-            render(<ComparisonDataGrid data={realData} />);
+            const { rerender } = render(<ComparisonDataGrid data={[]} hasAnalyzed={false} />);
+            expect(screen.getByText('Ready to Compare')).toBeInTheDocument();
+            rerender(<ComparisonDataGrid data={realData} hasAnalyzed />);
             
             // Should have real data row
             const realRow = screen.queryByTestId('row-real-exception-1');

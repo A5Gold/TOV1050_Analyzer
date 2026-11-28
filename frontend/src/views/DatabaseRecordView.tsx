@@ -1,4 +1,4 @@
-import { normalizeReportIdentity } from '../config/lineCatalog';
+import { readMasterList } from '../utils/readMasterList';
 /**
  * Database Record View
  * =====================
@@ -47,6 +47,7 @@ import {
   Checkbox,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
+import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
 import StorageIcon from '@mui/icons-material/Storage';
@@ -56,13 +57,15 @@ import UndoIcon from '@mui/icons-material/Undo';
 import { useDatabaseStore } from '../store/useDatabaseStore';
 import RepeatedRecordTable from '../components/DatabaseRecord/RepeatedRecordTable';
 import LineTabPanel from '../components/DatabaseRecord/LineTabPanel';
-import ColumnManagementMenu from '../components/DatabaseRecord/ColumnManagementMenu';
+import BatchDeleteDialog from '../components/DatabaseRecord/BatchDeleteDialog';
 // BUG 10.7-1 FIX: ErrorBoundary to gracefully handle DataGrid crashes
 import ErrorBoundary, { DataGridErrorFallback } from '../components/common/ErrorBoundary';
 import { SavedRepeatedRecord } from '../types/api';
 import { GridColumnVisibilityModel } from '@mui/x-data-grid';
 import * as XLSX from 'xlsx';
-import { fillDataRegionSx, scrollablePageSx } from '../utils/pageLayout';
+import { scrollablePageSx } from '../utils/pageLayout';
+import { PARENT_LINES } from '../config/lineCatalog';
+import { isExceptionMeasurementField } from '../utils/exceptionNumberFormat';
 
 // =============================================================================
 // CONSTANTS
@@ -113,17 +116,15 @@ const DatabaseRecordView: React.FC = () => {
   const [toast, setToast] = useState<{
     open: boolean;
     message: string;
-    severity: 'success' | 'error' | 'info';
+    severity: 'success' | 'error' | 'info' | 'warning';
   }>({ open: false, message: '', severity: 'info' });
 
   // Export loading state
   const [exporting, setExporting] = useState(false);
 
-  // Column visibility model (for ColumnManagementMenu)
   const [columnVisibility, setColumnVisibility] = useState<GridColumnVisibilityModel>({});
-
-  // Bug 6: Auto-fit trigger counter
-  const [autoFitTrigger, setAutoFitTrigger] = useState(0);
+  const [freezeThrough, setFreezeThrough] = useState('');
+  const [batchDeleteScope, setBatchDeleteScope] = useState<{ line: string; selectedIds: number[] } | null>(null);
 
   // Selected rows (for batch operations) — updated by RepeatedRecordTable's custom checkbox
   const [selectedRows, setSelectedRows] = useState<SavedRepeatedRecord[]>([]);
@@ -216,16 +217,12 @@ const DatabaseRecordView: React.FC = () => {
     setSelectedRows(selected);
   }, [repeatedRecords]);
 
-  // Handler for batch delete (ColumnManagementMenu)
-  const handleBatchDelete = useCallback(async (recordIds: number[]) => {
-    const { deleteRepeatedRecord, fetchRepeatedRecords } = useDatabaseStore.getState();
-    for (const id of recordIds) {
-      await deleteRepeatedRecord(id);
-    }
-    // Refresh after deletion using current store filters
-    await fetchRepeatedRecords();
+  const handleBatchDeleted = useCallback(async (count: number) => {
+    const { fetchRepeatedRecords, fetchLineCounts } = useDatabaseStore.getState();
+    setBatchDeleteScope(null);
     setSelectedRows([]);
-    setToast({ open: true, message: `Deleted ${recordIds.length} records`, severity: 'success' });
+    setToast({ open: true, message: `Deleted ${count} records`, severity: 'success' });
+    await Promise.all([fetchRepeatedRecords(), fetchLineCounts()]);
   }, []);
 
   // Batch Edit Handlers
@@ -295,22 +292,24 @@ const DatabaseRecordView: React.FC = () => {
     // setSelectedRows([]);
   };
 
-  // Handler for export selected records (ColumnManagementMenu)
+  // Ad hoc export for the selected/loaded rows.
   const handleExportSelected = useCallback((records: SavedRepeatedRecord[]) => {
-    // Create a simple CSV/Excel export
-    import('xlsx').then((XLSX) => {
-      const worksheet = XLSX.utils.json_to_sheet(records);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Exported Records');
-      XLSX.writeFile(workbook, `exported_records_${new Date().toISOString().slice(0, 10)}.xlsx`);
-      setToast({ open: true, message: `Exported ${records.length} records`, severity: 'success' });
-    });
-  }, []);
-
-  // Handler for auto-fit columns (placeholder - DataGrid handles this)
-  const handleAutoFitColumns = useCallback(() => {
-    setAutoFitTrigger((prev) => prev + 1);
-    setToast({ open: true, message: 'Column widths auto-adjusted', severity: 'info' });
+    const worksheet = XLSX.utils.json_to_sheet(records);
+    if (worksheet['!ref']) {
+      const range = XLSX.utils.decode_range(worksheet['!ref']);
+      for (let column = range.s.c; column <= range.e.c; column++) {
+        const field = worksheet[XLSX.utils.encode_cell({ r: range.s.r, c: column })]?.v;
+        if (typeof field !== 'string' || !isExceptionMeasurementField(field)) continue;
+        for (let row = range.s.r + 1; row <= range.e.r; row++) {
+          const cell = worksheet[XLSX.utils.encode_cell({ r: row, c: column })];
+          if (cell?.t === 'n') cell.z = Number.isInteger(cell.v) ? '0' : '0.###';
+        }
+      }
+    }
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Exported Records');
+    XLSX.writeFile(workbook, `exported_records_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    setToast({ open: true, message: `Exported ${records.length} records`, severity: 'success' });
   }, []);
 
   const handleExport = async () => {
@@ -342,44 +341,18 @@ const DatabaseRecordView: React.FC = () => {
     setToast({ open: true, message: 'Parsing Excel file...', severity: 'info' });
 
     try {
-      // Read Excel file
-      const data = await file.arrayBuffer();
-      const workbook = XLSX.read(data);
-      const sheetName = workbook.SheetNames[0];
-      const worksheet = workbook.Sheets[sheetName];
-      const jsonData = XLSX.utils.sheet_to_json(worksheet) as Record<string, unknown>[];
-
-      if (jsonData.length === 0) {
-        setToast({ open: true, message: 'No data found in Excel file', severity: 'error' });
-        return;
-      }
-
-      // Use first record to determine line/track/date or use defaults
-      const firstRecord = jsonData[0];
-      const defaultLine = normalizeReportIdentity(String(firstRecord.line || firstRecord.Line || ''), String(firstRecord.section || firstRecord.Section || '')).line;
-      const defaultTrack = String(firstRecord.track || firstRecord.Track || '');
-      const defaultDate = String(firstRecord.date_str || firstRecord['Run Date'] || firstRecord.task_run_date || '');
-      if (!defaultLine || !defaultTrack || !defaultDate) throw new Error('匯入資料缺少路線、方向或量測日期，不能使用預設值。');
-
+      const workbook = XLSX.read(await file.arrayBuffer());
+      const records = readMasterList(workbook);
       setToast({ open: true, message: 'Importing records...', severity: 'info' });
-
-      // Call import API
-      const result = await importRepeatedRecords({
-        records: jsonData as Record<string, any>[],
-        line: defaultLine,
-        track: defaultTrack,
-        date_str: defaultDate,
-      });
-
+      const result = await importRepeatedRecords({ master_list: true, records });
+      const levelNotice = result.defaulted_level_count
+        ? `. Missing Level defaulted to L3 for ${result.defaulted_level_count} new record(s).`
+        : '';
       setToast({
         open: true,
-        message: `Import complete: ${result.created_count} created, ${result.updated_count} updated`,
-        severity: 'success'
+        message: `Import complete: ${result.created_count} created, ${result.updated_count} updated, ${result.skipped_count} skipped, ${result.error_count} errors${levelNotice}`,
+        severity: result.error_count || result.defaulted_level_count ? 'warning' : 'success',
       });
-
-      // Refresh data using current store filters
-      const { fetchRepeatedRecords } = useDatabaseStore.getState();
-      await fetchRepeatedRecords();
     } catch (error: any) {
       console.error('Import failed:', error);
       const errorMsg = error.response?.data?.detail || error.message || 'Import failed';
@@ -458,16 +431,19 @@ const DatabaseRecordView: React.FC = () => {
             flexWrap="wrap"
             justifyContent={{ xs: 'flex-start', lg: 'flex-end' }}
           >
-            <ColumnManagementMenu
-              selectedRows={selectedRows}
-              allRecords={repeatedRecords}
-              columnVisibility={columnVisibility}
-              onColumnVisibilityChange={setColumnVisibility}
-              onDeleteRecords={handleBatchDelete}
-              onExportRecords={handleExportSelected}
-              onAutoFitColumns={handleAutoFitColumns}
-              loading={currentLoading}
-            />
+            <Button size="small" variant="outlined" color="error" startIcon={<DeleteSweepIcon />}
+              disabled={currentLoading || isImporting || isBatchSaving || hasPendingChanges}
+              onClick={() => setBatchDeleteScope({
+                line: useDatabaseStore.getState().repeatedFilters.line || PARENT_LINES[0],
+                selectedIds: selectedRows.map(row => row.record_id),
+              })}>
+              Batch Delete
+            </Button>
+            <Button size="small" variant="outlined" startIcon={<FileDownloadIcon />}
+              disabled={currentLoading || repeatedRecords.length === 0}
+              onClick={() => handleExportSelected(selectedRows.length ? selectedRows : repeatedRecords)}>
+              {selectedRows.length ? 'Export Selected Rows' : 'Export Loaded Rows'}
+            </Button>
             
             {/* Batch Edit Button - Selection based (only shown when rows selected) */}
             {selectedRows.length > 0 && (
@@ -562,11 +538,7 @@ const DatabaseRecordView: React.FC = () => {
       {/* Data Table with Line Tabs */}
       {/* BUG 10.7-1 FIX: Wrap with ErrorBoundary to gracefully handle DataGrid crashes */}
       {/* BUG 10.9.1-2 FIX: Add minHeight to prevent "empty height" warning on window resize */}
-      <Box sx={{
-        ...fillDataRegionSx,
-        flex: '0 0 auto',
-        overflow: 'visible',
-      }}>
+      <Box sx={{ flexShrink: 0, minWidth: 0 }}>
         <ErrorBoundary 
           FallbackComponent={DataGridErrorFallback}
           resetKeys={[repeatedRecords.length, repeatedRecordsLoading]}
@@ -580,14 +552,15 @@ const DatabaseRecordView: React.FC = () => {
             loading={repeatedRecordsLoading}
           >
             {(filteredRecords: SavedRepeatedRecord[]) => (
-              <Paper sx={{ height: { xs: 520, sm: 'calc(100vh - 220px)' }, minHeight: 520, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+              <Paper sx={{ height: { xs: 520, sm: 'calc(100vh - 260px)' }, minHeight: 520, minWidth: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
                 <RepeatedRecordTable
                   data={filteredRecords}
                   loading={repeatedRecordsLoading}
                   onSelectionChange={handleSelectionChange}
                   columnVisibility={columnVisibility}
                   onColumnVisibilityChange={setColumnVisibility}
-                  autoFitTrigger={autoFitTrigger}
+                  freezeThrough={freezeThrough}
+                  onFreezeThroughChange={setFreezeThrough}
                   pendingIds={new Set(pendingChanges.keys())}
                   selectedRowIds={new Set(selectedRows.map((r) => r.record_id))}
                 />
@@ -596,6 +569,9 @@ const DatabaseRecordView: React.FC = () => {
           </LineTabPanel>
         </ErrorBoundary>
       </Box>
+
+      {batchDeleteScope && <BatchDeleteDialog {...batchDeleteScope}
+        onClose={() => setBatchDeleteScope(null)} onDeleted={handleBatchDeleted} />}
 
       {/* Batch Edit Dialog */}
       <Dialog open={batchEditDialogOpen} onClose={() => setBatchEditDialogOpen(false)} maxWidth="md" fullWidth>

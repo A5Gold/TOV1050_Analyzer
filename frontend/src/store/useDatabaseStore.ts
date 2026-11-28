@@ -88,7 +88,7 @@ interface DatabaseStoreState {
   discardChanges: () => void;
   
   // Phase 10.10-C: Distinct Values for Dynamic Dropdown Filters
-  fetchDistinctValues: (field: string, line?: string) => Promise<string[]>;
+  fetchDistinctValues: (field: string, line?: string, scope?: Pick<DatabaseFilters, 'section' | 'session'>) => Promise<string[]>;
   
   // Phase 12 Bug 4: Line Counts
   fetchLineCounts: () => Promise<void>;
@@ -177,6 +177,8 @@ const downloadBlob = (blob: Blob, filename: string) => {
 // STORE IMPLEMENTATION
 // =============================================================================
 
+let latestRepeatedRecordsRequest = 0;
+
 export const useDatabaseStore = create<DatabaseStoreState>((set, get) => ({
   ...initialState,
   
@@ -185,6 +187,7 @@ export const useDatabaseStore = create<DatabaseStoreState>((set, get) => ({
   // =========================================================================
   
   fetchRepeatedRecords: async (filters = {}) => {
+    const request = ++latestRepeatedRecordsRequest;
     set({
       repeatedRecordsLoading: true,
       repeatedRecordsError: null,
@@ -206,6 +209,7 @@ export const useDatabaseStore = create<DatabaseStoreState>((set, get) => ({
         `/database/repeated-records?${queryString}`
       );
       
+      if (request !== latestRepeatedRecordsRequest) return;
       set({
         repeatedRecords: response.data.records,
         repeatedRecordsTotal: response.data.total,
@@ -215,6 +219,7 @@ export const useDatabaseStore = create<DatabaseStoreState>((set, get) => ({
         repeatedFilters: mergedFilters,
       });
     } catch (error: any) {
+      if (request !== latestRepeatedRecordsRequest) return;
       const errorMessage = error.response?.data?.detail || error.message || 'Failed to fetch repeated records';
       set({
         repeatedRecordsError: errorMessage,
@@ -344,8 +349,7 @@ export const useDatabaseStore = create<DatabaseStoreState>((set, get) => ({
       
       set({ isImporting: false });
       
-      // Refresh data after import
-      await get().fetchRepeatedRecords();
+      await Promise.all([get().fetchRepeatedRecords(), get().fetchLineCounts()]);
       
       return response.data;
     } catch (error: any) {
@@ -472,20 +476,18 @@ export const useDatabaseStore = create<DatabaseStoreState>((set, get) => ({
   
   /**
    * Fetch distinct values for a field from the API.
-   * Uses cache key `field` or `field:line` to avoid redundant API calls.
+   * Refreshes on request so options reflect imports, edits and deletions.
    */
-  fetchDistinctValues: async (field: string, line?: string) => {
-    const cacheKey = line ? `${field}:${line}` : field;
-    
-    // Return cached values if available
-    const cached = get().distinctValuesCache[cacheKey];
-    if (cached) return cached;
+  fetchDistinctValues: async (field, line, scope) => {
+    const cacheKey = [field, line, scope?.section, scope?.session].filter(Boolean).join(':');
     
     set({ distinctValuesLoading: true });
     
     try {
       const params = new URLSearchParams({ field });
       if (line) params.append('line', line);
+      if (scope?.section) params.append('section', scope.section);
+      if (scope?.session) params.append('session', scope.session);
       
       const response = await apiClient.get<{ status: string; values: string[]; count: number }>(
         `/database/repeated-records/distinct-values?${params.toString()}`

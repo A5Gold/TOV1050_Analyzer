@@ -19,6 +19,16 @@ DATE_COLUMNS = [
 # Columns that should be formatted as YYYY/MM/DD HH:mm:ss
 DATETIME_COLUMNS = ['saved_at', 'last_updated']
 
+EXCEPTION_NUMBER_FORMAT = "0.###"
+EXCEPTION_NUMBER_COLUMNS = {
+    "FromM", "ToM", "Length", "MaxValue", "MaxLocation", "Threshold Value",
+    "maxValue", "maxLocation", "Tension Length", "observed_from_m", "observed_to_m", "chainage_m",
+}
+REPORT_MEASUREMENT_COLUMNS = EXCEPTION_NUMBER_COLUMNS | {
+    "Chainage", "stg_max", "stg_min", "height_min", "height_max", "wear_min", "wear_max",
+    *[f"{kind}{index}" for kind in ("height", "wear", "stagger") for index in range(1, 5)],
+}
+
 
 def report_number_format(value, decimal_format: Optional[str]) -> Optional[str]:
     """Keep integer cells free of a trailing decimal separator without rounding values."""
@@ -198,7 +208,7 @@ class ExcelExporter:
         results: Dict[str, Any], 
         chart_df: pd.DataFrame = None,
         metadata: Optional[Dict[str, Any]] = None,
-        numeric_format: Optional[str] = None,
+        numeric_format: Optional[str] = EXCEPTION_NUMBER_FORMAT,
     ) -> io.BytesIO:
         """
         Export analysis results to an Excel file.
@@ -323,18 +333,8 @@ class ExcelExporter:
                 pd.concat(evidence, ignore_index=True).to_excel(
                     writer, sheet_name='MetadataEvidence', index=False)
             
-            if numeric_format:
-                numeric_columns = {
-                    "FromM", "ToM", "Length", "MaxValue", "MaxLocation", "Threshold Value",
-                    "maxValue", "maxLocation",
-                    "Chainage", "stg_max", "stg_min", "height_min", "height_max", "wear_min", "wear_max",
-                    *[f"{kind}{index}" for kind in ("height", "wear", "stagger") for index in range(1, 5)],
-                }
-                for sheet in writer.sheets.values():
-                    for column in sheet.iter_cols():
-                        if column[0].value in numeric_columns:
-                            for cell in column[1:]:
-                                cell.number_format = report_number_format(cell.value, numeric_format)
+            for sheet in writer.sheets.values():
+                ExcelExporter._format_measurements(sheet, REPORT_MEASUREMENT_COLUMNS, numeric_format)
 
             # Write hidden _Metadata sheet if metadata provided
             if metadata:
@@ -342,6 +342,15 @@ class ExcelExporter:
 
         output.seek(0)
         return output
+
+    @staticmethod
+    def _format_measurements(sheet, fields, display_format, header_row=1):
+        if display_format and sheet.max_row > header_row:
+            for column in sheet.iter_cols(min_row=header_row):
+                if column[0].value in fields:
+                    for cell in column[1:]:
+                        if cell.data_type == "n" and cell.value is not None:
+                            cell.number_format = report_number_format(cell.value, display_format)
 
     @staticmethod
     def _write_metadata_sheet(writer: pd.ExcelWriter, metadata: Dict[str, Any]) -> None:
@@ -675,6 +684,10 @@ class ExcelExporter:
             # Assuming row 3 is blank/redundant due to index=True
             if worksheet['A3'].value is None and worksheet['B3'].value is None:
                  worksheet.delete_rows(3)
+
+            ExcelExporter._format_measurements(
+                worksheet, EXCEPTION_NUMBER_COLUMNS, EXCEPTION_NUMBER_FORMAT, header_row=2
+            )
 
             # Phase 12 Bug 2.4: Previous sheet merged into Summary — no separate sheet
 

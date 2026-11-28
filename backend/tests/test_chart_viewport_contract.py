@@ -2,6 +2,7 @@ from pathlib import Path
 import gc
 import time
 import weakref
+from unittest.mock import MagicMock
 
 import numpy as np
 import pandas as pd
@@ -81,6 +82,47 @@ def test_threshold_lines_use_detector_fallback_nan_and_signed_stagger_without_ex
     assert [(s["from_m"], s["to_m"], s["value"]) for s in low] == [(0., 1., 3900.), (4., 5., 3900.)]
     assert not any(s["exception_type"] == "Wire Wear" and s["level"] == "L2" for s in lines)
     assert {s["value"] for s in lines if s["metric"] == "stagger"} == {-450., -400., 400., 450.}
+
+
+def test_location_specific_low_height_chart_threshold_splits_chainage_and_preserves_l2():
+    frame = pd.DataFrame({
+        "Chainage": [0., 1., 2., 3., 4.],
+        "Class": ["Mainline"] * 5,
+        "Track Type": ["Tangent"] * 5,
+    })
+    thresholds = pd.DataFrame([
+        {"Exc Type": "Low Height", "Class": "Mainline", "Track Type": "both",
+         "Low Height L1": 4500., "Low Height L2": 4600.},
+    ])
+    detector = MagicMock()
+    detector._get_vectorized_threshold.side_effect = lambda _frame, _thresholds, _exc_type, bound, **_kwargs: pd.Series(
+        [4500.] * len(_frame), index=_frame.index
+    ) if bound == "Low Height L1" else pd.Series([4600.] * len(_frame), index=_frame.index)
+    detector.meta_mgr.get_location_specific_low_height.return_value = pd.Series(
+        [np.nan, np.nan, 3880., 3880., np.nan], index=frame.index
+    )
+
+    lines = build_threshold_segments(
+        frame,
+        thresholds,
+        detector=detector,
+        line="KTL",
+        track="DT",
+    )
+
+    low_l1 = [item for item in lines if item["exception_type"] == "Low Height" and item["level"] == "L1"]
+    low_l2 = [item for item in lines if item["exception_type"] == "Low Height" and item["level"] == "L2"]
+    assert [(item["from_m"], item["to_m"], item["value"]) for item in low_l1] == [
+        (0., 1., 4500.), (2., 3., 3880.), (4., 4., 4500.)
+    ]
+    assert [(item["from_m"], item["to_m"], item["value"]) for item in low_l2] == [
+        (0., 1., 4600.), (4., 4., 4600.)
+    ]
+    lookup = detector.meta_mgr.get_location_specific_low_height
+    lookup.assert_called_once()
+    line, track, chainages = lookup.call_args.args
+    assert (line, track) == ("KTL", "DT")
+    assert chainages.equals(frame["Chainage"])
 
 
 def test_raw_mmap_avoids_retained_frame_and_releases_after_ttl():

@@ -21,6 +21,7 @@ import {
   GridToolbar,
   GridRenderCellParams,
   GridActionsCellItem,
+  GridColumnVisibilityModel,
   GridRowParams
 } from '@mui/x-data-grid';
 import { ExceptionRecord } from '../../types/api';
@@ -29,9 +30,12 @@ import { formatDateDisplay } from '../../utils/dateFormatter';
 // M5: Field normalization utility for consistent snake_case field names
 import { normalizeRecord, getFieldValue } from '../../utils/fieldNormalizer';
 
+import { effectiveComparisonAction } from './comparisonAction';
 import { safetyColors } from '../../theme/AppTheme';
 import { alpha } from '@mui/material/styles';
 import { getRowClassName, rowStylesSx, RowStyleContext } from '../../utils/rowStyles';
+import { formatExceptionNumber, isExceptionMeasurementField } from '../../utils/exceptionNumberFormat';
+import { useTableColumns } from '../common/useTableColumns';
 
 // --- Types ---
 export interface ComparisonRow extends ExceptionRecord {
@@ -60,6 +64,10 @@ interface ComparisonDataGridProps {
   /** Phase 11 Issue 4: Pending changes map (rowId -> partial changes) */
   pendingChanges?: Map<string, Partial<ComparisonRow>>;
   reviewIds?: Set<string>;
+  columnVisibilityModel?: GridColumnVisibilityModel;
+  onColumnVisibilityModelChange?: (model: GridColumnVisibilityModel) => void;
+  freezeThrough?: string;
+  onFreezeThroughChange?: (field: string) => void;
 }
 
 // --- Constants ---
@@ -105,9 +113,7 @@ export const transformData = (data: ExceptionRecord[]): ComparisonRow[] => {
     const row: ComparisonRow = { ...record, ...normalized };
     
     // Ensure action has a valid default to prevent MUI Select "out-of-range" error
-    if (!row.action) {
-        row.action = 'Pending'; 
-    }
+    row.action = effectiveComparisonAction(record);
 
     // =========================================================================
     // BUG FIX: Handle "Previous ID" CSV parsing BEFORE normalized fields
@@ -210,6 +216,10 @@ const ComparisonDataGrid: React.FC<ComparisonDataGridProps> = ({
   onSelectionChange,
   pendingChanges,
   reviewIds,
+  columnVisibilityModel,
+  onColumnVisibilityModelChange,
+  freezeThrough,
+  onFreezeThroughChange,
 }) => {
   // Bug-001 Fix: Return empty array instead of MOCK_DATA when no data provided
   // MOCK_DATA was only for initial development/testing and should NOT be used in production
@@ -220,7 +230,7 @@ const ComparisonDataGrid: React.FC<ComparisonDataGridProps> = ({
     if (!pendingChanges || pendingChanges.size === 0) return transformed;
     return transformed.map((row) => {
       const changes = pendingChanges.get(row.id);
-      return changes ? { ...row, ...changes } : row;
+      return changes ? { ...row, ...changes, action: effectiveComparisonAction(row, changes) } : row;
     });
   }, [data, pendingChanges]);
 
@@ -342,13 +352,13 @@ const ComparisonDataGrid: React.FC<ComparisonDataGridProps> = ({
             field: 'line', 
             headerName: 'Line', 
             width: 60,
-            valueGetter: () => metadata?.line || '-'
+            valueGetter: (_value, row) => row.line || metadata?.line || '-'
         },
         { 
             field: 'track', 
             headerName: 'Track', 
             width: 60,
-            valueGetter: () => metadata?.track || '-'
+            valueGetter: (_value, row) => row.track || metadata?.track || '-'
         },
         { 
             field: 'section', 
@@ -358,9 +368,9 @@ const ComparisonDataGrid: React.FC<ComparisonDataGridProps> = ({
         },
         { 
             field: 'task_no', 
-            headerName: 'Task No', 
+            headerName: 'Task Number',
             width: 90,
-            valueGetter: () => metadata?.task_no || '-'
+            valueGetter: (_value, row) => row.task_no || metadata?.task_no || '-'
         },
         { 
             field: 'station_start', 
@@ -527,7 +537,9 @@ const ComparisonDataGrid: React.FC<ComparisonDataGridProps> = ({
         { field: 'adjusted_by', headerName: 'ADJUSTED BY', minWidth: 120, flex: 1, editable: true },
     ];
 
-    return [...checkboxCol, ...baseCols, ...dynamicCols, ...remarksCols, ...workflowCols];
+    return [...checkboxCol, ...baseCols, ...dynamicCols, ...remarksCols, ...workflowCols].map(column =>
+      isExceptionMeasurementField(column.field) ? { ...column, valueFormatter: formatExceptionNumber } : column
+    );
   }, [maxPreviousCount, allSelected, someSelected, handleSelectAll, handleToggleSelect, selectedRowIds, onSelectionChange]);
 
   // 4. Define Column Grouping - Phase 10.10-E: Reordered per spec 12.4
@@ -590,6 +602,7 @@ const ComparisonDataGrid: React.FC<ComparisonDataGridProps> = ({
   const handleProcessRowUpdateError = useCallback((error: any) => {
       console.error("Row update error:", error);
   }, []);
+  const tableColumns = useTableColumns(columns, columnVisibilityModel, displayData, hasAnalyzed === false, freezeThrough, onFreezeThroughChange, onColumnVisibilityModelChange);
 
   // Bug-001 Fix: Show empty state when no data is available
   if (hasAnalyzed === false) {
@@ -649,9 +662,9 @@ const ComparisonDataGrid: React.FC<ComparisonDataGridProps> = ({
   }
 
   return (
-    <Box sx={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
+    <Box sx={{ width: '100%', height: '100%', minHeight: 0, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
         {/* Stats Panel */}
-        <Card variant="outlined" sx={{ bgcolor: 'background.default', flexShrink: 0, zIndex: 10 }}>
+        <Card variant="outlined" sx={{ bgcolor: 'background.default', flexShrink: 0 }}>
             <CardContent sx={{ py: 1, '&:last-child': { pb: 1 } }}>
                 <Grid container spacing={2} alignItems="center">
                     <Grid item>
@@ -701,17 +714,22 @@ const ComparisonDataGrid: React.FC<ComparisonDataGridProps> = ({
         </Card>
 
         {/* Data Grid */}
-        <Paper sx={{ flexGrow: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <Paper sx={{ flexGrow: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+            <Box sx={{ p: 0.75, flexShrink: 0 }}>{tableColumns.controls}</Box>
             <DataGrid
+                apiRef={tableColumns.apiRef}
                 rows={displayData}
                 columns={columns}
+                columnVisibilityModel={columnVisibilityModel}
+                disableColumnSelector
                 columnGroupingModel={columnGroupingModel}
                 processRowUpdate={processRowUpdate}
                 onProcessRowUpdateError={handleProcessRowUpdateError}
                 onRowClick={(params) => onRowClick && onRowClick(params.row as ComparisonRow)}
                 disableRowSelectionOnClick
                 density="compact"
-                autosizeOnMount
+                onColumnWidthChange={tableColumns.onColumnWidthChange}
+                onResize={tableColumns.onResize}
                 slots={{ toolbar: GridToolbar }}
                 getRowClassName={(params) => getRowClassName(params, {
                     pendingIds: pendingChanges ? new Set(pendingChanges.keys()) : undefined,
@@ -724,6 +742,7 @@ const ComparisonDataGrid: React.FC<ComparisonDataGridProps> = ({
                         bgcolor: (theme) => alpha(theme.palette.action.hover, 0.1),
                     },
                     ...rowStylesSx,
+                    ...tableColumns.frozenStyles,
                 }}
             />
         </Paper>

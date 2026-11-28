@@ -83,14 +83,14 @@ export const check1YearDecisionRows: GuideMatrixRow[] = [
   { cells: ['Stagger L2/L1', 'Stagger Left／Right 可互配，只命中 L2/L1 並排除 L3；Low Height 與 High Height 不可互配。'] },
   { cells: ['Low／High Height', '同 family、同 level scope、同 section／line／track／位置，且在 365 日 window 內。'] },
   { cells: ['Wire Wear L2/L1', '命中且既有 ACTION 為三個 canonical no-action 字串之一時 auto_verified；其他 ACTION 產生 review_required。'] },
-  { cells: ['未命中／既有 ACTION', 'L3 產生 Keep monitoring；L2/L1 保持 Pending；目前已有非空且非 Pending ACTION 時 status=skipped 並保持原值。'] },
+  { cells: ['未命中／既有 ACTION', '沒有相符的歷史紀錄時保留 Pending。已有非 Pending ACTION 時跳過。'] },
   { cells: ['候選排序', '先取 365 日邊界內候選，再按有效日期由新至舊；同日以 record_id 由大至小穩定排序，排除 self-match。'] },
 ];
 
 export const check1YearStatuses: GuideFlowStep[] = [
   { title: 'auto_verified', detail: '回傳 canonical ACTION 與 historical exception_id，automatic append 為 idempotent。' },
   { title: 'review_required', detail: '保留原值，提供 proposed ACTION／Reoccurrence ID、target record、exception 與 version。' },
-  { title: 'keep_monitoring', detail: '未命中 L3 時回傳 Keep monitoring，不建立 recurrence link。' },
+  { title: 'Check Keep Monitoring', detail: '將待跟進的 Stagger Left／Right L3 和 Wire Wear L2 暫存為 Keep monitoring。Wire Wear L2 的既有 Calculation 也會改為暫存。以 Save Edit 套用。' },
   { title: 'unmatched／skipped', detail: '保持原資料；日期、位置、identity 或 level 無法解析時以 skipped 加 reason。' },
 ];
 

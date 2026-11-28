@@ -1,0 +1,1952 @@
+[
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "45",
+    "series_id": "0233fa853f4fe6e053e73a41c598b9fb2979cd38dfff52cda78234885710d74d",
+    "wire_type": "unknown",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 11107.0,
+        "to_m": 11107.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 11107.0,
+        "to_m": 11117.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 11117.0,
+        "to_m": 11117.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 11117.0,
+        "to_m": 11994.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 11994.0,
+        "to_m": 11994.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 11994.0,
+        "to_m": 12026.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 12026.0,
+        "to_m": 12026.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [
+      [
+        11902.9,
+        11903.0
+      ]
+    ],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "57",
+    "series_id": "084b5028d5c33663dae538a0809b6079a42977dd18e1356ace33666c0e50d29b",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 15045.0,
+        "to_m": 15045.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 15045.0,
+        "to_m": 15053.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 15053.0,
+        "to_m": 15053.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 15053.0,
+        "to_m": 15681.3,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 15681.3,
+        "to_m": 15681.3,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 15681.3,
+        "to_m": 15687.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 15687.0,
+        "to_m": 15687.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "37",
+    "series_id": "0f8c8910759664f9bd31357620c46fe1c169ae25dfa5f3e20f5e74c2d991a5ad",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 8200.0,
+        "to_m": 8200.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 8200.0,
+        "to_m": 8210.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 8210.0,
+        "to_m": 8210.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 8210.0,
+        "to_m": 9126.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 9126.0,
+        "to_m": 9126.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 9126.0,
+        "to_m": 9136.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 9136.0,
+        "to_m": 9136.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "59",
+    "series_id": "1dd45f630757ff53793b7c8fe221fe41a4532842395b4cf6c394a7233b068012",
+    "wire_type": "unknown",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 15681.3,
+        "to_m": 15681.3,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 15681.3,
+        "to_m": 15687.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 15687.0,
+        "to_m": 15687.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 15687.0,
+        "to_m": 16870.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 16870.0,
+        "to_m": 16870.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [
+      [
+        15894.9,
+        15895.0
+      ]
+    ],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "33",
+    "series_id": "2620225b6e88678a92a06683d76b8788c850e2343521ece4f799c6f581c77b3c",
+    "wire_type": "unknown",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 6445.0,
+        "to_m": 6445.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 6445.0,
+        "to_m": 6458.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 6458.0,
+        "to_m": 6458.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 6458.0,
+        "to_m": 7383.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 7383.0,
+        "to_m": 7383.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 7383.0,
+        "to_m": 7394.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 7394.0,
+        "to_m": 7394.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [
+      [
+        6458.0,
+        6458.1
+      ]
+    ],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "1",
+    "series_id": "3cfdf4087ea717919b5011050134b4da9866d0194bd711aa3425510b23fc3a07",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 10.0,
+        "to_m": 10.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 10.0,
+        "to_m": 747.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 747.0,
+        "to_m": 747.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 747.0,
+        "to_m": 758.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 758.0,
+        "to_m": 758.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "35",
+    "series_id": "3d7cb99c9a13fa9f41f04f1ab24d411b16fc04d383c1ea08a49c1325c56a2012",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 7383.0,
+        "to_m": 7383.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 7383.0,
+        "to_m": 7394.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 7394.0,
+        "to_m": 7394.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 7394.0,
+        "to_m": 8200.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 8200.0,
+        "to_m": 8200.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 8200.0,
+        "to_m": 8210.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 8210.0,
+        "to_m": 8210.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "19",
+    "series_id": "4d5b444d099f877861bc7211bd3201b858a8a7a2e7143b690f48941201863e71",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 2854.0,
+        "to_m": 2854.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 2854.0,
+        "to_m": 3217.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 3217.0,
+        "to_m": 3217.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 3217.0,
+        "to_m": 3226.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 3226.0,
+        "to_m": 3226.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "21",
+    "series_id": "4d607f4eb560d8dcda05a6a1ff75d04f21fc7858339be231a43c3ddf909d07b0",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 3217.0,
+        "to_m": 3217.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 3217.0,
+        "to_m": 3226.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 3226.0,
+        "to_m": 3226.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 3226.0,
+        "to_m": 4209.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 4209.0,
+        "to_m": 4209.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "27",
+    "series_id": "4fad4dd9232bb8782d5a44b946a7f2e98d2d34e564dfe7ac33a5b8bbc347c4fa",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 5118.0,
+        "to_m": 5118.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 5118.0,
+        "to_m": 5125.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 5125.0,
+        "to_m": 5125.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 5125.0,
+        "to_m": 5860.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 5860.0,
+        "to_m": 5860.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 5860.0,
+        "to_m": 5883.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 5883.0,
+        "to_m": 5883.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "11",
+    "series_id": "65c937314250dce20c469a8069e732ddc68aec71382e12bb133e835d069825fe",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 747.0,
+        "to_m": 747.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 747.0,
+        "to_m": 758.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 758.0,
+        "to_m": 758.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 758.0,
+        "to_m": 1469.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 1469.0,
+        "to_m": 1469.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 1469.0,
+        "to_m": 1477.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 1477.0,
+        "to_m": 1477.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "49",
+    "series_id": "6846f7ab494c969bf0ed52a861bf17ae880285252252ba05568d4f2051d6579a",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 11994.0,
+        "to_m": 11994.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 11994.0,
+        "to_m": 12026.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 12026.0,
+        "to_m": 12026.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 12026.0,
+        "to_m": 12627.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 12627.0,
+        "to_m": 12627.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 12627.0,
+        "to_m": 12687.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 12687.0,
+        "to_m": 12687.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "17",
+    "series_id": "709092bcf39c274bddf555adec1253302a366ccbfb9fe7c2e7c55af9e9bc260e",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 2817.0,
+        "to_m": 2817.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 2817.0,
+        "to_m": 2829.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 2829.0,
+        "to_m": 2829.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 2829.0,
+        "to_m": 2853.5,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 2853.5,
+        "to_m": 2853.5,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "51",
+    "series_id": "84ed81ec709b821ecef284c8f013f53fe6cf610ac2a0151b7793bdd04c1cf29b",
+    "wire_type": "unknown",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 12627.0,
+        "to_m": 12627.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 12627.0,
+        "to_m": 12687.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 12687.0,
+        "to_m": 12687.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 12687.0,
+        "to_m": 13477.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 13477.0,
+        "to_m": 13477.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 13477.0,
+        "to_m": 13545.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 13545.0,
+        "to_m": 13545.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [
+      [
+        12789.9,
+        12790.0
+      ]
+    ],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "55",
+    "series_id": "916c6aa49ae17a33242380bb7541888d1bba62b670ef1ebe11c298af15b8d4f9",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 13971.0,
+        "to_m": 13971.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 13971.0,
+        "to_m": 13982.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 13982.0,
+        "to_m": 13982.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 13982.0,
+        "to_m": 15045.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 15045.0,
+        "to_m": 15045.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 15045.0,
+        "to_m": 15053.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 15053.0,
+        "to_m": 15053.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "41",
+    "series_id": "92c7b04a7097f42205c2c8e70e47d31c2bc093b33a83fb543a4f06029316b169",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 10092.0,
+        "to_m": 10092.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 10092.0,
+        "to_m": 10103.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 10103.0,
+        "to_m": 10103.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 10103.0,
+        "to_m": 11107.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 11107.0,
+        "to_m": 11107.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 11107.0,
+        "to_m": 11117.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 11117.0,
+        "to_m": 11117.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "53",
+    "series_id": "93f5bf4aa1b6c3287704bf92323652f336f3b0a2342ba244e8fd9102e8df9b46",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 13477.0,
+        "to_m": 13477.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 13477.0,
+        "to_m": 13545.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 13545.0,
+        "to_m": 13545.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 13545.0,
+        "to_m": 13971.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 13971.0,
+        "to_m": 13971.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 13971.0,
+        "to_m": 13982.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 13982.0,
+        "to_m": 13982.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "29",
+    "series_id": "96a2b340238a156f325880418a1f39b8e3908ce8ce62076ebad983d8ec15cd3b",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 5860.0,
+        "to_m": 5860.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 5860.0,
+        "to_m": 5883.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 5883.0,
+        "to_m": 5883.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 5883.0,
+        "to_m": 6445.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 6445.0,
+        "to_m": 6445.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 6445.0,
+        "to_m": 6458.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 6458.0,
+        "to_m": 6458.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "39",
+    "series_id": "a4fb359a0b9f203f61dc738eb0f2dbf707392d21794ae2e1e054bbe9a4ed9483",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 9126.0,
+        "to_m": 9126.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 9126.0,
+        "to_m": 9136.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 9136.0,
+        "to_m": 9136.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 9136.0,
+        "to_m": 10092.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 10092.0,
+        "to_m": 10092.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 10092.0,
+        "to_m": 10103.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 10103.0,
+        "to_m": 10103.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "13",
+    "series_id": "c25e723495b8d38e92707561c512b0c2a6137069367bd1ec4ac6bc400281c4f1",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 1469.0,
+        "to_m": 1469.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 1469.0,
+        "to_m": 1477.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 1477.0,
+        "to_m": 1477.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 1477.0,
+        "to_m": 1488.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 1488.0,
+        "to_m": 1488.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 1488.0,
+        "to_m": 1499.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 1499.0,
+        "to_m": 1499.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "15",
+    "series_id": "c35469ff17dd4ba5e3ea5cc7d9d23c67f569be71bfc1d982dcab56301d196268",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 1488.0,
+        "to_m": 1488.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 1488.0,
+        "to_m": 1499.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 1499.0,
+        "to_m": 1499.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 1499.0,
+        "to_m": 2817.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 2817.0,
+        "to_m": 2817.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 2817.0,
+        "to_m": 2829.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 2829.0,
+        "to_m": 2829.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TWL",
+    "branch": "Mainline",
+    "track": "UT",
+    "tension_length": "25",
+    "series_id": "e0910afb93d6d6a99d7346522a3d53a6a075b2a58501d3e523ae6ff9488c6e25",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "UT",
+        "from_m": 4209.0,
+        "to_m": 4209.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 4209.0,
+        "to_m": 5118.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 5118.0,
+        "to_m": 5118.0,
+        "closed": "both"
+      },
+      {
+        "track": "UT",
+        "from_m": 5118.0,
+        "to_m": 5125.0,
+        "closed": "neither"
+      },
+      {
+        "track": "UT",
+        "from_m": 5125.0,
+        "to_m": 5125.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        0.0,
+        6458.0,
+        "OCS"
+      ],
+      [
+        6458.1,
+        11902.9,
+        "OCS"
+      ],
+      [
+        11903.0,
+        12789.9,
+        "OCS"
+      ],
+      [
+        12790.0,
+        15894.9,
+        "OCS"
+      ],
+      [
+        15895.0,
+        17000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "047f48fd0c83716e1c42745d3cd50a2a3815151fbd22926567015ff52ef1eac1"
+  },
+  {
+    "line_group": "TKL",
+    "branch": "TKS",
+    "track": "DT",
+    "tension_length": "582",
+    "series_id": "29e8641dfc14bc420049d61eb441ef3c33e1663ccc375767a0a151f56b02198a",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "DT",
+        "from_m": 63824.0,
+        "to_m": 63824.0,
+        "closed": "both"
+      },
+      {
+        "track": "DT",
+        "from_m": 63824.0,
+        "to_m": 63895.0,
+        "closed": "neither"
+      },
+      {
+        "track": "DT",
+        "from_m": 63895.0,
+        "to_m": 63895.0,
+        "closed": "both"
+      },
+      {
+        "track": "DT",
+        "from_m": 63895.0,
+        "to_m": 64286.0,
+        "closed": "neither"
+      },
+      {
+        "track": "DT",
+        "from_m": 64286.0,
+        "to_m": 64286.0,
+        "closed": "both"
+      },
+      {
+        "track": "DT",
+        "from_m": 64286.0,
+        "to_m": 64356.0,
+        "closed": "neither"
+      },
+      {
+        "track": "DT",
+        "from_m": 64356.0,
+        "to_m": 64356.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        60000.0,
+        70000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+  },
+  {
+    "line_group": "TKL",
+    "branch": "TKS",
+    "track": "DT",
+    "tension_length": "580",
+    "series_id": "4b9eae7587d2e6300482522201a99af012b252606a825937471e24c0e71de9f7",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "DT",
+        "from_m": 63276.0,
+        "to_m": 63276.0,
+        "closed": "both"
+      },
+      {
+        "track": "DT",
+        "from_m": 63276.0,
+        "to_m": 63824.0,
+        "closed": "neither"
+      },
+      {
+        "track": "DT",
+        "from_m": 63824.0,
+        "to_m": 63824.0,
+        "closed": "both"
+      },
+      {
+        "track": "DT",
+        "from_m": 63824.0,
+        "to_m": 63895.0,
+        "closed": "neither"
+      },
+      {
+        "track": "DT",
+        "from_m": 63895.0,
+        "to_m": 63895.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        60000.0,
+        70000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+  },
+  {
+    "line_group": "TKL",
+    "branch": "TKS",
+    "track": "DT",
+    "tension_length": "590",
+    "series_id": "a0f283c3d974ea79219f975b34fd385bd2ab15b058e379b5556595ff32a26b6a",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "DT",
+        "from_m": 65284.0,
+        "to_m": 65284.0,
+        "closed": "both"
+      },
+      {
+        "track": "DT",
+        "from_m": 65284.0,
+        "to_m": 65354.0,
+        "closed": "neither"
+      },
+      {
+        "track": "DT",
+        "from_m": 65354.0,
+        "to_m": 65354.0,
+        "closed": "both"
+      },
+      {
+        "track": "DT",
+        "from_m": 65354.0,
+        "to_m": 66392.0,
+        "closed": "neither"
+      },
+      {
+        "track": "DT",
+        "from_m": 66392.0,
+        "to_m": 66392.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        60000.0,
+        70000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+  },
+  {
+    "line_group": "TKL",
+    "branch": "TKS",
+    "track": "DT",
+    "tension_length": "584",
+    "series_id": "c81be09dafc600ab2aaff6611dee815bcb91306e38d64c2a5885174efef5abbe",
+    "wire_type": "OCS",
+    "physical_intervals": [
+      {
+        "track": "DT",
+        "from_m": 64286.0,
+        "to_m": 64286.0,
+        "closed": "both"
+      },
+      {
+        "track": "DT",
+        "from_m": 64286.0,
+        "to_m": 64356.0,
+        "closed": "neither"
+      },
+      {
+        "track": "DT",
+        "from_m": 64356.0,
+        "to_m": 64356.0,
+        "closed": "both"
+      },
+      {
+        "track": "DT",
+        "from_m": 64356.0,
+        "to_m": 65284.0,
+        "closed": "neither"
+      },
+      {
+        "track": "DT",
+        "from_m": 65284.0,
+        "to_m": 65284.0,
+        "closed": "both"
+      },
+      {
+        "track": "DT",
+        "from_m": 65284.0,
+        "to_m": 65354.0,
+        "closed": "neither"
+      },
+      {
+        "track": "DT",
+        "from_m": 65354.0,
+        "to_m": 65354.0,
+        "closed": "both"
+      }
+    ],
+    "ocs_uncovered_positive_intervals": [],
+    "boundary_rows": [
+      [
+        60000.0,
+        70000.0,
+        "OCS"
+      ]
+    ],
+    "metadata_fingerprint": "be091eb63f7f84768f6ebeeb5bee37aef086f460bfe6a1f962b255842a946139"
+  }
+]

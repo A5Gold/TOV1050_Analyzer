@@ -1,6 +1,6 @@
 import { apiErrorMessage } from '../api/errorMessage';
 import { canonicalBranch, normalizeReportIdentity, normalizeDirection } from '../config/lineCatalog';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { 
   Box, Typography, Button, Paper, 
   CircularProgress, Alert, Stack, List, ListItem, ListItemText,
@@ -30,6 +30,9 @@ import { ExceptionRecord } from '../types/api';
 import { useAnalysisStore, createCompareSession } from '../store/useAnalysisStore';
 import { useDatabaseStore } from '../store/useDatabaseStore';
 import ComparisonDataGrid, { ComparisonRow } from '../components/HistoryCompare/ComparisonDataGrid';
+import {
+  effectiveComparisonAction, KEEP_MONITORING_ACTION, shouldKeepMonitoring,
+} from '../components/HistoryCompare/comparisonAction';
 import ComparisonFilterPanel from '../components/HistoryCompare/ComparisonFilterPanel';
 import ComparisonChart from '../components/HistoryCompare/ComparisonChart';
 import AlgorithmTutorialDialog from '../components/HistoryCompare/AlgorithmTutorialDialog';
@@ -45,6 +48,9 @@ import AnalysisWorkspaceSkeleton from '../components/AnalysisWorkspaceSkeleton';
 // --- Helpers ---
 
 const generateId = () => Date.now().toString(36) + Math.random().toString(36).substr(2);
+
+const EMPTY_CHANGES = new Map<string, Partial<ComparisonRow>>();
+const EMPTY_SELECTION = new Set<string>();
 
 const HistoryCompareView = () => {
   const {
@@ -68,19 +74,12 @@ const HistoryCompareView = () => {
   const [resultTabIndex, setResultTabIndex] = useState(0); // 0: Table, 1: Chart
   const [chartViewport, setChartViewport] = useState<{ rowId: string; from: number; to: number } | null>(null);
   const [toast, setToast] = useState<{ open: boolean; message: string; severity: 'info' | 'success' | 'error' }>({ open: false, message: '', severity: 'info' });
-  const [isChecking1Year, setIsChecking1Year] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   
   // Feature-001: Dialog state for Save to DB and Check 1 Year
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [check1YearDialogOpen, setCheck1YearDialogOpen] = useState(false);
 
-  // Phase 11 Issue 4: Batch edit state
-  const [selectedRowIds, setSelectedRowIds] = useState<Set<string>>(new Set());
-  const [pendingChanges, setPendingChanges] = useState<Map<string, Partial<ComparisonRow>>>(new Map());
-  const [pendingReviewProposals, setPendingReviewProposals] = useState<Array<Record<string, any>>>([]);
-  const [approvedReviewProposals, setApprovedReviewProposals] = useState<Array<Record<string, any>>>([]);
-  const [check1YearSummary, setCheck1YearSummary] = useState<Record<string, number> | null>(null);
   const [batchEditDialogOpen, setBatchEditDialogOpen] = useState(false);
 
   // Phase 12 Issue 2: Filtered comparison data (client-side)
@@ -108,6 +107,33 @@ const HistoryCompareView = () => {
   // --- Active Session Logic ---
   useEffect(() => { if (!compareSessions.length) setConfigOpen(true); ensureCompareSession(); }, [compareSessions.length, activeCompareTabId, ensureCompareSession]);
   const activeSession = compareSessions.find(s => s.id === activeCompareTabId);
+  const pendingChanges = activeSession?.pendingChanges ?? EMPTY_CHANGES;
+  const selectedRowIds = activeSession?.selectedRowIds ?? EMPTY_SELECTION;
+  const pendingReviewProposals = activeSession?.pendingReviewProposals ?? [];
+  const approvedReviewProposals = activeSession?.approvedReviewProposals ?? [];
+  const isChecking1Year = Boolean(activeSession?.checking1Year);
+  const tableMetadata = useMemo(() => {
+    const file = parseMetadataFromFileName(activeSession?.latestFileName ?? '');
+    const result = activeSession?.resultMetadata ?? {};
+    return {
+      line: result.line || file.line,
+      track: result.track || file.track,
+      section: result.section || file.section,
+      task_no: result.task_no || file.task_no,
+      station_start: result.station_start || file.station_start,
+      station_end: result.station_end || file.station_end,
+      task_run_date: result.task_run_date || result.date_str || file.task_run_date,
+    };
+  }, [activeSession?.latestFileName, activeSession?.resultMetadata, activeSession?.repeatedData]);
+  const filterRows = useMemo(() => (activeSession?.repeatedData ?? []).map(row => {
+    const id = getFieldValue(row, 'exception_id', row.id);
+    return {
+      ...row,
+      track: getFieldValue(row, 'track', '') || tableMetadata.track || undefined,
+      task_no: getFieldValue(row, 'task_no', '') || tableMetadata.task_no || undefined,
+      action: effectiveComparisonAction(row, pendingChanges.get(id)),
+    };
+  }), [activeSession?.repeatedData, pendingChanges, tableMetadata]);
   const hasComparisonResult = Boolean(activeSession?.latestFileName || activeSession?.compareJobId || activeSession?.repeatedData.length);
   const idleWorkspace = !hasComparisonResult && !activeSession?.loading && !activeSession?.comparePendingJobId;
   useEffect(() => {
@@ -146,7 +172,7 @@ const HistoryCompareView = () => {
       if (!activeSession) return;
 
       // Find the original row to compute diff
-      const originalRow = activeSession.repeatedData.find(r => r.id === newRow.id);
+      const originalRow = activeSession.repeatedData.find(r => getFieldValue(r, 'exception_id', r.id) === newRow.id);
       if (!originalRow) return;
 
       // Compute changed fields only (immutable pattern)
@@ -162,8 +188,11 @@ const HistoryCompareView = () => {
       ] as const;
 
       editableFields.forEach((field) => {
-        if ((newRow as any)[field] !== (originalRow as any)[field]) {
-          (mergedChanges as any)[field] = (newRow as any)[field];
+        const originalValue = field === 'action' ? effectiveComparisonAction(originalRow) : (originalRow as any)[field];
+        if (newRow[field] !== originalValue) {
+          mergedChanges[field] = newRow[field];
+        } else {
+          delete mergedChanges[field];
         }
       });
 
@@ -173,7 +202,7 @@ const HistoryCompareView = () => {
       } else {
         updatedMap.delete(newRow.id);
       }
-      setPendingChanges(updatedMap);
+      updateCompareSession(activeSession.id, { pendingChanges: updatedMap });
   };
 
   const handleRowClick = (row: ComparisonRow) => {
@@ -363,6 +392,8 @@ const HistoryCompareView = () => {
         const latest = chain && chain.length > 0 ? chain[0] : '';
 
         updateCompareSession(activeSession.id, { 
+            pendingChanges: undefined, pendingReviewProposals: undefined, approvedReviewProposals: undefined,
+            selectedRowIds: undefined, check1YearSummary: undefined,
             repeatedData: flat, 
             latestFileName: latest,
             loading: false,
@@ -469,14 +500,14 @@ const HistoryCompareView = () => {
    */
   const handleBatchEditConfirm = (changes: BatchEditValues) => {
     setBatchEditDialogOpen(false);
-    if (selectedRowIds.size === 0 || Object.keys(changes).length === 0) return;
+    if (!activeSession || selectedRowIds.size === 0 || Object.keys(changes).length === 0) return;
 
     const updatedMap = new Map(pendingChanges);
     selectedRowIds.forEach((rowId) => {
       const existing = updatedMap.get(rowId) || {};
       updatedMap.set(rowId, { ...existing, ...changes });
     });
-    setPendingChanges(updatedMap);
+    updateCompareSession(activeSession.id, { pendingChanges: updatedMap });
   };
 
   /**
@@ -487,18 +518,15 @@ const HistoryCompareView = () => {
     if (!activeSession || pendingChanges.size === 0) return;
 
     const updatedList = activeSession.repeatedData.map((row) => {
-      const changes = pendingChanges.get(row.id);
+      const changes = pendingChanges.get(getFieldValue(row, 'exception_id', row.id));
       return changes ? { ...row, ...changes } as ExceptionRecord : row;
     });
 
-    updateCompareSession(activeSession.id, { repeatedData: updatedList });
-    if (pendingReviewProposals.length) {
-      setApprovedReviewProposals(current => [...current, ...pendingReviewProposals]);
-      setPendingReviewProposals([]);
-    }
-    setPendingChanges(new Map());
-    setPendingReviewProposals([]);
-    setSelectedRowIds(new Set());
+    updateCompareSession(activeSession.id, {
+      repeatedData: updatedList,
+      approvedReviewProposals: [...approvedReviewProposals, ...pendingReviewProposals],
+      pendingReviewProposals: [], pendingChanges: undefined, selectedRowIds: undefined,
+    });
     setToast({ open: true, message: `Saved ${pendingChanges.size} record changes`, severity: 'success' });
   };
 
@@ -506,10 +534,31 @@ const HistoryCompareView = () => {
    * Phase 11 Issue 4: Discard all pending changes
    */
   const handleDiscardChanges = () => {
-    if (pendingChanges.size === 0) return;
-    setPendingChanges(new Map());
-    setSelectedRowIds(new Set());
+    if (!activeSession || pendingChanges.size === 0) return;
+    updateCompareSession(activeSession.id, { pendingChanges: undefined, pendingReviewProposals: [], selectedRowIds: undefined });
     setToast({ open: true, message: 'All pending changes discarded', severity: 'info' });
+  };
+
+  const handleCheckKeepMonitoring = () => {
+    if (!activeSession || isChecking1Year || isSaving) return;
+    const staged = new Map(pendingChanges);
+    let count = 0;
+    for (const row of getRealData()) {
+      const id = String(getFieldValue(row, 'exception_id', row.id));
+      const changes = staged.get(id);
+      if (changes?.action !== undefined) continue;
+      const level = getFieldValue(row, 'level', '') || getFieldValue(row, 'Level', '');
+      if (shouldKeepMonitoring(getFieldValue(row, 'exception_type', ''), level, effectiveComparisonAction(row))) {
+        staged.set(id, { ...changes, action: KEEP_MONITORING_ACTION });
+        count++;
+      }
+    }
+    if (count) updateCompareSession(activeSession.id, { pendingChanges: staged });
+    setToast({
+      open: true,
+      message: count ? `Staged Keep monitoring for ${count} records. Use Save Edit to apply.` : 'No records need Keep monitoring.',
+      severity: 'info',
+    });
   };
 
   /**
@@ -542,7 +591,7 @@ const HistoryCompareView = () => {
     if (!activeSession) return;
 
     setCheck1YearDialogOpen(false);
-    setIsChecking1Year(true);
+    updateCompareSession(activeSession.id, { checking1Year: true });
     setToast({ open: true, message: 'Checking 1 year records in database...', severity: 'info' });
 
     const realData = getRealData();
@@ -576,7 +625,7 @@ const HistoryCompareView = () => {
           track: metadata.track,
           section: normalized.section || filterSection || '',
           task_run_date: normalized.task_run_date || metadata.date_str || '',
-          action: normalized.action || '',
+          action: effectiveComparisonAction(row),
           current_check_result: normalized.check_result || '',
         };
       });
@@ -595,16 +644,16 @@ const HistoryCompareView = () => {
       // Backend returns { status, match_count, exceptions } — map to frontend field names
       const isSuccess = response.status === 'success' || response.success;
       if (isSuccess) {
-        setCheck1YearSummary({
+        const current = useAnalysisStore.getState().compareSessions.find(session => session.id === activeSession.id);
+        if (!current) return;
+        const check1YearSummary = {
           checked: response.checked_count ?? exceptionsForCheck.length,
           matches: response.match_count ?? response.matched_count ?? 0,
           autoVerified: response.auto_verified_count ?? 0,
           reviewRequired: response.review_required_count ?? 0,
-          keepMonitoring: response.keep_monitoring_count ?? 0,
           unmatched: response.unmatched_count ?? 0,
           skipped: response.skipped_count ?? 0,
-        });
-        setPendingReviewProposals(response.review_proposals ?? []);
+        };
         // Build matched map from updated exceptions returned by backend
         const updatedExceptions: Array<Record<string, any>> = response.exceptions || response.matches || [];
         const matchedMap = new Map<string, { reoccurrence_id: string; action: string }>();
@@ -612,37 +661,36 @@ const HistoryCompareView = () => {
           const excId = exc.exception_id || exc.id || '';
           const excAction = exc.action || '';
           const excReoccurrenceId = exc.reoccurrence_id || '';
-          if (excReoccurrenceId && excAction) {
+          if (excAction && (exc.check_1_year_status === 'auto_verified' || (!exc.check_1_year_status && excReoccurrenceId))) {
             matchedMap.set(excId, { reoccurrence_id: excReoccurrenceId, action: excAction });
           }
         }
 
         // M5: Use normalized ID for matching
-        const updatedData = activeSession.repeatedData.map(row => {
-          const rowId = row.id || (row as any).exception_id || '';
+        const updatedData = current.repeatedData.map(row => {
+          const rowId = getFieldValue(row, 'exception_id', row.id);
           const match = matchedMap.get(rowId);
           if (match) {
             return {
               ...row,
               action: match.action,
-              reoccurrence_id: match.reoccurrence_id,
+              ...(match.reoccurrence_id ? { reoccurrence_id: match.reoccurrence_id } : {}),
             } as ExceptionRecord;
           }
           return row;
         });
 
-        const staged = new Map(pendingChanges);
+        const staged = new Map(current.pendingChanges);
         updatedExceptions.filter(exc => exc.check_1_year_status === 'review_required').forEach(exc => {
           const id = String(exc.exception_id || exc.id || '');
           staged.set(id, {
-            ...(staged.get(id) || {}),
             action: exc.proposed_action || exc.action,
             reoccurrence_id: exc.proposed_reoccurrence_id || exc.reoccurrence_id,
+            ...staged.get(id),
           });
         });
-        setPendingChanges(staged);
-
-        updateCompareSession(activeSession.id, { repeatedData: updatedData });
+        updateCompareSession(activeSession.id, { repeatedData: updatedData, pendingChanges: staged,
+          pendingReviewProposals: response.review_proposals ?? [], check1YearSummary });
 
         const matchCount = response.match_count ?? response.matched_count ?? matchedMap.size;
         const checkedCount = response.checked_count ?? exceptionsForCheck.length;
@@ -659,7 +707,7 @@ const HistoryCompareView = () => {
       console.error("Check 1 year record failed:", err);
       setToast({ open: true, message: errorMsg, severity: 'error' });
     } finally {
-      setIsChecking1Year(false);
+      updateCompareSession(activeSession.id, { checking1Year: false });
     }
   };
 
@@ -669,11 +717,12 @@ const HistoryCompareView = () => {
    * 
    * Bug 10.6-4: Added task_run_date extraction from filename
    */
-  const parseMetadataFromFileName = (filename: string) => {
+  function parseMetadataFromFileName(filename: string) {
     const parts = filename.replace(/\.[^/.]+$/, '').split('_');
     const custom = !!parts[3]?.includes('-');
     const fileDate = /^\d{8}$/.test(parts[0] || '') ? parts[0] : '';
     const identity = normalizeReportIdentity(parts[1] || '', custom ? '' : parts[3] || '');
+    const fileTrack = parts[2] || '';
     const unique = (keys: string[]) => {
       const values = new Set((activeSession?.repeatedData || []).map(row => {
         const item = normalizeRecord(row) as Record<string, any>;
@@ -687,7 +736,8 @@ const HistoryCompareView = () => {
     return {
       ...(activeSession?.resultMetadata || {}),
       line: activeSession?.resultMetadata?.line || (rowLine !== undefined ? rowIdentity?.line || '' : identity.line),
-      track: activeSession?.resultMetadata?.track || unique(['track']) || (custom ? '' : normalizeDirection(parts[2] || '') ? parts[2] : ''),
+      track: activeSession?.resultMetadata?.track || unique(['track']) ||
+        (!custom && (normalizeDirection(fileTrack) || fileTrack.toUpperCase() === 'S1') ? fileTrack : ''),
       section: activeSession?.resultMetadata?.section || rowSection || identity.section,
       date_str: activeSession?.resultMetadata?.date_str || unique(['task_run_date', 'date_str']) || fileDate,
       task_run_date: activeSession?.resultMetadata?.date_str || unique(['task_run_date', 'date_str']) || fileDate,
@@ -695,7 +745,7 @@ const HistoryCompareView = () => {
       station_start: activeSession?.resultMetadata?.station_start || unique(['station_start']) || (custom ? parts[3]?.split('-')[0] : parts[4]),
       station_end: activeSession?.resultMetadata?.station_end || unique(['station_end']) || (custom ? parts[3]?.split('-')[1] : parts[5]),
     };
-  };
+  }
 
   /**
    * Feature-001: Get real data (non-mock) from active session
@@ -824,7 +874,7 @@ const HistoryCompareView = () => {
           ...row,
           Section: (normalizeRecord(row) as any).section || options.section,
           // Bug 10.9.1-5 FIX: Sync action field - use existing value or default to 'Pending'
-          action: (row as any).action || 'Pending',
+          action: effectiveComparisonAction(row),
         })),
         latest_file_name: activeSession.latestFileName,
         comparison_files: comparisonFiles,
@@ -842,7 +892,7 @@ const HistoryCompareView = () => {
       }
 
       setToast({ open: true, message, severity: 'success' });
-      setApprovedReviewProposals([]);
+      updateCompareSession(activeSession.id, { approvedReviewProposals: [] });
     } catch (err: any) {
       const errorMsg = apiErrorMessage(err, 'Failed to save to database');
       console.error("Save to database failed:", err);
@@ -940,7 +990,12 @@ const HistoryCompareView = () => {
                     borderColor: 'divider'
                 }}>
                     {configOpen && <Typography variant="subtitle2" fontWeight="bold">Input Configuration</Typography>}
-                    <IconButton size="small" onClick={() => setConfigOpen(!configOpen)}>
+                    <IconButton
+                        size="small"
+                        aria-label={configOpen ? 'Collapse input configuration' : 'Expand input configuration'}
+                        aria-expanded={configOpen}
+                        onClick={() => setConfigOpen(!configOpen)}
+                    >
                         {configOpen ? <KeyboardArrowLeftIcon /> : <KeyboardArrowRightIcon />}
                     </IconButton>
                 </Box>
@@ -1066,7 +1121,7 @@ const HistoryCompareView = () => {
                             fullWidth 
                             size="large"
                             onClick={() => handleCompare()}
-                            disabled={activeSession.loading || !activeSession.latestFile || !activeSession.closestPreviousFile}
+                            disabled={activeSession.loading || isChecking1Year || isSaving || pendingChanges.size > 0 || approvedReviewProposals.length > 0 || !activeSession.latestFile || !activeSession.closestPreviousFile}
                             startIcon={activeSession.loading ? <CircularProgress size={20} color="inherit" /> : <CompareArrowsIcon />}
                             sx={{ mt: 3 }}
                         >
@@ -1144,9 +1199,9 @@ const HistoryCompareView = () => {
                                 spacing={1}
                                 alignItems={{ xs: 'stretch', xl: 'center' }}
                             >
-                                {check1YearSummary && check1YearSummary.reviewRequired > 0 && (
+                                {pendingReviewProposals.length > 0 && (
                                   <Alert severity="warning" icon={<HelpOutlineIcon />} sx={{ width: '100%' }}>
-                                    Check 1 Year 有 {check1YearSummary.reviewRequired} 筆需要複核。請檢查粉紅列及橙色 proposed 欄位，先 Save Edit，再 Save to DB。
+                                    Check 1 Year 有 {activeSession.check1YearSummary?.reviewRequired ?? pendingReviewProposals.length} 筆需要複核。請檢查粉紅列及橙色 proposed 欄位，先 Save Edit，再 Save to DB。
                                   </Alert>
                                 )}
                                 <Stack
@@ -1219,6 +1274,14 @@ const HistoryCompareView = () => {
                                     <Button
                                         variant="outlined"
                                         size="small"
+                                        onClick={handleCheckKeepMonitoring}
+                                        disabled={isChecking1Year || isSaving}
+                                    >
+                                        Check Keep Monitoring
+                                    </Button>
+                                    <Button
+                                        variant="outlined"
+                                        size="small"
                                         color="success"
                                         startIcon={<DownloadIcon />}
                                         onClick={handleDownload}
@@ -1259,35 +1322,33 @@ const HistoryCompareView = () => {
                         )}
                         {idleWorkspace && <AnalysisWorkspaceSkeleton comparison />}
                         {!idleWorkspace && resultTabIndex === 0 && (
-                            <Box sx={{ height: '100%', width: '100%', p: 2, overflow: 'auto' }}>
-                                <Paper elevation={0} sx={{ height: '100%', minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                            <Box sx={{ height: '100%', width: '100%', minWidth: 0, p: 2, overflow: 'auto', boxSizing: 'border-box' }}>
+                                <Paper elevation={0} sx={{ minHeight: '100%', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                                     {/* Phase 12 Issue 2: Collapsible filter panel */}
                                     <ComparisonFilterPanel
-                                        data={activeSession.repeatedData as ComparisonRow[]}
+                                        key={activeSession.id}
+                                        data={filterRows}
                                         onFilteredDataChange={setFilteredComparisonData}
                                     />
-                                    <Box sx={{ flexGrow: 1, minHeight: 0, overflow: 'hidden' }}>
+                                    <Box sx={{ flex: '1 0 360px', minWidth: 0, overflow: 'hidden', position: 'relative' }}>
+                                    <Box sx={{ position: 'absolute', inset: 0 }}>
                                     <ComparisonDataGrid 
-                                        data={filteredComparisonData ?? activeSession.repeatedData}
+                                        data={filteredComparisonData ?? filterRows}
                                         hasAnalyzed={!!activeSession.latestFileName}
                                         onRowUpdate={handleRowUpdate} 
                                         onRowClick={handleRowClick}
                                         onViewChart={handleViewChart}
                                         selectedRowIds={selectedRowIds}
-                                        onSelectionChange={setSelectedRowIds}
+                                        onSelectionChange={ids => updateCompareSession(activeSession.id, { selectedRowIds: ids })}
+                                        columnVisibilityModel={activeSession.columnVisibilityModel ?? {}}
+                                        onColumnVisibilityModelChange={model => updateCompareSession(activeSession.id, { columnVisibilityModel: model })}
+                                        freezeThrough={activeSession.freezeThrough}
+                                        onFreezeThroughChange={field => updateCompareSession(activeSession.id, { freezeThrough: field })}
                                         pendingChanges={pendingChanges}
                                         reviewIds={new Set(pendingReviewProposals.map(proposal => String(proposal.exception_id || '')))}
-                                        metadata={{
-                                            line: activeSession.latestFileName ? parseMetadataFromFileName(activeSession.latestFileName).line : undefined,
-                                            track: activeSession.latestFileName ? parseMetadataFromFileName(activeSession.latestFileName).track : undefined,
-                                            task_no: activeSession.resultMetadata?.task_no || (activeSession.latestFileName ? parseMetadataFromFileName(activeSession.latestFileName).task_no : undefined),
-                                            station_start: activeSession.resultMetadata?.station_start || (activeSession.latestFileName ? parseMetadataFromFileName(activeSession.latestFileName).station_start : undefined),
-                                            station_end: activeSession.resultMetadata?.station_end || (activeSession.latestFileName ? parseMetadataFromFileName(activeSession.latestFileName).station_end : undefined),
-                                            task_run_date: activeSession.latestFileName 
-                                                ? parseMetadataFromFileName(activeSession.latestFileName).task_run_date 
-                                                : undefined
-                                        }}
+                                        metadata={tableMetadata}
                                     />
+                                    </Box>
                                     </Box>
                                 </Paper>
                             </Box>
