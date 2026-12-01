@@ -338,7 +338,6 @@ def build_cycle_preview(
         blocking_reasons=tuple(blocking_reasons),
         can_save=(
             bool(records)
-            and any(segment.is_present for segment in segments)
             and not hard_blocking_reasons
         ),
         generated_at=datetime.now(timezone.utc),

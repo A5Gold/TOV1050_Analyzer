@@ -7,12 +7,13 @@ from contextvars import ContextVar
 
 from fastapi import HTTPException
 
-from app.core.line_registry import normalize_line
+from app.core.line_registry import LINE_CATALOG, normalize_line
 from app.core.report_context import (
-    ensure_compatible_scopes, filename_context, load_report_preflight, metadata_values,
+    TOV640_CLEANED_RAW,
+    declared_chart_data_mode, ensure_compatible_scopes, filename_context, load_report_preflight, metadata_values, monthly_chart_sheet,
     normalize_report_row, read_report_context, sheet_records, context_values,
 )
-from app.core.wear_job_context import wear_progress
+from app.core.wear_job_context import wear_checkpoint, wear_progress
 
 LEGACY_REPORT_IDENTITIES = ContextVar("legacy_report_identities", default=None)
 
@@ -45,7 +46,7 @@ def report_date(value):
         return None
 
 
-def identify_reports(uploads, selected_line, requested_date=None):
+def identify_reports(uploads, selected_line, requested_date=None, *, monthly=False):
     """Workbook cells are authoritative; filename only supplies missing facts."""
     line = normalize_line(selected_line)
     explicit_date = None
@@ -69,29 +70,28 @@ def identify_reports(uploads, selected_line, requested_date=None):
             try:
                 base = read_report_context(small, filename)
                 metadata = metadata_values(small)
-                mode = str(metadata.get("chart_data_mode") or metadata.get("aggregation") or "").strip()
-                if mode and mode not in {"chainage_median", "median", "report_chainage_median"}:
+                mode = declared_chart_data_mode(metadata, monthly=monthly)
+                sheet_name = monthly_chart_sheet(metadata) if monthly else "ChartData"
+                verified_raw_candidate = (monthly and mode in {"cleaned_raw", TOV640_CLEANED_RAW}
+                                          and LINE_CATALOG[line]["source_system"] == "TOV640")
+                if mode and mode not in {"chainage_median", "median", "report_chainage_median"} and not verified_raw_candidate:
                     raise ValueError(f"ChartData mode {mode!r} is not chainage median")
             finally:
                 small.close()
             upload.file.seek(0)
-            chart = load_report_preflight(upload.file, sheet_names={"ChartData"})
+            chart = load_report_preflight(upload.file, sheet_names={sheet_name})
             try:
-                if "ChartData" not in chart.sheetnames:
-                    raise ValueError("Missing ChartData worksheet")
+                if sheet_name not in chart.sheetnames:
+                    raise ValueError(f"Missing {sheet_name} worksheet")
                 contexts = [base]
                 dates = set()
-                positions = []
+                ranges = {}
                 tasks = set()
-                identities = set()
-                for row in sheet_records(chart["ChartData"]):
+                identities = {}
+                for row_index, row in enumerate(sheet_records(chart[sheet_name])):
+                    if row_index % 4096 == 0:
+                        wear_checkpoint()
                     raw_position = next((value for key, value in row.items() if str(key).strip().lower() == "chainage"), None)
-                    try:
-                        position = float(raw_position)
-                        if math.isfinite(position):
-                            positions.append(position)
-                    except (ValueError, TypeError, OverflowError):
-                        pass
                     values = context_values(row)
                     measurement_date = report_date(values["run_date"])
                     if measurement_date:
@@ -101,8 +101,17 @@ def identify_reports(uploads, selected_line, requested_date=None):
                         tasks.add(task)
                     identity = (values["line"], values["branch"], values["track"], values["section"])
                     if identity not in identities:
-                        contexts.append(normalize_report_row(row, base, source=f"{filename} ChartData"))
-                        identities.add(identity)
+                        row_context = normalize_report_row(row, base, source=f"{filename} ChartData")
+                        contexts.append(row_context)
+                        identities[identity] = row_context.section or row_context.branch
+                    try:
+                        position = float(raw_position)
+                    except (ValueError, TypeError, OverflowError):
+                        continue
+                    if math.isfinite(position):
+                        section = identities[identity]
+                        first, _, start, end = ranges.get(section, (position,) * 4)
+                        ranges[section] = (first, position, min(start, position), max(end, position))
                 context = ensure_compatible_scopes(contexts, source=filename)
             finally:
                 chart.close()
@@ -121,19 +130,25 @@ def identify_reports(uploads, selected_line, requested_date=None):
             # Multiple tasks are legal representative identities. Keep every row's
             # task in ChartData; the manifest token is only a fallback.
             task = next(iter(tasks)) if len(tasks) == 1 else "REPORT_MULTITASK"
-            if not dates:
+            if not dates and not monthly:
                 fallback_date = report_date(context.run_date)
                 if fallback_date:
                     dates.add(fallback_date)
             sources.append({"filename": filename, "line": line, "branch": context.branch,
                 "track": context.track, "direction": context.direction,
                 "section": context.section, "task_no": task, "tasks": sorted(tasks),
-                "from_m": min(positions) if positions else None,
-                "to_m": max(positions) if positions else None,
+                "from_m": min((start for _, _, start, _ in ranges.values()), default=None),
+                "to_m": max((end for _, _, _, end in ranges.values()), default=None),
                 "acquisition_date": max(dates) if dates else None,
                 "acquisition_date_from": min(dates) if dates else None,
                 "acquisition_date_to": max(dates) if dates else None,
                 "declared_chart_data_mode": mode or "unspecified_legacy"})
+            if monthly:
+                sources[-1]["observed_sections"] = [
+                    dict(section=section or context.section or context.branch, first_m=first, last_m=last,
+                         from_m=min(first, last), to_m=max(first, last))
+                    for section, (first, last, _, _) in sorted(ranges.items())
+                ]
         except (ValueError, KeyError, OSError, zipfile.BadZipFile) as exc:
             errors.append({"filename": filename, "message": str(exc)})
         finally:

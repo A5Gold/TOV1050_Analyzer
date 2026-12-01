@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import cached_property
 from pathlib import Path
 
 import numpy as np
@@ -29,10 +30,46 @@ class TOV1050MetadataManager(TOV1050CapabilitiesMixin, MetadataManager):
         return self._approved_provider
 
     def map_approved_enrichment(self, frame, line, section, track):
-        return self.approved_interval_provider().map_frame(frame, line, section, track)
+        provider = self.approved_interval_provider()
+        scopes = self.measurement_scopes(frame['Chainage'], line, section, track)
+        if scopes is None:
+            return provider.map_frame(frame, line, section, track)
+        columns = ['Tension Length', 'Overlap', 'Landmark']
+        for column in columns:
+            frame[column] = pd.Series(None, index=frame.index, dtype=object)
+        for route_section, route_track, mask in scopes:
+            if mask.any():
+                mapped = provider.map_frame(frame.loc[mask, ['Chainage']].copy(), line, route_section, route_track)
+                frame.loc[mask, columns] = mapped[columns].to_numpy()
+        return frame
 
     def enrichment_evidence(self, position, line, section, track):
+        if self._is_drl_passing_loop(line, section):
+            if self._outside_drl_passing_loop(position):
+                section, track = 'Mainline', 'UT'
         return self.approved_interval_provider().lookup(position, line, section, track)
+
+    @staticmethod
+    def _is_drl_passing_loop(line, section):
+        return str(line).strip().upper() == 'DRL' and str(section).strip().upper() in {'PL', 'PASSING LOOP'}
+
+    @cached_property
+    def _drl_passing_loop_limits(self):
+        intervals = self.get_track_type_intervals('DRL', 'PL', 'UT').index
+        if not len(intervals):
+            raise ValueError(f'{self.config_path.name}/DRL PL has no Track Type limits')
+        return float(intervals.left.min()), float(intervals.right.max())
+
+    def measurement_scopes(self, chainages, line, section, track):
+        if not self._is_drl_passing_loop(line, section):
+            return None
+        positions = pd.to_numeric(chainages, errors='coerce').to_numpy(dtype=float, na_value=np.nan)
+        outside = self._outside_drl_passing_loop(positions)
+        return (('PL', track, ~outside), ('Mainline', 'UT', outside))
+
+    def _outside_drl_passing_loop(self, positions):
+        start, end = self._drl_passing_loop_limits
+        return np.isfinite(positions) & ((positions < start) | (positions > end))
 
     def _uses_wide_intervals(self) -> bool:
         if not hasattr(self, "_interval_sheet_names"):
@@ -140,6 +177,22 @@ class TOV1050MetadataManager(TOV1050CapabilitiesMixin, MetadataManager):
         return frame[["Class"]]
 
     def get_boundaries_for_plot(self, line: str, track: str, selected_section: str) -> pd.DataFrame:
+        if self._is_drl_passing_loop(line, selected_section):
+            start, end = self._drl_passing_loop_limits
+            frames = []
+            for section, direction, lower, upper in (
+                ('Mainline', 'UT', -np.inf, start),
+                ('PL', track, start, end),
+                ('Mainline', 'UT', end, np.inf),
+            ):
+                source = self.get_exception_boundaries(line, direction, section)
+                frames.append(pd.DataFrame({
+                    'Class': source['Class'].to_numpy(),
+                    'FromM': np.maximum(source.index.left, lower),
+                    'ToM': np.minimum(source.index.right, upper),
+                }))
+            frame = pd.concat(frames, ignore_index=True)
+            return frame.loc[frame['FromM'] < frame['ToM']].reset_index(drop=True)
         if self._uses_wide_intervals():
             intervals = self._wide_boundaries(line, track, selected_section)
             return pd.DataFrame({

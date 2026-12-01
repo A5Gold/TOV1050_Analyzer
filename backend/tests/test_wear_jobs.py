@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 import pytest
 
 from app.main import app
-from app.api.endpoints import analysis, wear_jobs, calculation, tov1050_wear, wear_records
+from app.api.endpoints import analysis, wear_jobs, calculation, tov1050_wear, wear_monthly, wear_records
 from app.core.background_jobs import JobManager
 from app.core.wear_job_context import wear_progress, wear_publish
 
@@ -116,6 +116,39 @@ def test_failure_preserves_http_status_and_structured_detail(manager, monkeypatc
         result = client.get(f"{BASE}/{job_id}/result", params=OWNER)
         assert result.status_code == status
         assert result.json()["detail"] == detail
+
+
+def test_monthly_jobs_preserve_automatic_date_digest_revision_and_reactivation(manager, monkeypatch):
+    calls = []
+
+    def preview(**fields):
+        calls.append(fields)
+        return {"preview_digest": "monthly-digest", "expected_revision": 4}
+
+    def save(**fields):
+        calls.append(fields)
+        return wear_publish(lambda: {"revision": 5})
+
+    monkeypatch.setattr(wear_monthly, "preview", preview)
+    monkeypatch.setattr(wear_monthly, "save", save)
+    with TestClient(app) as client:
+        preview_id = submit(client, system="monthly", cycle_date="")
+        finish(manager, preview_id)
+        result = client.get(f"{BASE}/{preview_id}/result", params=OWNER).json()
+        assert calls[0]["cycle_date"] is None
+        assert calls[0]["line_group"] == "EAL"
+        assert calls[0]["files"][0].filename == "source.xlsx"
+
+        save_id = submit(client, system="monthly", operation="save", cycle_date="",
+                         preview_digest=result["preview_digest"], expected_revision=result["expected_revision"],
+                         reactivate_deleted="true")
+        finish(manager, save_id)
+        assert client.get(f"{BASE}/{save_id}/result", params=OWNER).json() == {"revision": 5}
+        assert calls[1]["cycle_date"] is None
+        assert calls[1]["preview_digest"] == "monthly-digest"
+        assert calls[1]["expected_revision"] == 4
+        assert calls[1]["reactivate_deleted"] is True
+        assert client.post(f"{BASE}/{save_id}/cancel", params=OWNER).json()["status"] == "ready"
 
 
 def test_queued_cancel_capacity_expiry_and_commit_cancellation_order(manager, monkeypatch):

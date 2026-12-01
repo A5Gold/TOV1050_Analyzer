@@ -20,7 +20,7 @@ from .wear_cycle_types import (
     ParsedWearSource,
     SegmentCoverage,
 )
-from .wear_tl_scope import TensionLengthScope, classify_tension_length_scope
+from .wear_tl_scope import TensionLengthScope, classify_tension_length_scope, include_in_run_checklist
 
 
 class MetadataValidationError(ValueError):
@@ -670,7 +670,9 @@ def resolve_measurement_tension_length(
     intervals: Iterable[MetadataInterval] | MeasurementResolutionIndex,
     raw_tension_length: Any | None = None,
     section: Any | None = None,
-) -> str:
+    *,
+    include_section: bool = False,
+) -> str | tuple[str, str]:
     line = normalize_line_group(line_group)
     normalized_track = str(track).strip().upper()
     if normalized_track not in ("UP", "DN"):
@@ -817,7 +819,13 @@ def resolve_measurement_tension_length(
             f"{format(coordinate, 'f')}{section_detail}: "
             f"{sorted(primary_matches)}; sources: {source_details}"
         )
-    return primary_matches[0]
+    tl = primary_matches[0]
+    if include_section:
+        sections = {match[6] for match in matches if match[0] == primary_priority and match[1] == tl}
+        if len(sections) > 1:
+            raise MetadataResolutionError(f"ambiguous metadata section for {line} {normalized_track} {tl} at {coordinate}")
+        return tl, next(iter(sections))
+    return tl
 
 
 def _required_track(segment_name: str) -> str | None:
@@ -890,6 +898,7 @@ def build_segment_coverage(
         for tension_length, item in _canonical_by_tl(line, interval_items).items()
         if classify_tension_length_scope(line, tension_length)
         is TensionLengthScope.MAINLINE
+        and include_in_run_checklist(tension_length)
     }
     coverage: list[SegmentCoverage] = []
 

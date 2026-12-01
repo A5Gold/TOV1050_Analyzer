@@ -8,6 +8,7 @@ import apiClient from '../api/client';
 import { DEFAULT_CHART_PREFERENCES, useAnalysisStore, type ChartMetric, type ChartLevel } from '../store/useAnalysisStore';
 import { hitTestExceptionMarkers, type MarkerHit } from './chartMarkerHitTest';
 import { formatExceptionNumber } from '../utils/exceptionNumberFormat';
+import { lineDefinition, normalizeReportIdentity } from '../config/lineCatalog';
 
 const LEVEL_COLORS: Record<string, string> = {
   'L1': '#d32f2f', // Red
@@ -19,7 +20,11 @@ const METRICS: { key: ChartMetric; label: string }[] = [
 ];
 const LEVELS: ChartLevel[] = ['L1', 'L2', 'L3'];
 const MEASUREMENT_HOVER = 'Chainage: %{x:.3~f} m<br>實測值: %{y:.3~f} mm<extra></extra>';
-const HEIGHT_OVERVIEW_RANGE = [3800, 4200];
+const Y_AXES = ['yaxis', 'yaxis2', 'yaxis3'] as const;
+
+function overviewYAxis(range: number[]): Partial<Plotly.LayoutAxis> {
+  return { autorange: false, range: [...range] };
+}
 
 interface ChartComponentProps {
   result: AnalysisResponse | null;
@@ -68,7 +73,7 @@ const ChartComponent = ({ result, selectedExceptionId, onSelectException, sessio
   const [thresholdAnchor, setThresholdAnchor] = useState<HTMLElement | null>(null);
   const [markerChoices, setMarkerChoices] = useState<{ hits: MarkerHit[]; left: number; top: number; identity: string } | null>(null);
   const [hoveredMarker, setHoveredMarker] = useState<{ id: string; left: number; top: number; identity: string } | null>(null);
-  const [showLegend, setShowLegend] = useState(true);
+  const [showLegend, setShowLegend] = useState(false);
   const [layoutState, setLayoutState] = useState<Partial<Plotly.Layout>>({});
   const [chartData, setChartData] = useState<AnalysisResponse['chart_data']>({});
   const [chartResolution, setChartResolution] = useState<AnalysisResponse['chart_resolution']>();
@@ -85,6 +90,17 @@ const ChartComponent = ({ result, selectedExceptionId, onSelectException, sessio
   const focusGeneration = useRef(0);
   const requestedWindow = useRef<ChartWindow | null>(null);
   const isRaw = result?.analysis_mode === 'raw_overview' || result?.chart_view === 'raw';
+  const displayMode = result?.chart_resolution?.display_mode;
+  const usesCleanedRows = displayMode === 'tov640_cleaned_raw' || displayMode === 'cleaned_raw';
+  const sampleLabel = isRaw ? '原始資料概覽'
+    : usesCleanedRows ? '清理後量測列' : '同 Km 中位實測樣本';
+  const line = result?.params.line ?? '';
+  const sourceSystem = lineDefinition(normalizeReportIdentity(line).line)?.source_system;
+  const overviewYAxes = {
+    yaxis: overviewYAxis(sourceSystem === 'TOV640' ? [4400, 5500] : [3800, 4500]),
+    yaxis2: overviewYAxis([-500, 500]),
+    yaxis3: overviewYAxis([7, 13.2]),
+  };
   const dataMode = isRaw ? 'raw' : 'chainage_median';
   const identity = `${sessionId}:${result?.analysis_revision || ''}:${dataMode}`;
   const availableThresholds = useMemo(() => {
@@ -139,9 +155,7 @@ const ChartComponent = ({ result, selectedExceptionId, onSelectException, sessio
     setDetailCancelled(false);
     setLayoutState({ uirevision: `${identity}:overview:${++focusGeneration.current}`,
       xaxis: { autorange: true, anchor: 'y3' },
-      yaxis: { autorange: false, range: [...HEIGHT_OVERVIEW_RANGE] },
-      yaxis2: { autorange: true, domain: [0.35, 0.65], anchor: 'x' },
-      yaxis3: { autorange: true, domain: [0, 0.30], anchor: 'x' } });
+      ...overviewYAxes });
     onSelectException(null);
   };
 
@@ -452,9 +466,9 @@ const ChartComponent = ({ result, selectedExceptionId, onSelectException, sessio
       showticklabels: true 
     },
     yaxis: { title: { text: 'Height (mm)' }, domain: [0.70, 1], anchor: 'x', showgrid: true,
-      autorange: false, range: [...HEIGHT_OVERVIEW_RANGE] },
-    yaxis2: { title: { text: 'Stagger (mm)' }, domain: [0.35, 0.65], anchor: 'x', showgrid: true },
-    yaxis3: { title: { text: 'Wear (mm)' }, domain: [0, 0.30], anchor: 'x', showgrid: true },
+      ...overviewYAxes.yaxis },
+    yaxis2: { title: { text: 'Stagger (mm)' }, domain: [0.35, 0.65], anchor: 'x', showgrid: true, ...overviewYAxes.yaxis2 },
+    yaxis3: { title: { text: 'Wear (mm)' }, domain: [0, 0.30], anchor: 'x', showgrid: true, ...overviewYAxes.yaxis3 },
   };
 
   const finalLayout = { 
@@ -476,7 +490,7 @@ const ChartComponent = ({ result, selectedExceptionId, onSelectException, sessio
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'space-between', alignItems: 'center', mb: 1, px: 1 }}>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, minWidth: 0 }}>
           <Typography variant="h6" color="primary" noWrap>{chartTitle}</Typography>
-          {resolution && <Chip size="small" variant="outlined" label={`${isRaw ? '原始資料概覽' : '同 Km 中位實測樣本'}${resolution.strategy === 'min_max_envelope' ? ' · 概覽取樣' : ''} · ${resolution.returned_points.toLocaleString()} / ${resolution.source_points.toLocaleString()} 點`} />}
+          {resolution && <Chip size="small" variant="outlined" label={`${sampleLabel}${resolution.strategy === 'min_max_envelope' ? ' · 概覽取樣' : ''} · ${resolution.returned_points.toLocaleString()} / ${resolution.source_points.toLocaleString()} 點`} />}
           {detailLoading && <CircularProgress size={16} aria-label="Loading chart detail" />}
         </Box>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
@@ -630,14 +644,15 @@ const ChartComponent = ({ result, selectedExceptionId, onSelectException, sessio
               resetOverview();
               return;
             }
-            if (changes['yaxis.autorange'] === true) {
-              setLayoutState(previous => ({ ...previous, yaxis: { autorange: true } }));
-            } else {
-              const range = changes['yaxis.range'] ?? [changes['yaxis.range[0]'], changes['yaxis.range[1]']];
-              if (Array.isArray(range) && range.length === 2 && range.every(Number.isFinite)) {
-                setLayoutState(previous => ({ ...previous, yaxis: { autorange: false, range } }));
+            const yChanges: Partial<Plotly.Layout> = {};
+            for (const axis of Y_AXES) {
+              const range = changes[`${axis}.range`] ?? [changes[`${axis}.range[0]`], changes[`${axis}.range[1]`]];
+              if (changes[`${axis}.autorange`] === true) yChanges[axis] = { autorange: true };
+              else if (Array.isArray(range) && range.length === 2 && range.every(Number.isFinite)) {
+                yChanges[axis] = { autorange: false, range };
               }
             }
+            if (Object.keys(yChanges).length) setLayoutState(previous => ({ ...previous, ...yChanges }));
             const axis = Object.keys(changes).find(key => /^xaxis\d*\.range(?:\[0\])?$/.test(key));
             if (!axis) return;
             const prefix = axis.replace(/\.range.*$/, '');

@@ -1,0 +1,118 @@
+{
+  "database_path": "C:\\Users\\chusiukd\\AppData\\Roaming\\TOV1050_Analyzer\\data\\analysis.db",
+  "backup_path": "C:\\Users\\chusiukd\\AppData\\Roaming\\TOV1050_Analyzer\\data\\backups\\analysis-before-dav55-supplement-20261201-194723.db",
+  "source_sha256": "67b67299bc1e2cee4767dbc6332b4c165341e96539dcf334a70fae845c6fbdd8",
+  "candidate_sha256": "24f5b6e1b1b2d94067a9f0addc981c5292c1e36a523771618e73a02f7be79bb5",
+  "import_counts": {
+    "AEL": 163,
+    "TCL": 163,
+    "ISL": 263,
+    "TKL": 59,
+    "EAL": 71
+  },
+  "normalization_counts": {
+    "AEL": {
+      "populated_cells": 7453,
+      "candidate_records": 7453,
+      "identical_duplicate_cells": 0
+    },
+    "TCL": {
+      "populated_cells": 6769,
+      "candidate_records": 6769,
+      "identical_duplicate_cells": 0
+    },
+    "DRL": {
+      "populated_cells": 177,
+      "candidate_records": 177,
+      "identical_duplicate_cells": 0
+    },
+    "TWL": {
+      "populated_cells": 1557,
+      "candidate_records": 1557,
+      "identical_duplicate_cells": 0
+    },
+    "KTL": {
+      "populated_cells": 1632,
+      "candidate_records": 1632,
+      "identical_duplicate_cells": 0
+    },
+    "ISL": {
+      "populated_cells": 1462,
+      "candidate_records": 1462,
+      "identical_duplicate_cells": 0
+    },
+    "TKL": {
+      "populated_cells": 1135,
+      "candidate_records": 1135,
+      "identical_duplicate_cells": 0
+    },
+    "SIL": {
+      "deferred_cells": 1021
+    },
+    "EAL": {
+      "populated_cells": 9220,
+      "unresolved_mapping_cells": 1228,
+      "candidate_records": 7588,
+      "identical_duplicate_cells": 404
+    },
+    "TML": {
+      "populated_cells": 4215,
+      "candidate_records": 4215,
+      "identical_duplicate_cells": 0
+    }
+  },
+  "preview": {
+    "digest": "24f5b6e1b1b2d94067a9f0addc981c5292c1e36a523771618e73a02f7be79bb5",
+    "expected_revision": 1,
+    "conflicts": [],
+    "incoming_months": 719,
+    "ignored_deleted_months": 0,
+    "warnings": []
+  },
+  "apply": {
+    "revision": 2,
+    "duplicate": false,
+    "batch_id": 2
+  },
+  "replay": {
+    "revision": 2,
+    "duplicate": true
+  },
+  "original_effective_months": 31269,
+  "effective_months_after": 31988,
+  "integrity_check": "ok before and after; foreign_key_check empty",
+  "existing_repeated_exceptions": 1391,
+  "metadata_timestamps_changed": false,
+  "exports": {
+    "AEL": {
+      "imported_months": 163,
+      "effective_months": 7453,
+      "file": "wear-database-AEL-r2.xlsx",
+      "sha256": "7eada9ee42c54e0843655364512c4f894eaeb4f99c294f9d9685e96a8fd5e611"
+    },
+    "EAL": {
+      "imported_months": 71,
+      "effective_months": 7588,
+      "file": "wear-database-EAL-r2.xlsx",
+      "sha256": "5976f0c606c1e2059b2d35eacd86a424fda42e470a9f7314ee9bde9d839d5e87"
+    },
+    "ISL": {
+      "imported_months": 263,
+      "effective_months": 1462,
+      "file": "wear-database-ISL-r2.xlsx",
+      "sha256": "0a310754c06822dfd28386b72571056d24ce33db28041951a15a0068bfad61d2"
+    },
+    "TCL": {
+      "imported_months": 163,
+      "effective_months": 6769,
+      "file": "wear-database-TCL-r2.xlsx",
+      "sha256": "a5ee9479ad1da913242a3e265df1b9ed5d831d8aa8cef3aa2fe689b60d159b41"
+    },
+    "TKL": {
+      "imported_months": 59,
+      "effective_months": 1135,
+      "file": "wear-database-TKL-r2.xlsx",
+      "sha256": "323217e3a960e7393f5fe57f3390648e08d17319af18c2146eeddf8ea41baaee"
+    }
+  }
+}

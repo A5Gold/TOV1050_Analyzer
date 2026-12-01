@@ -13,27 +13,12 @@
   "files": [
     {
       "identity": "ISL",
-      "source": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\metadata-review-2026-11-05\\wide-v3\\candidates\\ISL metadata.xlsx",
+      "source": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\metadata-review-2026-12-01\\isl-ut-overlaps\\ISL metadata.xlsx",
       "destination": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\ISL metadata.xlsx",
-      "previous_sha256": "ae7e0b15d7f6f7b1254e24803501585b2bac82f945f2a376827be66b95f4d9a3",
-      "approved_sha256": "c87b12fc82770f33d8a876ece816a89247a0840046ccaa9e7b5e5635041cdca4",
-      "backup": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\backups\\2026-11-05-wide-v3-activation-01\\ISL metadata.xlsx",
-      "runtime_preflight": {
-        "ISL UT": {
-          "boundaries": 3,
-          "track_intervals": 697,
-          "thresholds": 40,
-          "tl_atoms": 73,
-          "landmarks": 1
-        },
-        "ISL DT": {
-          "boundaries": 3,
-          "track_intervals": 542,
-          "thresholds": 40,
-          "tl_atoms": 107,
-          "landmarks": 2
-        }
-      }
+      "previous_sha256": "02e5f6b31dc6e3706c5ff8916b79ead67a9966aae3212f879546edb9124eda4d",
+      "approved_sha256": "8cd50ff4f23416ebd009adeb823471ecc86494ce8ebc3a658ac8f5dd48b05b03",
+      "backup": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\metadata-review-2026-12-01\\dav55-tl-bk\\candidates\\ISL metadata.xlsx",
+      "followup_validation": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\metadata-review-2026-12-01\\isl-ut-overlaps\\validation.json"
     },
     {
       "identity": "KTL",
@@ -61,48 +46,48 @@
     },
     {
       "identity": "LAR_AEL",
-      "source": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\metadata-review-2026-11-05\\wide-v3\\candidates\\LAR_AEL metadata.xlsx",
+      "source": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\metadata-review-2026-12-01\\dav55-tl-bk\\candidates\\LAR_AEL metadata.xlsx",
       "destination": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\LAR_AEL metadata.xlsx",
-      "previous_sha256": "213c9e28cfbc7a29c546377ef936a731ef881ac8c77d6734f4a0414cf511fa88",
-      "approved_sha256": "24e1ca05156a412ee3a57416418cdd037d63499964489587e012431287089f9c",
-      "backup": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\backups\\2026-11-05-wide-v3-activation-01\\LAR_AEL metadata.xlsx",
+      "previous_sha256": "86cdc9ea9df9781b732f94372ac7e56205ad03e648e9276e79a996719e1cca95",
+      "approved_sha256": "e2d8fa6cefff56f433ffbb7d5887d1337511cd22ae4546a893a3893a856e06a5",
+      "backup": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\backups\\2026-12-01-dav55-tl-bk-azx3b7jb\\LAR_AEL metadata.xlsx",
       "runtime_preflight": {
         "LAR_AEL UT": {
           "boundaries": 6,
           "track_intervals": 77,
-          "thresholds": 40,
-          "tl_atoms": 187,
+          "thresholds": 28,
+          "tl_atoms": 191,
           "landmarks": 0
         },
         "LAR_AEL DT": {
           "boundaries": 6,
           "track_intervals": 81,
-          "thresholds": 40,
-          "tl_atoms": 195,
+          "thresholds": 28,
+          "tl_atoms": 199,
           "landmarks": 0
         }
       }
     },
     {
       "identity": "LAR_TCL",
-      "source": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\metadata-review-2026-11-05\\wide-v3\\candidates\\LAR_TCL metadata.xlsx",
+      "source": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\metadata-review-2026-12-01\\dav55-tl-bk\\candidates\\LAR_TCL metadata.xlsx",
       "destination": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\LAR_TCL metadata.xlsx",
-      "previous_sha256": "09c0cf915bc7b43dc1cadaa2e6d0ecf1a4d07bf12a748ef5f3e0fb429a35cddd",
-      "approved_sha256": "fbb480b4b2f083b2933d5da600c04c7ce1013aaea8bf0117bc516adc69006a3e",
-      "backup": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\backups\\2026-11-05-wide-v3-activation-01\\LAR_TCL metadata.xlsx",
+      "previous_sha256": "f1887a52e8b45fedf9c85d9d0b3b0c251655a44b50f2cfa482a5d02fefa5ba0f",
+      "approved_sha256": "c93bb81a5abfc32b8a5162e45badebb1856aa75cf1eb33ccac8e03fc0aecffd7",
+      "backup": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\backups\\2026-12-01-dav55-tl-bk-azx3b7jb\\LAR_TCL metadata.xlsx",
       "runtime_preflight": {
         "LAR_TCL UT": {
           "boundaries": 6,
           "track_intervals": 77,
-          "thresholds": 40,
-          "tl_atoms": 163,
+          "thresholds": 28,
+          "tl_atoms": 167,
           "landmarks": 0
         },
         "LAR_TCL DT": {
           "boundaries": 6,
           "track_intervals": 81,
-          "thresholds": 40,
-          "tl_atoms": 167,
+          "thresholds": 28,
+          "tl_atoms": 171,
           "landmarks": 0
         }
       }
@@ -204,5 +189,20 @@
       }
     }
   ],
-  "rollback": "Restore the eight backup workbooks and tov1050-metadata-release.json from C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\backups\\2026-11-05-wide-v3-activation-01"
+  "rollback": "Restore the eight backup workbooks and tov1050-metadata-release.json from C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\backups\\2026-11-05-wide-v3-activation-01",
+  "updates": [
+    {
+      "issue": "DAV-55",
+      "source_workbook": "C:\\Smart Maintanence\\TOV1050_Analyzer\\00 Reference Document\\TOV1050 TL-BK No.xlsx",
+      "source_sha256": "39e3b5db85398541a63c339be59a46d6298221b42b92d8315537ac61c57dfc0b",
+      "identities": [
+        "LAR_AEL",
+        "LAR_TCL",
+        "ISL"
+      ],
+      "validation": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\metadata-review-2026-12-01\\dav55-tl-bk\\tl-bk-provenance.json",
+      "backup": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\backups\\2026-12-01-dav55-tl-bk-azx3b7jb",
+      "activated_at": "2026-12-01T19:46:31.622725+08:00"
+    }
+  ]
 }

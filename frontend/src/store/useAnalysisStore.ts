@@ -45,7 +45,7 @@ export interface AnalysisSession {
   analysisJob?: BackgroundJob | null;
   exportJob?: BackgroundJob | null;
   exporting?: boolean;
-  exportMode?: 'raw' | 'chainage_mean' | 'chainage_median';
+  exportMode?: 'raw' | 'chainage_mean' | 'chainage_median' | 'monthly_chainage_median';
   downloadStatus?: 'downloading' | 'downloaded' | 'failed' | null;
   
   // View State

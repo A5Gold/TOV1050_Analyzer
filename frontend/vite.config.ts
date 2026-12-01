@@ -8,6 +8,7 @@ export default defineConfig({
   define: {
     // Polyfill process for browser compatibility
     'process.env': {},
+    __TOV1050_BACKEND_HEALTH_URL__: JSON.stringify(`http://127.0.0.1:${Number(process.env.TOV1050_API_PORT || 8000)}/api/health`),
     'process.version': JSON.stringify('').split('"').join("'"), // Avoid JSON.stringify quotes
     'process.platform': JSON.stringify('browser'),
     'process.browser': true,
@@ -20,11 +21,11 @@ export default defineConfig({
     },
   },
   server: {
-    // The launcher sets TOV1050_DEV_PORT when the default port is occupied.
+    // The launcher sets both ports when a stale development process is present.
     port: Number(process.env.TOV1050_DEV_PORT || 5174),
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8000',
+        target: `http://127.0.0.1:${Number(process.env.TOV1050_API_PORT || 8000)}`,
         changeOrigin: true,
         secure: false,
         timeout: 300000,

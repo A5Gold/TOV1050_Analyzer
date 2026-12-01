@@ -6,6 +6,7 @@ from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
 import json
 import math
 MODEL_VERSION = 'monthly-exact-chainage-v1'
+HISTORICAL_MODE = 'historical_workbook_monthly_value'
 THRESHOLDS = (10.7, 10.2, 9.1, 8.16, 7.44)
 IDENTITY = ('line_group', 'branch', 'track', 'tension_length', 'physical_intervals', 'statistics_mode', 'geometry_version', 'model_version')
 
@@ -188,14 +189,33 @@ def _fit(points):
         result['pp_status'] = 'geometry_out_of_range'
     return result
 
+
+def _history_and_replacements(rows):
+    history = monthly_points(rows)
+    evidence = monthly_points([dict(row, _month_deleted=False) for row in rows])
+    events = sorted({event for point in evidence for event in point['replacement_events']})
+    return history, events
+
+
+def history_window(records, from_year=None, to_year=None):
+    """Fit the last wire cycle in the displayed period using saved month values."""
+    through_end = [row for row in records if to_year is None or _day(row['cycle_date']).year <= to_year]
+    history, events = _history_and_replacements(through_end)
+    shown = [point for point in history if from_year is None or _day(point['cycle_date']).year >= from_year]
+    fitted = [point for point in shown if not events or point['month'] >= events[-1][:7]]
+    fit = _fit(fitted)
+    if any(row.get('wire_type') not in ('OCS', 'ORCR') for row in through_end):
+        fit.update(status='metadata_classification_unknown', slope=None, intercept=None, mm_per_year=None, pp_per_year=None)
+    elif any(not 0 <= point['avg_wear_min'] <= 13.2 for point in fitted):
+        fit.update(status='geometry_out_of_range', slope=None, intercept=None, mm_per_year=None, pp_per_year=None)
+    return shown, fit
+
 def analyze(records):
     """Analyze exactly one compatible series without mixing spatial identities."""
     rows = validate_records(records)
     if len({r['series_id'] for r in rows}) > 1:
         raise ValueError('analyze requires one series')
-    history = monthly_points(rows)
-    evidence = monthly_points([dict(r, _month_deleted=False) for r in rows])
-    events = sorted({e for p in evidence for e in p['replacement_events']})
+    history, events = _history_and_replacements(rows)
     current = [p for p in history if not events or p['month'] >= events[-1][:7]]
     fit = _fit(current)
     warnings = []

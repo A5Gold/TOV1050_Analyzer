@@ -1,0 +1,435 @@
+{
+  "run_list": "C:\\Smart Maintanence\\TOV1050_Analyzer\\00 Reference Document\\TOV1050 and TOV640 Run List.xlsx",
+  "run_list_sha256": "30cae7f43c4d3966da8143168c6a590d8be4bbeec1f94416d3e4bf9f8b9f4b91",
+  "reports": [
+    {
+      "status": "verified",
+      "source": "C:\\Smart Maintanence\\TOV1050_Analyzer\\00 Reference Document\\Raw data\\TML\\TML_D1_261006.datac",
+      "source_sha256": "d8a4ed5d7f9d58f040c8580fc4d08526e43fcb93110b299435eff907316cf2fb",
+      "source_data": [
+        {
+          "line": "TML",
+          "track": "DN",
+          "date": "07.10.2026",
+          "rows": 41154
+        }
+      ],
+      "date_rule": "DATAC filename YYMMDD",
+      "run_list": {
+        "sheet": "TOV640 Run List",
+        "row": 20,
+        "task_code": "EW2"
+      },
+      "context": {
+        "line": "TML",
+        "section": "Mainline",
+        "track": "DN",
+        "task_no": "D1",
+        "station_start": "TAW",
+        "station_end": "WKS",
+        "date_str": "20261006"
+      },
+      "revision": "102ba765c6204ec9b76e00f94204a4cc",
+      "workbook": "C:\\Smart Maintanence\\TOV1050_Analyzer\\02 Output Document\\TML\\20261006_TML_D1_TAW-WKS_Exception_Report.xlsx",
+      "workbook_sha256": "e8338200697bc837ab5ea5f5cd1c9769bbc8daeb3cf670ff2dc8c296357124b6",
+      "chart_rows": 41114,
+      "chainage_m": [
+        81234.75,
+        91513
+      ],
+      "summary_rows": 148,
+      "metadata_sha256": "1f1d57960c39a09c9a5f862e1ca65072e9f881a91d49af290c0d3fe841b65337",
+      "mode": "tov640_cleaned_raw"
+    },
+    {
+      "status": "verified",
+      "source": "C:\\Smart Maintanence\\TOV1050_Analyzer\\00 Reference Document\\Raw data\\TML\\TML_D2_261009.datac",
+      "source_sha256": "46fb4555500c1b823cab6172b4ff4555849904f2b705fe3da446fd94ce887a0b",
+      "source_data": [
+        {
+          "line": "TML",
+          "track": "DN",
+          "date": "10.10.2026",
+          "rows": 44743
+        }
+      ],
+      "date_rule": "DATAC filename YYMMDD",
+      "run_list": {
+        "sheet": "TOV640 Run List",
+        "row": 21,
+        "task_code": "EW4"
+      },
+      "context": {
+        "line": "TML",
+        "section": "Mainline",
+        "track": "DN",
+        "task_no": "D2",
+        "station_start": "HUH",
+        "station_end": "TAW",
+        "date_str": "20261009"
+      },
+      "revision": "9bbf72657f7d4053b8f054e46d582ded",
+      "workbook": "C:\\Smart Maintanence\\TOV1050_Analyzer\\02 Output Document\\TML\\20261009_TML_D2_HUH-TAW_Exception_Report.xlsx",
+      "workbook_sha256": "081d76c1da40c6cfb5d00a5dfe92cb451cdbcc6e5defb145f5a815577b8ce94a",
+      "chart_rows": 44703,
+      "chainage_m": [
+        91323.5,
+        102499
+      ],
+      "summary_rows": 185,
+      "metadata_sha256": "1f1d57960c39a09c9a5f862e1ca65072e9f881a91d49af290c0d3fe841b65337",
+      "mode": "tov640_cleaned_raw"
+    },
+    {
+      "status": "verified",
+      "source": "C:\\Smart Maintanence\\TOV1050_Analyzer\\00 Reference Document\\Raw data\\TML\\TML_D3_261030.datac",
+      "source_sha256": "33d050d6bf081988a5488df7bfcb14a8ed30735c93677c6b473fbb6fa49d1eec",
+      "source_data": [
+        {
+          "line": "TML",
+          "track": "DN",
+          "date": "31.10.2026",
+          "rows": 32870
+        }
+      ],
+      "date_rule": "DATAC filename YYMMDD",
+      "run_list": {
+        "sheet": "TOV640 Run List",
+        "row": 22,
+        "task_code": "EW6"
+      },
+      "context": {
+        "line": "TML",
+        "section": "Mainline",
+        "track": "DN",
+        "task_no": "D3",
+        "station_start": "MEF",
+        "station_end": "HUH",
+        "date_str": "20261030"
+      },
+      "revision": "1394d1f439ae491e8930d48c8541548f",
+      "workbook": "C:\\Smart Maintanence\\TOV1050_Analyzer\\02 Output Document\\TML\\20261030_TML_D3_MEF-HUH_Exception_Report.xlsx",
+      "workbook_sha256": "02dbf42f0f3fa2e0351d0c1adcfe846f5e374f2ec0b7c2ed83da1c453146f307",
+      "chart_rows": 32830,
+      "chainage_m": [
+        102301.75,
+        110509
+      ],
+      "summary_rows": 90,
+      "metadata_sha256": "1f1d57960c39a09c9a5f862e1ca65072e9f881a91d49af290c0d3fe841b65337",
+      "mode": "tov640_cleaned_raw"
+    },
+    {
+      "status": "verified",
+      "source": "C:\\Smart Maintanence\\TOV1050_Analyzer\\00 Reference Document\\Raw data\\TML\\TML_D4_261027.datac",
+      "source_sha256": "c8d00d46673e653df6aad3d18653dd7a4320af8b10a1a7a5a2653a2864fca5c7",
+      "source_data": [
+        {
+          "line": "TML",
+          "track": "DN",
+          "date": "28.10.2026",
+          "rows": 56975
+        }
+      ],
+      "date_rule": "DATAC filename YYMMDD",
+      "run_list": {
+        "sheet": "TOV640 Run List",
+        "row": 23,
+        "task_code": "EW8"
+      },
+      "context": {
+        "line": "TML",
+        "section": "Mainline",
+        "track": "DN",
+        "task_no": "D4",
+        "station_start": "KSR",
+        "station_end": "HUH",
+        "date_str": "20261027"
+      },
+      "revision": "01bc6138757647dbadb2e1f89171a238",
+      "workbook": "C:\\Smart Maintanence\\TOV1050_Analyzer\\02 Output Document\\TML\\20261027_TML_D4_KSR-HUH_Exception_Report.xlsx",
+      "workbook_sha256": "aab4ba18d73f45c90f7e9b8a53c72624206c9aac1baf6a253c19d9eb57b526ad",
+      "chart_rows": 56935,
+      "chainage_m": [
+        110278.5,
+        124512
+      ],
+      "summary_rows": 176,
+      "metadata_sha256": "1f1d57960c39a09c9a5f862e1ca65072e9f881a91d49af290c0d3fe841b65337",
+      "mode": "tov640_cleaned_raw"
+    },
+    {
+      "status": "verified",
+      "source": "C:\\Smart Maintanence\\TOV1050_Analyzer\\00 Reference Document\\Raw data\\TML\\TML_D5_261025.datac",
+      "source_sha256": "f9e73981a74d213d2d1e06c38ffdf66c9a8d4842fc38345d811b4a10cda54f31",
+      "source_data": [
+        {
+          "line": "TML",
+          "track": "DN",
+          "date": "26.10.2026",
+          "rows": 52533
+        }
+      ],
+      "date_rule": "DATAC filename YYMMDD",
+      "run_list": {
+        "sheet": "TOV640 Run List",
+        "row": 24,
+        "task_code": "EW10"
+      },
+      "context": {
+        "line": "TML",
+        "section": "Mainline",
+        "track": "DN",
+        "task_no": "D5",
+        "station_start": "TUM",
+        "station_end": "KSR",
+        "date_str": "20261025"
+      },
+      "revision": "5e962448eae8436c8b6cc1e2f142d963",
+      "workbook": "C:\\Smart Maintanence\\TOV1050_Analyzer\\02 Output Document\\TML\\20261025_TML_D5_TUM-KSR_Exception_Report.xlsx",
+      "workbook_sha256": "80ef41a79f9792e3ee7a861d0e8e2f3b694c233c31f7851f676aa9965ee155e7",
+      "chart_rows": 52493,
+      "chainage_m": [
+        124487,
+        137610
+      ],
+      "summary_rows": 171,
+      "metadata_sha256": "1f1d57960c39a09c9a5f862e1ca65072e9f881a91d49af290c0d3fe841b65337",
+      "mode": "tov640_cleaned_raw"
+    },
+    {
+      "status": "verified",
+      "source": "C:\\Smart Maintanence\\TOV1050_Analyzer\\00 Reference Document\\Raw data\\TML\\TML_U1_261002.datac",
+      "source_sha256": "644dc0a3d9dc22a700e4437e85977205df09021186003748100a7a55268e4d87",
+      "source_data": [
+        {
+          "line": "TML",
+          "track": "UP",
+          "date": "03.10.2026",
+          "rows": 41199
+        }
+      ],
+      "date_rule": "DATAC filename YYMMDD",
+      "run_list": {
+        "sheet": "TOV640 Run List",
+        "row": 15,
+        "task_code": "EW1"
+      },
+      "context": {
+        "line": "TML",
+        "section": "Mainline",
+        "track": "UP",
+        "task_no": "U1",
+        "station_start": "WKS",
+        "station_end": "TAW",
+        "date_str": "20261002"
+      },
+      "revision": "9a8aacd2dc9f48a582faeb0627f10571",
+      "workbook": "C:\\Smart Maintanence\\TOV1050_Analyzer\\02 Output Document\\TML\\20261002_TML_U1_WKS-TAW_Exception_Report.xlsx",
+      "workbook_sha256": "b7bc66b728ba336624087781485cee235205338d73f25105d6bcd00b811e51a2",
+      "chart_rows": 41159,
+      "chainage_m": [
+        81243,
+        91532.5
+      ],
+      "summary_rows": 340,
+      "metadata_sha256": "1f1d57960c39a09c9a5f862e1ca65072e9f881a91d49af290c0d3fe841b65337",
+      "mode": "tov640_cleaned_raw"
+    },
+    {
+      "status": "verified",
+      "source": "C:\\Smart Maintanence\\TOV1050_Analyzer\\00 Reference Document\\Raw data\\TML\\TML_U2_261008.datac",
+      "source_sha256": "031adde6d2eee8c391681a3823bdac2850133d4e4d38693a0445e79c760ebc74",
+      "source_data": [
+        {
+          "line": "TML",
+          "track": "UP",
+          "date": "09.10.2026",
+          "rows": 44603
+        }
+      ],
+      "date_rule": "DATAC filename YYMMDD",
+      "run_list": {
+        "sheet": "TOV640 Run List",
+        "row": 16,
+        "task_code": "EW3"
+      },
+      "context": {
+        "line": "TML",
+        "section": "Mainline",
+        "track": "UP",
+        "task_no": "U2",
+        "station_start": "TAW",
+        "station_end": "HUH",
+        "date_str": "20261008"
+      },
+      "revision": "8b060f1d63f8420a81f3250e5ffda493",
+      "workbook": "C:\\Smart Maintanence\\TOV1050_Analyzer\\02 Output Document\\TML\\20261008_TML_U2_TAW-HUH_Exception_Report.xlsx",
+      "workbook_sha256": "fb649706e21d6ec1eefd9c8a2643b6c2ee1d9f5a038b4e6fe6812f47fcd50e87",
+      "chart_rows": 44563,
+      "chainage_m": [
+        91337,
+        102477.5
+      ],
+      "summary_rows": 196,
+      "metadata_sha256": "1f1d57960c39a09c9a5f862e1ca65072e9f881a91d49af290c0d3fe841b65337",
+      "mode": "tov640_cleaned_raw"
+    },
+    {
+      "status": "verified",
+      "source": "C:\\Smart Maintanence\\TOV1050_Analyzer\\00 Reference Document\\Raw data\\TML\\TML_U3_261023.datac",
+      "source_sha256": "75ee992e4bce7ca4246077a16bc353f17a5162b7686f20a60e2696916d9b393e",
+      "source_data": [
+        {
+          "line": "TML",
+          "track": "UP",
+          "date": "24.10.2026",
+          "rows": 32937
+        }
+      ],
+      "date_rule": "DATAC filename YYMMDD",
+      "run_list": {
+        "sheet": "TOV640 Run List",
+        "row": 17,
+        "task_code": "EW5"
+      },
+      "context": {
+        "line": "TML",
+        "section": "Mainline",
+        "track": "UP",
+        "task_no": "U3",
+        "station_start": "HUH",
+        "station_end": "MEF",
+        "date_str": "20261023"
+      },
+      "revision": "908e934e05064efc845a3126994a4520",
+      "workbook": "C:\\Smart Maintanence\\TOV1050_Analyzer\\02 Output Document\\TML\\20261023_TML_U3_HUH-MEF_Exception_Report.xlsx",
+      "workbook_sha256": "454eab55f0926a9cfff2b163c9421442fe2449ab924146ab8b36a0a393d1fd9c",
+      "chart_rows": 32897,
+      "chainage_m": [
+        102314,
+        110538
+      ],
+      "summary_rows": 82,
+      "metadata_sha256": "1f1d57960c39a09c9a5f862e1ca65072e9f881a91d49af290c0d3fe841b65337",
+      "mode": "tov640_cleaned_raw"
+    },
+    {
+      "status": "verified",
+      "source": "C:\\Smart Maintanence\\TOV1050_Analyzer\\00 Reference Document\\Raw data\\TML\\TML_U4_261026.datac",
+      "source_sha256": "2462a596dcde4eee8eb98158076b4b17ce91344faf9e00239780cff9e4ae8505",
+      "source_data": [
+        {
+          "line": "TML",
+          "track": "UP",
+          "date": "27.10.2026",
+          "rows": 56724
+        }
+      ],
+      "date_rule": "DATAC filename YYMMDD",
+      "run_list": {
+        "sheet": "TOV640 Run List",
+        "row": 18,
+        "task_code": "EW7"
+      },
+      "context": {
+        "line": "TML",
+        "section": "Mainline",
+        "track": "UP",
+        "task_no": "U4",
+        "station_start": "MEF",
+        "station_end": "KSR",
+        "date_str": "20261026"
+      },
+      "revision": "3051ae5fbb184e59b69b3e70d6298369",
+      "workbook": "C:\\Smart Maintanence\\TOV1050_Analyzer\\02 Output Document\\TML\\20261026_TML_U4_MEF-KSR_Exception_Report.xlsx",
+      "workbook_sha256": "8989f6c000f7b6b61a13c709d30b277a75793ab1c876854b40eef58bfb180e4d",
+      "chart_rows": 56684,
+      "chainage_m": [
+        110339,
+        124509.75
+      ],
+      "summary_rows": 149,
+      "metadata_sha256": "1f1d57960c39a09c9a5f862e1ca65072e9f881a91d49af290c0d3fe841b65337",
+      "mode": "tov640_cleaned_raw"
+    },
+    {
+      "status": "verified",
+      "source": "C:\\Smart Maintanence\\TOV1050_Analyzer\\00 Reference Document\\Raw data\\TML\\TML_U5_261029.datac",
+      "source_sha256": "b909a9c1ceb1b994f19f3280c03a00e7070918b8712dcd4a3b02b02ce7730ae0",
+      "source_data": [
+        {
+          "line": "TML",
+          "track": "UP",
+          "date": "30.10.2026",
+          "rows": 52595
+        }
+      ],
+      "date_rule": "DATAC filename YYMMDD",
+      "run_list": {
+        "sheet": "TOV640 Run List",
+        "row": 19,
+        "task_code": "EW9"
+      },
+      "context": {
+        "line": "TML",
+        "section": "Mainline",
+        "track": "UP",
+        "task_no": "U5",
+        "station_start": "KSR",
+        "station_end": "TUM",
+        "date_str": "20261029"
+      },
+      "revision": "45012cbea64d452682549054f974814e",
+      "workbook": "C:\\Smart Maintanence\\TOV1050_Analyzer\\02 Output Document\\TML\\20261029_TML_U5_KSR-TUM_Exception_Report.xlsx",
+      "workbook_sha256": "8cb3b4a7d8106f0677a0d50ea3165e49c16c2abb8497efb26273e65be2d335fe",
+      "chart_rows": 52555,
+      "chainage_m": [
+        124496,
+        137634.5
+      ],
+      "summary_rows": 178,
+      "metadata_sha256": "1f1d57960c39a09c9a5f862e1ca65072e9f881a91d49af290c0d3fe841b65337",
+      "mode": "tov640_cleaned_raw"
+    },
+    {
+      "status": "verified",
+      "source": "C:\\Smart Maintanence\\TOV640_verify\\docs\\test data\\TML\\D1\\TML_D1_260410.datac",
+      "source_sha256": "da226284648bbec7c9e16c2d5d709aa6a39fb96fc6059c0ae88e9d85a54f48e0",
+      "source_data": [
+        {
+          "line": "TML",
+          "track": "DN",
+          "date": "11.04.2026",
+          "rows": 41178
+        }
+      ],
+      "date_rule": "DATAC filename YYMMDD",
+      "run_list": {
+        "sheet": "TOV640 Run List",
+        "row": 20,
+        "task_code": "EW2"
+      },
+      "context": {
+        "line": "TML",
+        "section": "Mainline",
+        "track": "DN",
+        "task_no": "D1",
+        "station_start": "TAW",
+        "station_end": "WKS",
+        "date_str": "20260410"
+      },
+      "revision": "ad3392f4fd8f4a28b2693bff62aeae1d",
+      "workbook": "C:\\Smart Maintanence\\TOV1050_Analyzer\\02 Output Document\\TML\\20260410_TML_D1_TAW-WKS_Exception_Report.xlsx",
+      "workbook_sha256": "d6726782dd9d2df82d23bef6c7e448b8fa7859e69988a92d7277be1dcf0b83b1",
+      "chart_rows": 41138,
+      "chainage_m": [
+        81227.75,
+        91512
+      ],
+      "summary_rows": 152,
+      "metadata_sha256": "1f1d57960c39a09c9a5f862e1ca65072e9f881a91d49af290c0d3fe841b65337",
+      "mode": "tov640_cleaned_raw"
+    }
+  ]
+}

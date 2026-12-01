@@ -60,7 +60,7 @@ def save_batch(conn, payload, expected_revision):
         _audit(conn, rev, 'save_batch', {'batch_id': cursor.lastrowid, 'digest': digest})
         return dict(revision=rev, batch_id=cursor.lastrowid, duplicate=False)
 
-def snapshot(conn):
+def snapshot(conn, *, line_groups=None, series_ids=None, include_batches=True):
     conn.execute('SAVEPOINT wear_monthly_snapshot')
     try:
         rev = revision(conn)
@@ -68,21 +68,30 @@ def snapshot(conn):
         records = []
         for batch_id, digest, payload, created in conn.execute('SELECT id,digest,payload,created_at FROM wear_monthly_batches ORDER BY id'):
             p = json.loads(payload)
-            batches.append(dict(p, batch_id=batch_id, digest=digest, created_at=created))
-            records.extend((dict(r, batch_id=batch_id) for r in p['records']))
+            if include_batches:
+                batches.append(dict(p, batch_id=batch_id, digest=digest, created_at=created))
+            records.extend(dict(r, batch_id=batch_id) for r in p['records']
+                           if (line_groups is None or r['line_group'] in line_groups)
+                           and (series_ids is None or r['series_id'] in series_ids))
         controls = {}
+        selected_series = {r['series_id'] for r in records}
         for sid, month, value, deleted, version in conn.execute('SELECT series_id,month,value,deleted,revision FROM wear_monthly_revisions ORDER BY revision,id'):
-            controls[sid, month] = (value, bool(deleted), version)
+            if sid in selected_series:
+                controls[sid, month] = (value, bool(deleted), version)
+        last_originals = {}
         for row in records:
-            control = controls.get((row['series_id'], row['cycle_date'][:7]))
+            key = row['series_id'], row['cycle_date'][:7]
+            control = controls.get(key)
             if control and control[1]:
                 row['_month_deleted'] = True
+            elif control:
+                last_originals[key] = row
         for (sid, month), (value, deleted, version) in controls.items():
             if deleted:
                 continue
-            originals = [r for r in records if r['series_id'] == sid and r['cycle_date'][:7] == month]
-            if originals:
-                override = dict(originals[-1], cycle_date=month + '-01', avg_wear_min=value, _month_override=True, override_revision=version)
+            original = last_originals.get((sid, month))
+            if original is not None:
+                override = dict(original, cycle_date=month + '-01', avg_wear_min=value, _month_override=True, override_revision=version)
                 override.pop('_month_deleted', None)
                 records.append(override)
         return dict(revision=rev, batches=batches, records=records)

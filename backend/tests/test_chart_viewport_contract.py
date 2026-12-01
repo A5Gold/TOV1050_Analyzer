@@ -302,7 +302,7 @@ def test_analysis_registry_normalizes_wire_context_and_keeps_legacy_sections(
     detector._map_track_info.side_effect = lambda frame, *args: frame
     detector.analyze.return_value = ({}, pd.DataFrame())
     loader = MagicMock()
-    loader.load_data.return_value = raw
+    loader.load_data.side_effect = lambda *args, **kwargs: raw.copy(deep=True)
     monkeypatch.setattr(api, "CONFIG_DIR", tmp_path)
     monkeypatch.setattr(api, "DataLoader", lambda: loader)
     monkeypatch.setattr(api, "TOV1050DataLoader", lambda: loader)
@@ -320,7 +320,11 @@ def test_analysis_registry_normalizes_wire_context_and_keeps_legacy_sections(
     assert params["source_context"]["section"] == section
     assert result["chart_data"]["Section"] == [expected_session] * 2
     assert result["chart_data"]["branch"] == [expected_branch] * 2
-    assert api.ANALYSIS_SESSIONS["context"]["analysis_df"]["source_track"].tolist() == ["device direction"] * 2
+    state = api.ANALYSIS_SESSIONS["context"]
+    try:
+        assert api._report_chart_frame(state)["source_track"].tolist() == ["device direction"] * 2
+    finally:
+        api._release_chart_cache(state)
 
 
 def test_unknown_analysis_line_cannot_fall_through_to_legacy_metadata(tmp_path):

@@ -200,7 +200,7 @@ class MetadataManager:
         if section == 'RAC':
             return f"{line} {track}"
         
-        if section == 'LOW':
+        if section in ('LOW', 'LOW S1'):
             return "LOW S1"
         if section == 'Mainline':
             return f"{line} {track}"
@@ -271,13 +271,8 @@ class MetadataManager:
         df = df[df['Line'] == line].copy()
         
         if line == 'EAL':
-            if selected_section == 'LMC':
-                # LMC section: only use LMC class boundaries
-                df = df[df['Class'] == 'LMC']
-            elif selected_section in ['RAC', 'LOW', 'Mainline']:
-                # RAC, LOW, and Mainline: use same logic
-                # Exclude LMC to get Mainline/Default boundaries
-                df = df[df['Class'] != 'LMC']
+            uses_lmc_class = selected_section.strip().upper() == 'LMC'
+            df = df[df['Class'].eq('LMC') == uses_lmc_class]
         
         # Ensure numeric
         df[start_col] = pd.to_numeric(df[start_col], errors='coerce')

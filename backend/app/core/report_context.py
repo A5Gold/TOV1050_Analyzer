@@ -208,6 +208,26 @@ def metadata_values(workbook) -> dict[str, Any]:
     return values
 
 
+TOV640_CLEANED_RAW = "tov640_cleaned_raw"
+
+
+def declared_chart_data_mode(metadata: Mapping[str, Any], *, monthly: bool = False) -> str:
+    """Read the actual exported frame mode when validating a monthly import."""
+    if monthly and monthly_chart_sheet(metadata) == 'ChartDataMonthly':
+        return str(metadata.get('monthly_chart_data_mode') or '').strip()
+    export_mode = metadata.get("export_data_mode") if monthly else None
+    return str(export_mode or metadata.get("chart_data_mode") or metadata.get("aggregation") or "").strip()
+
+
+def monthly_chart_sheet(metadata: Mapping[str, Any]) -> str:
+    sheet = metadata.get('monthly_chart_sheet')
+    if not sheet:
+        return 'ChartData'
+    if sheet != 'ChartDataMonthly' or metadata.get('monthly_chart_data_mode') != 'chainage_median':
+        raise ValueError('月度張力段代表值工作表的宣告無效，請重新匯出告警報表。')
+    return sheet
+
+
 def filename_context(filename: str) -> ReportContext:
     """Only recognized report filename layouts supply missing identity fields."""
     parts = Path(filename).stem.split("_")

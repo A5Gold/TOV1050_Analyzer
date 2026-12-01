@@ -1,12 +1,65 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
-import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Divider, LinearProgress, List, ListItemButton, ListItemText, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import RefreshIcon from '@mui/icons-material/Refresh';
+import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
+import AddIcon from '@mui/icons-material/Add';
+import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined';
+import { Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Divider, LinearProgress, List, ListItemButton, ListItemText, MenuItem, Paper, Skeleton, Snackbar, Stack, Tab, Tabs, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import { API_BASE_URL } from '../../api/client';
 import { batchForm, downloadMonthly, monthlyError, wearMonthlyApi } from './wearMonthlyApi';
-import { MONTHLY_PAGES, monthlyLabel, numberText, type MonthlyBatch, type MonthlyCatalog, type MonthlyPage, type MonthlySnapshot } from './wearMonthlyTypes';
-import { BatchCharts, MonthlyAnnualCharts, MonthlyThresholdCharts } from './WearMonthlyCharts';
-import { WearMonthlyAnalysis, WearMonthlyDashboard } from './WearMonthlyAnalytics';
-import WearMonthlyDatabase from './WearMonthlyDatabase';
+import { lineColor, monthlyLabel, numberText, type MonthlyBatch, type MonthlyCatalog, type MonthlySnapshot } from './wearMonthlyTypes';
+import WireJobStatus from './WireJobStatus';
+import WearBatchDiagnostics from './WearBatchDiagnostics';
+import { invalidateWireJob } from '../../api/wireJobs';
+import { useBackendReadiness } from '../../api/backendReadiness';
+
+const BatchCharts = lazy(() => import('./WearMonthlyCharts').then(module => ({ default: module.BatchCharts })));
+const MonthlyAnnualCharts = lazy(() => import('./WearMonthlyCharts').then(module => ({ default: module.MonthlyAnnualCharts })));
+const MonthlyThresholdCharts = lazy(() => import('./WearMonthlyCharts').then(module => ({ default: module.MonthlyThresholdCharts })));
+const WearMonthlyAnalysis = lazy(() => import('./WearMonthlyAnalytics').then(module => ({ default: module.WearMonthlyAnalysis })));
+const WearMonthlyDashboard = lazy(() => import('./WearMonthlyAnalytics').then(module => ({ default: module.WearMonthlyDashboard })));
+const WearCrossSection = lazy(() => import('./WearMonthlyHistory').then(module => ({ default: module.WearCrossSection })));
+const WearMonthlyDatabase = lazy(() => import('./WearMonthlyDatabase'));
+
+
+const pages = [
+  { id: 'batch', label: '批次計算' },
+  { id: 'database', label: '月度資料庫' },
+  { id: 'history', label: '歷史磨耗' },
+] as const;
+type MonthlyPage = typeof pages[number]['id'];
+
+function WearLineTabs({ lines, value, includeAll, label, onChange }: {
+  lines: string[]; value: string; includeAll?: boolean; label: string; onChange: (value: string) => void;
+}) {
+  return <Tabs aria-label={label} value={value || false} onChange={(_, next) => onChange(next)}
+    variant="scrollable" scrollButtons="auto" sx={{ borderBottom: 1, borderColor: 'divider' }}>
+    {includeAll && <Tab value="all" label="全線" />}
+    {lines.map(line => <Tab key={line} value={line} label={line} sx={{
+      minWidth: 70,
+      '&.Mui-selected': { color: 'text.primary', boxShadow: `inset 0 -3px ${lineColor(line)}` },
+    }} iconPosition="start"
+      icon={<Box component="span" aria-hidden="true" sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: lineColor(line) }} />} />)}
+  </Tabs>;
+}
+
+function ResultsSkeleton({ label }: { label: string }) {
+  return <Stack role="status" aria-label={label} spacing={1}>
+    <Skeleton animation={false} width="32%" />
+    <Skeleton animation={false} variant="rounded" height={180} />
+  </Stack>;
+}
+
+let persistentWorkbench: {
+  page: MonthlyPage; line: string; date: string; files: File[]; batch: MonthlyBatch | null;
+  saved: boolean; batchTabs: { id: number; label: string; line: string; date: string; files: File[]; batch: MonthlyBatch | null; saved: boolean }[];
+  activeBatchTab: number; snapshot: MonthlySnapshot | null; selected: string;
+} | null = null;
+
+export function resetWearWorkbenchMemory() {
+  persistentWorkbench = null;
+}
 
 function Diagnostic({ title, value }: { title: string; value: unknown }) {
   const structured = value && typeof value === 'object' && !Array.isArray(value) && 'records' in value ? value as { records: unknown[]; reason?: string; status?: string } : null;
@@ -23,35 +76,58 @@ function Diagnostic({ title, value }: { title: string; value: unknown }) {
   return <Box><Typography fontWeight={700}>{title}</Typography>{!items.length ? <Typography variant="body2">無</Typography> : <Box component="ul" sx={{ m: 0, pl: 2.5, maxHeight: 180, overflow: 'auto' }}>{items.map((item, index) => <li key={index}><Typography variant="body2">{display(item)}</Typography></li>)}</Box>}</Box>;
 }
 
-function LegacyReadonly({ line, onClose }: { line: string; onClose: () => void }) {
-  const [rows, setRows] = useState<Record<string, unknown>[] | null>(null); const [error, setError] = useState('');
-  useEffect(() => { const controller = new AbortController();
-    axios.get(`${API_BASE_URL}/calculation/wear-records/workbench`, { params: { line_group: line, summary_only: true }, signal: controller.signal })
-      .then(r => setRows(r.data.latest_summary ?? [])).catch(e => { if (!controller.signal.aborted) setError(monthlyError(e)); });
-    return () => controller.abort();
-  }, [line]);
-  return <Dialog open onClose={onClose} fullWidth maxWidth="lg"><DialogTitle>{line} 舊版紀錄（唯讀）</DialogTitle><DialogContent><Stack spacing={2}><Alert severity="info">保留舊模型結果供核對；尚未轉為新月度資料，兩者不混算。</Alert>{error && <Alert severity="error">{error}</Alert>}{!rows && !error && <LinearProgress />}{rows?.length === 0 && <Typography>此線路沒有舊版紀錄。</Typography>}{rows && rows.length > 0 && <TableContainer sx={{ maxHeight: 500 }}><Table size="small" stickyHeader><TableHead><TableRow>{['線路／路段／方向／張力段', '最新日期', '剩餘厚度 mm', '舊模型 mm/year', '模式'].map(t => <TableCell key={t}>{t}</TableCell>)}</TableRow></TableHead><TableBody>{rows.map((r, i) => <TableRow key={i}><TableCell>{[r.line_group, r.branch, r.track, r.tension_length].filter(Boolean).join(' / ')}</TableCell><TableCell>{String(r.latest_cycle_date ?? '—')}</TableCell><TableCell>{String(r.latest_avg_wear_min ?? 'N/A')}</TableCell><TableCell>{String(r.wear_rate_mm_per_year ?? r.mm_per_year ?? 'N/A')}</TableCell><TableCell>{String(r.statistics_mode ?? '—')}</TableCell></TableRow>)}</TableBody></Table></TableContainer>}</Stack></DialogContent><DialogActions><Button onClick={onClose}>關閉</Button></DialogActions></Dialog>;
-}
-
 export default function WearMonthlyWorkbench() {
-  const [page, setPage] = useState<MonthlyPage>('batch');
+  const backendReadiness = useBackendReadiness();
+  const apiReady = backendReadiness === 'ready' || backendReadiness === 'unknown';
+  const [page, setPage] = useState<MonthlyPage>(() => persistentWorkbench?.page ?? 'batch');
   const [catalog, setCatalog] = useState<MonthlyCatalog | null>(null); const [catalogError, setCatalogError] = useState('');
-  const [line, setLine] = useState(''); const [date, setDate] = useState(new Date().toLocaleDateString('en-CA'));
-  const [files, setFiles] = useState<File[]>([]); const [batch, setBatch] = useState<MonthlyBatch | null>(null);
-  const [saved, setSaved] = useState(false); const [batchBusy, setBatchBusy] = useState(false);
+  const [line, setLine] = useState(() => persistentWorkbench?.line ?? ''); const [date, setDate] = useState(() => persistentWorkbench?.date ?? '');
+  const [files, setFiles] = useState<File[]>(() => persistentWorkbench?.files ?? []); const [batch, setBatch] = useState<MonthlyBatch | null>(() => persistentWorkbench?.batch ?? null);
+  const [batchTabs, setBatchTabs] = useState<{ id: number; label: string; line: string; date: string; files: File[]; batch: MonthlyBatch | null; saved: boolean }[]>(() => persistentWorkbench?.batchTabs ?? [{ id: 1, label: '批次 1', line: '', date: '', files: [], batch: null, saved: false }]);
+  const [activeBatchTab, setActiveBatchTab] = useState(() => persistentWorkbench?.activeBatchTab ?? 1);
+  const [saved, setSaved] = useState(() => persistentWorkbench?.saved ?? false);
+  const [batchOperation, setBatchOperation] = useState<'preview' | 'save' | null>(null);
+  const [jobOwner] = useState(() => `wear-monthly-${crypto.randomUUID()}`);
+  const batchBusy = batchOperation !== null;
   const [batchError, setBatchError] = useState(''); const [saveConfirm, setSaveConfirm] = useState(false);
-  const [snapshot, setSnapshot] = useState<MonthlySnapshot | null>(null); const [loading, setLoading] = useState(false);
-  const [loadError, setLoadError] = useState(''); const [selected, setSelected] = useState('');
-  const [pendingPage, setPendingPage] = useState<MonthlyPage | null>(null); const [legacy, setLegacy] = useState(false);
+  const [snapshot, setSnapshot] = useState<MonthlySnapshot | null>(() => persistentWorkbench?.snapshot ?? null); const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(''); const [selected, setSelected] = useState(() => persistentWorkbench?.selected ?? '');
+  const [pendingPage, setPendingPage] = useState<MonthlyPage | null>(null);
+  const [dashboardOpen, setDashboardOpen] = useState(false);
+  const [historyPanel, setHistoryPanel] = useState<'analysis' | 'annual' | 'thresholds' | null>('analysis');
+  const [historyLine, setHistoryLine] = useState('all');
+  const [databaseLine, setDatabaseLine] = useState('');
+  const [exportSuccess, setExportSuccess] = useState(false);
   const [exporting, setExporting] = useState(false); const [exportMessage, setExportMessage] = useState('');
-  const exportController = useRef<AbortController | null>(null); const previewController = useRef<AbortController | null>(null);
+  const exportController = useRef<AbortController | null>(null);
   const snapshotController = useRef<AbortController | null>(null);
+  const catalogController = useRef<AbortController | null>(null);
+  const reportInput = useRef<HTMLInputElement>(null);
   const lines = catalog?.lines.map(r => r.line) ?? [];
   const ready = catalog?.lines.find(r => r.line === line);
+  const usesSnapshot = page === 'database' || (page === 'batch' && dashboardOpen) || (page === 'history' && historyPanel !== null);
+  const batchDate = batch?.cycle_date || date;
+  const batchMonth = batch?.cycle_month || batchDate.slice(0, 7);
+  const dateSource = (batch?.cycle_date_source === 'manual' || (!batch?.cycle_date_source && date)) ? '手動指定' : '批次最新量測';
+  const availableLines = [...new Set([...lines, ...(snapshot?.analyses ?? []).map(row => row.line_group)])].filter(line => line !== 'SIL');
+  const databaseSelection = availableLines.includes(databaseLine) ? databaseLine : availableLines[0] ?? '';
+  const activeHistoryLine = historyLine === 'all' || availableLines.includes(historyLine) ? historyLine : 'all';
+  const historyAnalyses = useMemo(() => {
+    const analyses = snapshot?.analyses ?? [];
+    return activeHistoryLine === 'all' ? analyses : analyses.filter(row => row.line_group === activeHistoryLine);
+  }, [snapshot, activeHistoryLine]);
   const loadCatalog = async () => {
+    catalogController.current?.abort();
+    const controller = new AbortController();
+    catalogController.current = controller;
     setCatalogError('');
-    try { const c = await wearMonthlyApi.catalog(); setCatalog(c); setLine(old => old || c.lines.find(r => r.ready)?.line || c.lines[0]?.line || ''); }
-    catch (e) { setCatalogError(monthlyError(e)); }
+    try {
+      const c = await wearMonthlyApi.catalog(controller.signal);
+      if (!controller.signal.aborted) {
+        setCatalog(c);
+        setLine(old => old || c.lines.find(r => r.ready)?.line || c.lines[0]?.line || '');
+      }
+    } catch (e) { if (!controller.signal.aborted) setCatalogError(monthlyError(e)); }
   };
   const refresh = async () => {
     snapshotController.current?.abort(); const controller = new AbortController(); snapshotController.current = controller;
@@ -62,36 +138,56 @@ export default function WearMonthlyWorkbench() {
     } catch (e) { if (!controller.signal.aborted) { setLoadError(monthlyError(e)); setSnapshot(null); } }
     finally { if (!controller.signal.aborted) setLoading(false); }
   };
-  useEffect(() => { void loadCatalog(); return () => { previewController.current?.abort(); snapshotController.current?.abort(); exportController.current?.abort(); }; }, []);
-  useEffect(() => { if (page !== 'batch' && !snapshot && !loading && !loadError) void refresh(); }, [page, snapshot, loading, loadError]);
   useEffect(() => {
-    if (!batch || saved) return;
+    if (apiReady) void loadCatalog();
+  }, [apiReady]);
+  useEffect(() => () => { invalidateWireJob(jobOwner); catalogController.current?.abort(); snapshotController.current?.abort(); exportController.current?.abort(); }, [jobOwner]);
+  useEffect(() => { setBatchTabs(old => old.map(item => item.id === activeBatchTab && (item.line !== line || item.date !== date) ? { ...item, line, date } : item)); }, [activeBatchTab, line, date]);
+  useEffect(() => { persistentWorkbench = { page, line, date, files, batch, saved, batchTabs, activeBatchTab, snapshot, selected }; }, [page, line, date, files, batch, saved, batchTabs, activeBatchTab, snapshot, selected]);
+  useEffect(() => { if (usesSnapshot && apiReady && !snapshot && !loading && !loadError) void refresh(); }, [usesSnapshot, apiReady, snapshot, loading, loadError]);
+  useEffect(() => {
+    if (!batchTabs.some(tab => tab.batch && !tab.saved) && batchOperation !== 'save') return;
     const handler = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
     window.addEventListener('beforeunload', handler); return () => window.removeEventListener('beforeunload', handler);
-  }, [batch, saved]);
-  const invalidate = () => { previewController.current?.abort(); setBatch(null); setSaved(false); setBatchError(''); setExportMessage(''); };
+  }, [batchTabs, batchOperation]);
+  const invalidate = () => { setBatch(null); setSaved(false); setBatchError(''); setExportMessage(''); setBatchTabs(old => old.map(item => item.id === activeBatchTab ? { ...item, batch: null, saved: false } : item)); };
+  const syncActiveBatch = (nextFiles: File[], nextBatch: MonthlyBatch | null, nextSaved: boolean) => setBatchTabs(old => old.map(item => item.id === activeBatchTab ? { ...item, line, date, files: nextFiles, batch: nextBatch, saved: nextSaved } : item));
+  const updateFiles = (nextFiles: File[]) => {
+    invalidate();
+    setFiles(nextFiles);
+    syncActiveBatch(nextFiles, null, false);
+  };
+  const addBatchTab = () => {
+    const id = Math.max(0, ...batchTabs.map(item => item.id)) + 1;
+    setBatchTabs(old => [...old, { id, label: `批次 ${id}`, line, date: '', files: [], batch: null, saved: false }]);
+    setActiveBatchTab(id); setFiles([]); setDate(''); setBatch(null); setSaved(false); setBatchError('');
+  };
+  const selectBatchTab = (id: number) => {
+    const tab = batchTabs.find(item => item.id === id); if (!tab) return;
+    setActiveBatchTab(id); setFiles(tab.files); setBatch(tab.batch); setSaved(tab.saved); setLine(tab.line); setDate(tab.date); setBatchError('');
+  };
   const changePage = (next: MonthlyPage) => {
     if (page === 'batch' && next !== page && batch && !saved) setPendingPage(next);
     else setPage(next);
   };
   const preview = async () => {
-    previewController.current?.abort(); const controller = new AbortController(); previewController.current = controller;
-    setBatchBusy(true); setBatchError(''); setBatch(null); setSaved(false);
-    try { const result = await wearMonthlyApi.preview(batchForm(files, line, date), controller.signal); if (!controller.signal.aborted) setBatch(result); }
-    catch (e) { if (!controller.signal.aborted) setBatchError(monthlyError(e)); }
-    finally { if (!controller.signal.aborted) setBatchBusy(false); }
+    invalidate();
+    setBatchOperation('preview');
+    try { const result = await wearMonthlyApi.preview(batchForm(files, line, date), jobOwner); setBatch(result); syncActiveBatch(files, result, false); }
+    catch (e) { setBatchError(monthlyError(e)); }
+    finally { setBatchOperation(null); }
   };
   const save = async () => {
-    if (!batch) return; setSaveConfirm(false); setBatchBusy(true); setBatchError('');
-    try { await wearMonthlyApi.save(batchForm(files, line, date, batch, true)); setSaved(true); setSnapshot(null); }
-    catch (e) { setBatchError(monthlyError(e)); } finally { setBatchBusy(false); }
+    if (!batch || batchBusy) return; setSaveConfirm(false); setBatchOperation('save'); setBatchError('');
+    try { await wearMonthlyApi.save(batchForm(files, line, date, batch, true), jobOwner); setSaved(true); syncActiveBatch(files, batch, true); setSnapshot(null); }
+    catch (e) { setBatchError(monthlyError(e)); } finally { setBatchOperation(null); }
   };
   const exportFile = async (kind: 'database' | 'matrix' | 'analysis' | 'batch', exportLine?: string, from?: string, to?: string) => {
-    if (exporting) return; const controller = new AbortController(); exportController.current = controller;
+    if (exporting) return; setExportSuccess(false); const controller = new AbortController(); exportController.current = controller;
     setExporting(true); setExportMessage('正在產生 Excel，可繼續使用其他頁面。');
     try {
       const result = kind === 'batch' ? await wearMonthlyApi.exportBatch(batchForm(files, line, date, batch ?? undefined), controller.signal) : await wearMonthlyApi.export({ kind, line_group: exportLine, from_month: from, to_month: to }, controller.signal);
-      if (!controller.signal.aborted) { downloadMonthly(result.blob, `Wear_${kind}_${exportLine || (kind === 'batch' ? line : 'all')}_r${result.revision}.xlsx`); setExportMessage(`Excel 已產生並開始下載（資料版本 ${result.revision}）。`); }
+      if (!controller.signal.aborted) { downloadMonthly(result.blob, `Wear_${kind}_${exportLine || (kind === 'batch' ? line : 'all')}_r${result.revision}.xlsx`); setExportMessage(''); setExportSuccess(true); }
     } catch (e) {
       if (!controller.signal.aborted) {
         let message = monthlyError(e);
@@ -103,47 +199,142 @@ export default function WearMonthlyWorkbench() {
     }
     finally { if (exportController.current === controller) { setExporting(false); exportController.current = null; } }
   };
-  const openAnalysis = (id: string) => { setSelected(id); setPage('analysis'); };
+  const openAnalysis = (id: string) => {
+    setSelected(id);
+    setHistoryLine(snapshot?.analyses.find(row => row.series_id === id)?.line_group ?? 'all');
+    setHistoryPanel('analysis');
+    changePage('history');
+  };
+  const snapshotStatus = <>
+    {loading && <ResultsSkeleton label="載入月度資料" />}
+    {loadError && <Alert severity="error" action={<Button onClick={() => void refresh()}>重試</Button>}>{loadError}</Alert>}
+    {snapshot?.warnings?.map((warning, i) => <Alert key={i} severity="warning">{warning.line_group}：{warning.message}</Alert>)}
+  </>;
   return <Box sx={{ display: 'flex', gap: 2, minHeight: 620, alignItems: 'flex-start', flexDirection: { xs: 'column', md: 'row' } }}>
     <Paper component="nav" aria-label="Wear Calculator 功能" variant="outlined" sx={{ width: { xs: '100%', md: 165 }, flexShrink: 0, position: { md: 'sticky' }, top: 12 }}>
       <Typography fontWeight={700} sx={{ p: 2 }}>Wear Calculator</Typography><Divider />
-      <List disablePadding sx={{ display: { xs: 'flex', md: 'block' }, overflowX: 'auto' }}>{MONTHLY_PAGES.map(item => <ListItemButton key={item.id} selected={page === item.id} onClick={() => changePage(item.id)} disabled={batchBusy} sx={{ minWidth: { xs: 125, md: 0 } }}><ListItemText primary={item.label} primaryTypographyProps={{ fontSize: 14, fontWeight: page === item.id ? 700 : 400 }} /></ListItemButton>)}</List>
+      <List disablePadding sx={{ display: { xs: 'flex', md: 'block' }, overflowX: 'auto' }}>{pages.map(item => <ListItemButton key={item.id} selected={page === item.id} aria-current={page === item.id ? 'page' : undefined} onClick={() => changePage(item.id)} disabled={batchBusy} sx={{ minWidth: { xs: 125, md: 0 } }}><ListItemText primary={item.label} primaryTypographyProps={{ fontSize: 14, fontWeight: page === item.id ? 700 : 400 }} /></ListItemButton>)}</List>
     </Paper>
     <Stack component="section" aria-label="Wear Calculator 工作區" spacing={2} sx={{ minWidth: 0, flex: 1, width: '100%' }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1} flexWrap="wrap"><Typography variant="h5" fontWeight={700}>{MONTHLY_PAGES.find(p => p.id === page)?.label}</Typography><Stack direction="row" spacing={1}>{snapshot && <Chip size="small" variant="outlined" label={`版本 ${snapshot.revision} · ${snapshot.model_version}`} />}{page !== 'batch' && <><Button onClick={() => void refresh()} disabled={loading}>重新載入</Button><Button disabled={exporting || !snapshot} onClick={() => void exportFile('analysis')}>匯出分析 Excel</Button></>}</Stack></Stack>
-      {!catalog && !catalogError && <><LinearProgress /><Typography variant="body2">正在讀取線路 Metadata，首次載入可能需要較長時間。</Typography></>}
+      <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1} flexWrap="wrap">
+        <Typography component="h1" variant="h5" fontWeight={700}>{pages.find(p => p.id === page)?.label}</Typography>
+        {page !== 'batch' && <Stack direction="row" gap={1} flexWrap="wrap">
+          <Button startIcon={<RefreshIcon />} onClick={() => { void refresh(); }} disabled={loading || !apiReady}>重新載入</Button>
+          {page === 'history' && <Button startIcon={<FileDownloadOutlinedIcon />} variant="outlined" disabled={exporting || !apiReady} onClick={() => void exportFile('analysis')}>匯出分析 Excel</Button>}
+        </Stack>}
+      </Stack>
+      {page === 'batch' && <Stack direction="row" alignItems="center" gap={1} sx={{ borderBottom: 1, borderColor: 'divider' }}>
+        <Tabs value={activeBatchTab} onChange={(_, value) => selectBatchTab(value)} variant="scrollable" scrollButtons="auto" aria-label="計算批次" sx={{ flex: 1, minWidth: 0 }}>
+          {batchTabs.map(item => <Tab key={item.id} id={`wear-batch-tab-${item.id}`} aria-controls={item.id === activeBatchTab ? 'wear-batch-panel' : undefined} value={item.id} disabled={batchBusy} label={[item.label, item.line, item.saved ? '已保存' : item.batch ? '已預覽' : ''].filter(Boolean).join(' · ')} />)}
+        </Tabs>
+        <Button startIcon={<AddIcon />} onClick={addBatchTab} disabled={batchBusy} sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}>新增批次</Button>
+      </Stack>}
+      {!catalog && !catalogError && backendReadiness !== 'offline' && <><LinearProgress /><Typography variant="body2">{backendReadiness === 'connecting' ? '後端正在啟動，連線後會自動讀取線路 Metadata。' : '正在讀取線路 Metadata，首次載入可能需要較長時間。'}</Typography></>}
+      {backendReadiness === 'offline' && !catalog && !catalogError && <Alert severity="warning" action={<Button onClick={() => void loadCatalog()}>重試連線</Button>}>後端暫時無法連線。確認服務就緒後重試。</Alert>}
       {catalogError && <Alert severity="error" action={<Button onClick={() => void loadCatalog()}>重試</Button>}>{catalogError}</Alert>}
       {exportMessage && <Alert severity={exportMessage.startsWith('匯出失敗') ? 'error' : 'info'} action={exporting ? <Button onClick={() => { exportController.current?.abort(); setExportMessage('匯出已取消。'); }}>取消匯出</Button> : <Button onClick={() => setExportMessage('')}>關閉</Button>}>{exportMessage}</Alert>}
-      {page === 'batch' ? <Stack spacing={2}>
-        <Typography variant="body2">上傳 Exception Report，先核對計算及缺漏，再保存為月度歷史。</Typography>
-        <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center"><TextField select size="small" label="線路" value={line} disabled={!catalog || batchBusy} onChange={e => { invalidate(); setLine(e.target.value); }} sx={{ minWidth: 140 }}>{catalog ? catalog.lines.map(l => <MenuItem key={l.line} value={l.line}>{l.line}</MenuItem>) : <MenuItem value="" disabled>載入線路…</MenuItem>}</TextField><TextField size="small" type="date" label="週期日期" InputLabelProps={{ shrink: true }} value={date} disabled={batchBusy} onChange={e => { invalidate(); setDate(e.target.value); }} /><Button onClick={() => setLegacy(true)} disabled={!line}>舊版紀錄（唯讀）</Button></Stack>
+      {page === 'batch' ? <Stack spacing={2} id="wear-batch-panel" role="tabpanel" aria-labelledby={`wear-batch-tab-${activeBatchTab}`}>
+        <Typography variant="body2" color="text.secondary">上傳 Exception Report，先核對計算及缺漏，再保存為月度歷史。</Typography>
+        <Stack direction="row" gap={2} flexWrap="wrap" alignItems="flex-start">
+          <TextField select id="wear-batch-line" size="small" label="線路" value={line} disabled={!catalog || batchBusy} onChange={e => { invalidate(); setLine(e.target.value); }} sx={{ minWidth: 140 }}>{catalog ? catalog.lines.map(l => <MenuItem key={l.line} value={l.line}><Box component="span" aria-hidden="true" sx={{ display: 'inline-block', width: 12, height: 12, borderRadius: '50%', bgcolor: lineColor(l.line), mr: 1 }} />{l.line}</MenuItem>) : <MenuItem value="" disabled>載入線路…</MenuItem>}</TextField>
+          <TextField id="wear-batch-date" size="small" type="date" label="批次歸屬日期" helperText="留空時採用這批報表中最新的量測日期。" InputLabelProps={{ shrink: true }} value={date} disabled={batchBusy} onChange={e => { invalidate(); setDate(e.target.value); }} />
+        </Stack>
         {ready && !ready.ready && <Alert severity="warning">{ready.message || 'Metadata 尚未就緒'}</Alert>}
-        <Paper variant="outlined" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (!batchBusy && ready?.ready) { const added = Array.from(e.dataTransfer.files); invalidate(); setFiles(old => [...old, ...added]); } }} sx={{ p: 3, borderStyle: 'dashed', textAlign: 'center' }}>
-          <Button component="label" variant="outlined" disabled={batchBusy || !ready?.ready}>選擇 Exception Report<input hidden multiple type="file" accept=".xlsx" aria-label="Exception Report 檔案" onChange={e => { if (e.target.files) { const added = Array.from(e.target.files); invalidate(); setFiles(old => [...old, ...added]); e.target.value = ''; } }} /></Button><Typography variant="body2" sx={{ mt: 1 }}>可拖放一個或多個 .xlsx 報表</Typography>
+        <Paper variant="outlined" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (!batchBusy && ready?.ready && e.dataTransfer.files.length) updateFiles([...files, ...e.dataTransfer.files]); }} sx={{ p: 2, borderStyle: 'dashed' }}>
+          <Stack direction="row" alignItems="center" gap={1.5} flexWrap="wrap">
+            <Button startIcon={<UploadFileOutlinedIcon />} variant="outlined" disabled={batchBusy || !ready?.ready} onClick={() => reportInput.current?.click()}>選擇 Exception Report</Button>
+            <Typography variant="body2" color="text.secondary" role="status">{files.length > 0 ? `已加入 ${files.length} 個報表` : '可拖放一個或多個 .xlsx 報表'}</Typography>
+          </Stack>
+          <input ref={reportInput} hidden multiple type="file" accept=".xlsx" aria-label="Exception Report 檔案" onChange={e => { if (e.target.files?.length) updateFiles([...files, ...e.target.files]); e.target.value = ''; }} />
         </Paper>
-        {files.length > 0 && <Stack spacing={0.5}>{files.map((f, i) => <Stack direction="row" key={`${f.name}-${i}`} alignItems="center" gap={1}><Typography sx={{ flex: 1, overflowWrap: 'anywhere' }} variant="body2">{f.name} · {(f.size / 1024 / 1024).toFixed(1)} MB</Typography><Button size="small" disabled={batchBusy} aria-label={`移除 ${f.name}`} onClick={() => { invalidate(); setFiles(old => old.filter((_, index) => i !== index)); }}>移除</Button></Stack>)}</Stack>}
-        <Stack direction="row" gap={1} flexWrap="wrap"><Button variant="contained" disabled={!files.length || !date || !ready?.ready || batchBusy} onClick={() => void preview()}>預覽計算</Button>{batch && <><Button variant="contained" color="success" disabled={batchBusy || saved || batch.can_save === false} onClick={() => setSaveConfirm(true)}>{saved ? '已保存' : '保存本批次'}</Button><Button variant="outlined" disabled={exporting || batchBusy} onClick={() => void exportFile('batch')}>匯出本批 Excel</Button></>}</Stack>
-        {batchBusy && <><LinearProgress /><Typography variant="body2">正在核對來源及計算，請稍候…</Typography></>}
+        {files.length > 0 && <Stack component="ul" sx={{ p: 0, listStyle: 'none', maxHeight: 184, overflowY: 'auto' }}>{files.map((f, i) => <Stack component="li" direction="row" key={`${f.name}-${i}`} alignItems="center" gap={1} sx={{ borderBottom: 1, borderColor: 'divider' }}><Typography sx={{ flex: 1, overflowWrap: 'anywhere' }} variant="body2">{f.name} · {(f.size / 1024 / 1024).toFixed(1)} MB</Typography><Button size="small" disabled={batchBusy} aria-label={`移除 ${f.name}`} onClick={() => updateFiles(files.filter((_, index) => index !== i))}>移除</Button></Stack>)}</Stack>}
+        <Stack direction="row" gap={1} flexWrap="wrap"><Button variant={batch ? 'outlined' : 'contained'} disabled={!files.length || !ready?.ready || batchBusy} onClick={() => void preview()}>{batch ? '重新預覽' : '預覽計算'}</Button>{batch && <>{!saved && <Button variant="contained" disabled={batchBusy || batch.can_save === false} onClick={() => setSaveConfirm(true)}>保存本批次</Button>}<Button variant="outlined" disabled={exporting || batchBusy} onClick={() => void exportFile('batch')}>匯出本批 Excel</Button></>}</Stack>
+        {batch && <WearBatchDiagnostics batch={batch} />}
+        {batchOperation && <WireJobStatus owner={jobOwner} />}
+        {batchOperation === 'preview' && <ResultsSkeleton label="載入批次結果" />}
         {batchError && <Alert severity="error">{batchError}</Alert>}{saved && <Alert severity="success">批次已保存至月度資料庫，相關分析會使用更新後版本。</Alert>}
-        {batch && <><Paper variant="outlined" sx={{ p: 2 }}><Stack spacing={2}><Diagnostic title="路段內缺漏" value={batch.missing_inside} /><Diagnostic title="全線尚未上傳" value={batch.missing_line} />{batch.diagnostics != null && <Diagnostic title="資料診斷" value={batch.diagnostics} />}</Stack></Paper><Typography variant="body2">{batch.records.length} 個張力段 · 資料版本 {batch.expected_revision ?? batch.revision} · {batch.model_version}</Typography><BatchCharts rows={batch.records} /><Box component="details"><Box component="summary" sx={{ cursor: 'pointer' }}>來源及計算版本</Box><Box component="pre" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 12 }}>{JSON.stringify(batch.sources, null, 2)}</Box></Box></>}
-      </Stack> : <>
-        {loading && <><LinearProgress /><Typography>正在載入分析快照…</Typography></>}{loadError && <Alert severity="error" action={<Button onClick={() => void refresh()}>重試</Button>}>{loadError}</Alert>}
-        {!loading && snapshot && <>
-          {snapshot.warnings?.map((warning, i) => <Alert key={i} severity="warning">{warning.line_group}：{warning.message}</Alert>)}
-          {page === 'database' && <WearMonthlyDatabase snapshot={snapshot} lines={lines} onChanged={refresh} onExport={(kind, l, f, t) => void exportFile(kind, l, f, t)} />}
-          {page === 'analysis' && <WearMonthlyAnalysis analyses={snapshot.analyses} selected={selected} onSelect={setSelected} />}
-          {page === 'dashboard' && <WearMonthlyDashboard analyses={snapshot.analyses} onSelect={openAnalysis} />}
-          {page === 'thresholds' && <MonthlyThresholdCharts analyses={snapshot.analyses} />}
-          {page === 'annual' && <MonthlyAnnualCharts rows={snapshot.annual} details={snapshot.annual_details} onSelect={openAnalysis} />}
+        {batch && <>
+          <Stack direction="row" gap={1.5} alignItems="baseline" flexWrap="wrap">
+            <Typography component="h2" variant="h6">{batch.records.length} 個張力段</Typography>
+            {batchDate && <Typography variant="body2" color="text.secondary">批次歸屬 {batchDate}（{dateSource}） · 月份 {batchMonth}</Typography>}
+          </Stack>
+          <Accordion disableGutters elevation={0} variant="outlined">
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>觀測範圍與缺漏提示</AccordionSummary>
+            <AccordionDetails>
+              <Stack spacing={1.5}>
+                <Typography variant="body2" color="text.secondary">按各報表實測 Chainage 首末值與 Metadata 張力段推算。缺漏僅作提示。</Typography>
+                {batch.observed_ranges?.map(range => <Box key={[range.branch, range.track, range.section].join('|')} component="details">
+                  <Typography component="summary" variant="body2" sx={{ cursor: 'pointer', fontWeight: 600 }}>
+                    {[range.branch, range.track, range.section].filter(Boolean).join(' / ')} · {numberText(range.from_m, 2)}–{numberText(range.to_m, 2)} m · {range.source_count} 份報表
+                  </Typography>
+                  {range.sources?.map((source, index) => <Typography key={index} variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+                    {source.filename} · {numberText(source.first_m, 2)} → {numberText(source.last_m, 2)} m
+                  </Typography>)}
+                  {range.gaps?.map(gap => <Typography key={gap.from_m} variant="body2">
+                    檔間缺漏 {numberText(gap.from_m, 2)}–{numberText(gap.to_m, 2)} m{gap.tension_lengths.length > 0 && ` · TL ${gap.tension_lengths.join('、')}`}
+                  </Typography>)}
+                </Box>)}
+                <Diagnostic title="觀測範圍內未歸屬的張力段" value={batch.missing_inside} />
+              </Stack>
+            </AccordionDetails>
+          </Accordion>
+          <Suspense fallback={<ResultsSkeleton label="載入批次圖表" />}><BatchCharts key={activeBatchTab} rows={batch.records} /></Suspense>
+          <Box component="details">
+            <Box component="summary" sx={{ cursor: 'pointer' }}>報表來源</Box>
+            <Box component="pre" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: '0.75rem' }}>{JSON.stringify(batch.sources, null, 2)}</Box>
+          </Box>
         </>}
+        <Accordion expanded={dashboardOpen} onChange={(_, expanded) => setDashboardOpen(expanded)} disableGutters elevation={0} variant="outlined">
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>Dashboard</AccordionSummary>
+          <AccordionDetails>
+            {dashboardOpen && <Stack spacing={2}>
+              {snapshotStatus}
+              {!loading && snapshot && <Suspense fallback={<ResultsSkeleton label="載入 Dashboard" />}>
+                <WearMonthlyDashboard analyses={snapshot.analyses} onSelect={openAnalysis} />
+              </Suspense>}
+            </Stack>}
+          </AccordionDetails>
+        </Accordion>
+      </Stack> : page === 'history' ? <>
+        <WearLineTabs lines={availableLines} value={activeHistoryLine} includeAll label="歷史磨耗線路"
+          onChange={value => { setHistoryLine(value); setSelected(''); }} />
+        {([{ id: 'analysis', label: '張力段分析' }, { id: 'annual', label: '年度比較' }, { id: 'thresholds', label: '達標年份' }] as const).map(panel =>
+          <Accordion key={panel.id} expanded={historyPanel === panel.id}
+            onChange={(_, expanded) => setHistoryPanel(expanded ? panel.id : null)} disableGutters elevation={0} variant="outlined">
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>{panel.label}</AccordionSummary>
+            <AccordionDetails>
+              {historyPanel === panel.id && <Stack spacing={2}>
+                {snapshotStatus}
+                {!loading && snapshot && <Suspense fallback={<ResultsSkeleton label={`載入${panel.label}`} />}>
+                  {panel.id === 'analysis' && <WearMonthlyAnalysis key={activeHistoryLine} line={activeHistoryLine}
+                    analyses={historyAnalyses}
+                    selected={selected} onSelect={setSelected} />}
+                  {panel.id === 'annual' && <MonthlyAnnualCharts rows={snapshot.annual} line={activeHistoryLine} />}
+                  {panel.id === 'thresholds' && <MonthlyThresholdCharts key={activeHistoryLine} analyses={historyAnalyses} />}
+                </Suspense>}
+              </Stack>}
+            </AccordionDetails>
+          </Accordion>
+        )}
+        <Suspense fallback={<ResultsSkeleton label="載入截面積換算" />}><WearCrossSection /></Suspense>
+      </> : <>
+        <WearLineTabs lines={availableLines} value={databaseSelection} label="月度資料庫線路" onChange={setDatabaseLine} />
+        {snapshotStatus}
+        {!loading && snapshot && <Suspense fallback={<ResultsSkeleton label="載入月度資料庫" />}>
+          <WearMonthlyDatabase snapshot={snapshot} line={databaseSelection} onChanged={refresh} onExport={(kind, l, f, t) => void exportFile(kind, l, f, t)} />
+        </Suspense>}
       </>}
     </Stack>
-    <Dialog open={saveConfirm} onClose={() => setSaveConfirm(false)} fullWidth maxWidth="md"><DialogTitle>確認保存本批次</DialogTitle><DialogContent><Typography>{line} · {date} · {batch?.records.length ?? 0} 個張力段</Typography><Typography sx={{ my: 1 }}>同月採新週期內最低批次平均；來源及原始週期日期會保留。請核對保存後月值及更換起點。</Typography>
+    <Dialog open={saveConfirm} onClose={() => setSaveConfirm(false)} fullWidth maxWidth="md"><DialogTitle>確認保存本批次</DialogTitle><DialogContent><Typography>{line} · {batch?.records.length ?? 0} 個張力段</Typography>
+      <Typography>批次歸屬日期 {batchDate}（{dateSource}） · 歸屬月份 {batchMonth}</Typography>
+      <Typography sx={{ my: 1 }}>本批全部量測歸入上述月份。同一換線週期內，同月採最低批次平均。</Typography>
       {!!batch?.reactivation_needed?.length && <Alert severity="warning" sx={{ mb: 2 }}>本批將恢復 {batch.reactivation_needed.length} 個已刪月份；確認保存即重新啟用這些月值。</Alert>}
-      {batch?.save_impact && <TableContainer sx={{ maxHeight: 350 }}><Table size="small" stickyHeader aria-label="保存後月值預覽"><TableHead><TableRow>{['張力段', '月份', '目前月值 mm', '保存後月值 mm', '新週期起點'].map(t => <TableCell key={t}>{t}</TableCell>)}</TableRow></TableHead><TableBody>{batch.save_impact.map(r => <TableRow key={`${r.series_id}-${r.month}`}><TableCell>{monthlyLabel(r)}</TableCell><TableCell>{r.month}</TableCell><TableCell>{r.current_value == null ? '未保存' : numberText(r.current_value)}</TableCell><TableCell>{numberText(r.new_value)}</TableCell><TableCell>{r.replacement_date ?? '未辨識'}</TableCell></TableRow>)}</TableBody></Table></TableContainer>}
+      {batch?.save_impact && <TableContainer sx={{ maxHeight: 350 }}><Table size="small" stickyHeader aria-label="保存後月值預覽"><TableHead><TableRow>{['張力段', '月份', '目前月值 mm', '保存後月值 mm', '換線起點'].map(t => <TableCell key={t}>{t}</TableCell>)}</TableRow></TableHead><TableBody>{batch.save_impact.map(r => <TableRow key={`${r.series_id}-${r.month}`}><TableCell>{monthlyLabel(r)}</TableCell><TableCell>{r.month}</TableCell><TableCell>{r.current_value == null ? '未保存' : numberText(r.current_value)}</TableCell><TableCell>{numberText(r.new_value)}</TableCell><TableCell>{r.replacement_date ?? '未辨識'}</TableCell></TableRow>)}</TableBody></Table></TableContainer>}
     </DialogContent><DialogActions><Button onClick={() => setSaveConfirm(false)}>返回核對</Button><Button variant="contained" onClick={() => void save()}>確認保存</Button></DialogActions></Dialog>
-    <Dialog open={pendingPage !== null} onClose={() => setPendingPage(null)}><DialogTitle>此批次尚未保存</DialogTitle><DialogContent>可保留預覽後切換頁面，或捨棄此預覽。</DialogContent><DialogActions><Button onClick={() => setPendingPage(null)}>留在此頁</Button><Button onClick={() => { setBatch(null); setFiles([]); setPage(pendingPage!); setPendingPage(null); }}>捨棄並切換</Button><Button variant="contained" onClick={() => { setPage(pendingPage!); setPendingPage(null); }}>保留並切換</Button></DialogActions></Dialog>
-    {legacy && <LegacyReadonly line={line} onClose={() => setLegacy(false)} />}
+    <Dialog open={pendingPage !== null} onClose={() => setPendingPage(null)}><DialogTitle>此批次尚未保存</DialogTitle><DialogContent>可保留批次後切換頁面，或清除這批已選報表及預覽。</DialogContent><DialogActions><Button onClick={() => setPendingPage(null)}>留在此頁</Button><Button onClick={() => { updateFiles([]); setPage(pendingPage!); setPendingPage(null); }}>捨棄並切換</Button><Button variant="contained" onClick={() => { setPage(pendingPage!); setPendingPage(null); }}>保留並切換</Button></DialogActions></Dialog>
+    <Snackbar open={exportSuccess} autoHideDuration={4500} onClose={(_, reason) => { if (reason !== 'clickaway') setExportSuccess(false); }}>
+      <Alert severity="success" onClose={() => setExportSuccess(false)}>Excel 已產生並開始下載。</Alert>
+    </Snackbar>
   </Box>;
 }
 

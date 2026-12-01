@@ -199,6 +199,8 @@ class ExceptionDetector:
         return results, boundary_df
 
     def _map_class_info(self, df: pd.DataFrame, line: str, track: str, selected_section: str) -> pd.DataFrame:
+        if self._map_routed_metadata(df, line, selected_section, track, 'Class'):
+            return df
         try:
             boundary_df = self.meta_mgr.get_exception_boundaries(line, track, selected_section)
             # Use robust mapping for Class
@@ -213,11 +215,12 @@ class ExceptionDetector:
         return df
 
     def _map_track_info(self, df: pd.DataFrame, line: str, section: str, track: str) -> pd.DataFrame:
-        try:
-            tt_df = self.meta_mgr.get_track_type_intervals(line, section, track)
-            self._apply_mapping(df, tt_df, ['Track Type']) 
-        except Exception:
-            if 'Track Type' not in df.columns: df['Track Type'] = np.nan
+        if not self._map_routed_metadata(df, line, section, track, 'Track Type'):
+            try:
+                tt_df = self.meta_mgr.get_track_type_intervals(line, section, track)
+                self._apply_mapping(df, tt_df, ['Track Type'])
+            except Exception:
+                if 'Track Type' not in df.columns: df['Track Type'] = np.nan
 
         # TOV1050 approved atoms have mixed endpoint closure. They must never
         # enter the legacy inclusive fallback, nor have release errors hidden.
@@ -241,6 +244,26 @@ class ExceptionDetector:
         except Exception:
             if 'Landmark' not in df.columns: df['Landmark'] = np.nan
         return df
+
+    def _map_routed_metadata(self, frame, line, section, track, column):
+        get_scopes = getattr(self.meta_mgr, 'measurement_scopes', None)
+        scopes = get_scopes(frame['Chainage'], line, section, track) if callable(get_scopes) else None
+        if scopes is None:
+            return False
+        values = np.full(len(frame), np.nan, dtype=object)
+        for route_section, route_track, mask in scopes:
+            if not mask.any():
+                continue
+            intervals = (self.meta_mgr.get_exception_boundaries(line, route_track, route_section)
+                         if column == 'Class' else self.meta_mgr.get_track_type_intervals(line, route_section, route_track))
+            points = frame.loc[mask, ['Chainage']].copy()
+            self._apply_mapping(points, intervals, [column])
+            values[mask] = points[column].to_numpy()
+        frame[column] = values
+        if column == 'Class':
+            mainline = scopes[1][2]
+            frame['metadata_segment_id'] = np.r_[False, mainline[1:] != mainline[:-1]].cumsum() if len(frame) else []
+        return True
 
     def _apply_mapping(self, df: pd.DataFrame, info_df: pd.DataFrame, cols: List[str]):
         """
@@ -421,8 +444,10 @@ class ExceptionDetector:
             boundary = boundary | additional_boundary.reindex(df.index, fill_value=False)
         # Reduced inputs explicitly identify source/context/pass gaps. Legacy
         # frames without this field keep their established grouping behaviour.
-        if 'segment_id' in df:
-            segment = df['segment_id']
+        for column in ('segment_id', 'metadata_segment_id'):
+            if column not in df:
+                continue
+            segment = df[column]
             previous = segment.shift()
             same_segment = segment.eq(previous) | (segment.isna() & previous.isna())
             boundary = boundary | ~same_segment
@@ -640,6 +665,13 @@ class ExceptionDetector:
             
         return None
 
+    def _stagger_track_types(self, frame: pd.DataFrame, thresholds: pd.DataFrame, exception_type: str):
+        if 'Track Type' not in frame or 'Track Type' not in thresholds:
+            return ()
+        configured = thresholds.loc[thresholds['Exc Type'].eq(exception_type), 'Track Type']
+        supported = {'Tangent', 'Curve'} | (set(configured.dropna()) - {'both', 'nan', ''})
+        return tuple(track_type for track_type in frame['Track Type'].dropna().unique() if track_type in supported)
+
     def _detect_stagger(self, df: pd.DataFrame, thresholds: pd.DataFrame, date_str: str, track: str, line: str, section_name: str,
                        task_no: Optional[str] = None, station_start: Optional[str] = None,
                        station_end: Optional[str] = None) -> Tuple[pd.DataFrame, pd.DataFrame]:
@@ -655,26 +687,10 @@ class ExceptionDetector:
         df['stg_max'] = df[valid_cols].max(axis=1) # Positive (Left)
         df['stg_min'] = df[valid_cols].min(axis=1) # Negative (Right)
         
-        thresh_col = 'min' # Fix: Stagger thresholds (start of exception range) are in 'min' column
-
         def check_stagger(val_col, direction):
             masks = []
-            
-            # Loop Track Types because thresholds depend on Tangent/Curve
-            for t_type in ['Tangent', 'Curve']:
-                # 1. Fetch Thresholds (Depth 3)
-                # Correct usage: exc_type is generic 'Stagger L1' in the method call, wait.
-                # In _detect_stagger call: 
-                # l1_s = self._get_vectorized_threshold(df, thresholds, 'Stagger L1', thresh_col, track_type=t_type)
-                # Here 'Stagger L1' is passed as exc_type.
-                # But in mock/excel, Exc Type is 'Stagger Left' or 'Stagger Right'.
-                # AND the column is 'Stagger L1'.
-                
-                # Fix: We need to look up thresholds for "Stagger Left" or "Stagger Right" (based on direction)
-                # And the column "Stagger L1"
-                
-                target_exc_type = f'Stagger {"Left" if direction == "L" else "Right"}'
-                
+            target_exc_type = f'Stagger {"Left" if direction == "L" else "Right"}'
+            for t_type in self._stagger_track_types(df, thresholds, target_exc_type):
                 l1_s = self._get_vectorized_threshold(df, thresholds, target_exc_type, 'Stagger L1', track_type=t_type)
                 l2_s = self._get_vectorized_threshold(df, thresholds, target_exc_type, 'Stagger L2', track_type=t_type)
                 l3_s = self._get_vectorized_threshold(df, thresholds, target_exc_type, 'Stagger L3', track_type=t_type)
@@ -685,11 +701,7 @@ class ExceptionDetector:
                 # Gatekeeper is min(L1, L2, L3).
                 gate_s = np.fmin(np.fmin(l1_s, l2_s), l3_s)
                 
-                # Create Track Type Mask
-                if 'Track Type' in df.columns:
-                    t_mask = (df['Track Type'] == t_type)
-                else:
-                    t_mask = pd.Series(False, index=df.index)
+                t_mask = df['Track Type'].eq(t_type)
                 
                 # Create Value Mask
                 if direction == 'L':
@@ -703,7 +715,7 @@ class ExceptionDetector:
             
             if not masks: return pd.DataFrame()
             
-            # Combine masks from Tangent/Curve logic
+            # Combine masks across configured track types.
             final_mask = pd.concat(masks, axis=1).any(axis=1)
             
             # 3. Grouping (Use 'max' for abs mode because we want peak deviation)
@@ -726,7 +738,6 @@ class ExceptionDetector:
                 tt = row['Track Type'] 
                 
                 # Fetch raw
-                target_exc_type = f'Stagger {"Left" if direction == "L" else "Right"}'
                 l1_raw = self._manual_threshold_lookup_stagger(thresholds, target_exc_type, 'Stagger L1', cls, tt)
                 l2_raw = self._manual_threshold_lookup_stagger(thresholds, target_exc_type, 'Stagger L2', cls, tt)
                 l3_raw = self._manual_threshold_lookup_stagger(thresholds, target_exc_type, 'Stagger L3', cls, tt)

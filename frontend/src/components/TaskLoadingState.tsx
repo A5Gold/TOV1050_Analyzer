@@ -54,7 +54,7 @@ const TaskLoadingState = ({ stage, exportMode = false, progress, reportReview = 
       </Typography>}
       <Typography variant="caption" color="text.secondary">
         {reportReview ? '報表讀取與圖表準備完成後，結果會顯示在此分頁。'
-          : exportMode ? '工作完成後才開始下載；寫入列數完成後仍需封存 Excel。' : '例外偵測使用完整資料；圖表可顯示同里程平均值及原始極值。'}
+          : exportMode ? '工作完成後才開始下載；寫入列數完成後仍需封存 Excel。' : '告警偵測使用完整資料；圖表可顯示同里程平均值及原始極值。'}
       </Typography>
     </Stack>
   </Paper>

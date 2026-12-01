@@ -1,0 +1,175 @@
+[
+  {
+    "status": "source_date_conflict",
+    "workbook": "02 Output Document/TML/20261105_TML_D1_WKS-TAW_Exception_Report.xlsx",
+    "workbook_task_run_date": "20261105",
+    "sha256_matches": [
+      {
+        "path": "C:\\Smart Maintanence\\TOV640_Analyzer\\.worktrees\\wear-tl-cycle-aggregation\\docs\\test data\\TML\\D1\\TML_D1_260410.datac",
+        "sha256": "da226284648bbec7c9e16c2d5d709aa6a39fb96fc6059c0ae88e9d85a54f48e0"
+      },
+      {
+        "path": "C:\\Smart Maintanence\\TOV640_verify\\docs\\test data\\TML\\D1\\TML_D1_260410.datac",
+        "sha256": "da226284648bbec7c9e16c2d5d709aa6a39fb96fc6059c0ae88e9d85a54f48e0"
+      }
+    ],
+    "rows_by_datac_date_and_track": [
+      {
+        "raw_date": "11.04.2026",
+        "track": "DN",
+        "rows": 41178
+      }
+    ],
+    "reference_tml_datac_candidates": {
+      "TML_D1_261006.datac": {
+        "path": "00 Reference Document\\Raw data\\TML\\TML_D1_261006.datac",
+        "sha256": "d8a4ed5d7f9d58f040c8580fc4d08526e43fcb93110b299435eff907316cf2fb",
+        "rows_by_datac_date_and_track": [
+          {
+            "raw_date": "07.10.2026",
+            "track": "DN",
+            "rows": 41154
+          }
+        ]
+      },
+      "TML_D2_261009.datac": {
+        "path": "00 Reference Document\\Raw data\\TML\\TML_D2_261009.datac",
+        "sha256": "46fb4555500c1b823cab6172b4ff4555849904f2b705fe3da446fd94ce887a0b",
+        "rows_by_datac_date_and_track": [
+          {
+            "raw_date": "10.10.2026",
+            "track": "DN",
+            "rows": 44743
+          }
+        ]
+      },
+      "TML_D3_261030.datac": {
+        "path": "00 Reference Document\\Raw data\\TML\\TML_D3_261030.datac",
+        "sha256": "33d050d6bf081988a5488df7bfcb14a8ed30735c93677c6b473fbb6fa49d1eec",
+        "rows_by_datac_date_and_track": [
+          {
+            "raw_date": "31.10.2026",
+            "track": "DN",
+            "rows": 32870
+          }
+        ]
+      },
+      "TML_D4_261027.datac": {
+        "path": "00 Reference Document\\Raw data\\TML\\TML_D4_261027.datac",
+        "sha256": "c8d00d46673e653df6aad3d18653dd7a4320af8b10a1a7a5a2653a2864fca5c7",
+        "rows_by_datac_date_and_track": [
+          {
+            "raw_date": "28.10.2026",
+            "track": "DN",
+            "rows": 56975
+          }
+        ]
+      },
+      "TML_D5_261025.datac": {
+        "path": "00 Reference Document\\Raw data\\TML\\TML_D5_261025.datac",
+        "sha256": "f9e73981a74d213d2d1e06c38ffdf66c9a8d4842fc38345d811b4a10cda54f31",
+        "rows_by_datac_date_and_track": [
+          {
+            "raw_date": "26.10.2026",
+            "track": "DN",
+            "rows": 52533
+          }
+        ]
+      },
+      "TML_U1_261002.datac": {
+        "path": "00 Reference Document\\Raw data\\TML\\TML_U1_261002.datac",
+        "sha256": "644dc0a3d9dc22a700e4437e85977205df09021186003748100a7a55268e4d87",
+        "rows_by_datac_date_and_track": [
+          {
+            "raw_date": "03.10.2026",
+            "track": "UP",
+            "rows": 41199
+          }
+        ]
+      },
+      "TML_U2_261008.datac": {
+        "path": "00 Reference Document\\Raw data\\TML\\TML_U2_261008.datac",
+        "sha256": "031adde6d2eee8c391681a3823bdac2850133d4e4d38693a0445e79c760ebc74",
+        "rows_by_datac_date_and_track": [
+          {
+            "raw_date": "09.10.2026",
+            "track": "UP",
+            "rows": 44603
+          }
+        ]
+      },
+      "TML_U3_261023.datac": {
+        "path": "00 Reference Document\\Raw data\\TML\\TML_U3_261023.datac",
+        "sha256": "75ee992e4bce7ca4246077a16bc353f17a5162b7686f20a60e2696916d9b393e",
+        "rows_by_datac_date_and_track": [
+          {
+            "raw_date": "24.10.2026",
+            "track": "UP",
+            "rows": 32937
+          }
+        ]
+      },
+      "TML_U4_261026.datac": {
+        "path": "00 Reference Document\\Raw data\\TML\\TML_U4_261026.datac",
+        "sha256": "2462a596dcde4eee8eb98158076b4b17ce91344faf9e00239780cff9e4ae8505",
+        "rows_by_datac_date_and_track": [
+          {
+            "raw_date": "27.10.2026",
+            "track": "UP",
+            "rows": 56724
+          }
+        ]
+      },
+      "TML_U5_261029.datac": {
+        "path": "00 Reference Document\\Raw data\\TML\\TML_U5_261029.datac",
+        "sha256": "b909a9c1ceb1b994f19f3280c03a00e7070918b8712dcd4a3b02b02ce7730ae0",
+        "rows_by_datac_date_and_track": [
+          {
+            "raw_date": "30.10.2026",
+            "track": "UP",
+            "rows": 52595
+          }
+        ]
+      }
+    },
+    "previous_verification": "docs/tov1050-contract-regression-2026-10-23.md"
+  },
+  {
+    "status": "source_date_conflict",
+    "workbook": "02 Output Document/TKL/20261105_TKL_DT_TKS_LHP_TKO_Exception_Report.xlsx",
+    "workbook_task_run_date": "20261105",
+    "sha256_matches": [
+      {
+        "path": "00 Reference Document\\Raw data\\TKS\\20260902_TKS_DT.csv",
+        "sha256": "9263b95b8fdf705a805fc7d196943b83c61f7e58d4b31881509c8e0cdfae7d11"
+      }
+    ],
+    "source_filename_date": "20260902",
+    "source_columns": [
+      "Line",
+      "Km",
+      "Speed[km/h]",
+      "SampleCount [n.]",
+      "Slope1 [mm/m]",
+      "Slope2 [mm/m]",
+      "CoachRoll [rad]",
+      "CoachStagger [mm]",
+      "CoachHeight [mm]",
+      "Temperature [?]",
+      "Last Pole Code [---]",
+      "HeightWire1 [mm]",
+      "HeightWire2 [mm]",
+      "HeightWire3 [mm]",
+      "HeightWire4 [mm]",
+      "StaggerWire1 [mm]",
+      "StaggerWire2 [mm]",
+      "StaggerWire3 [mm]",
+      "StaggerWire4 [mm]",
+      "WearWire1 [mm]",
+      "WearWire2 [mm]",
+      "WearWire3 [mm]",
+      "WearWire4 [mm]"
+    ],
+    "previous_verification": "docs/tov1050-contract-regression-2026-10-23.md"
+  }
+]

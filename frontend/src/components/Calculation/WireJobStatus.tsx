@@ -1,7 +1,7 @@
 import React from 'react';
 import { Alert, Box, Button, LinearProgress, Stack, Typography } from '@mui/material';
 import { cancelWireJob, retryWireJob, subscribeWireJobs, wireJobSnapshot } from '../../api/wireJobs';
-const labels: Record<string, string> = { queued: '等候處理', parsing_reports: '讀取及核對報表', writing_report: '產生 Excel', reading: '讀取報表', validating: '核對來源', saving: '重新核對及保存', exporting: '產生 Excel', finalizing: '完成處理', aggregating: '計算張力段平均' };
+const labels: Record<string, string> = { queued: '等候處理', identifying_reports: '核對報表身分與量測日期', parsing_reports: '讀取及核對報表', resolving_tension_lengths: '對應張力段', writing_report: '產生 Excel', reading: '讀取報表', validating: '核對來源', saving: '重新核對及保存', exporting: '產生 Excel', finalizing: '完成處理', aggregating: '計算張力段平均' };
 export default function WireJobStatus({ owner }: { owner: string }) {
   const state = React.useSyncExternalStore(subscribeWireJobs, () => wireJobSnapshot(owner));
   if (!state) return null;

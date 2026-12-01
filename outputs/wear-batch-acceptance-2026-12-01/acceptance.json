@@ -1,0 +1,60 @@
+{
+  "input": "C:\\Smart Maintanence\\TOV1050_Analyzer\\02 Output Document\\TML\\20261002_TML_U1_WKS-TAW_Exception_Report.xlsx",
+  "input_sha256": "b404592283e251d53ca60c87c5e02e7827c9edc8067362bc19e6198bd8606929",
+  "sqlite": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\wear-batch-acceptance-2026-12-01\\batch-retest.sqlite",
+  "date": "2026-10-02",
+  "month": "2026-10",
+  "input_rows": 41159,
+  "observed": [
+    {
+      "branch": "Mainline",
+      "from_m": 81243.0,
+      "gaps": [],
+      "section": "Mainline",
+      "source_count": 1,
+      "sources": [
+        {
+          "filename": "20261002_TML_U1_WKS-TAW_Exception_Report.xlsx",
+          "first_m": 81243.0,
+          "from_m": 81243.0,
+          "last_m": 91532.5,
+          "to_m": 91532.5
+        }
+      ],
+      "to_m": 91532.5,
+      "track": "UP"
+    }
+  ],
+  "saved_tl_count": 15,
+  "missing_tl": [],
+  "diagnostics": [],
+  "preview_digest": "f1b1e30457e78a6088fafe82011e5932da5eeddd69678ad85cf2f2adfddab94e",
+  "save": {
+    "revision": 1,
+    "batch_id": 1,
+    "duplicate": false
+  },
+  "duplicate": {
+    "revision": 1,
+    "batch_id": 1,
+    "duplicate": true
+  },
+  "stale": {
+    "detail": "stale monthly revision; rebuild preview"
+  },
+  "digest_mismatch": {
+    "detail": "來源或 Metadata 已變更，請重新預覽"
+  },
+  "manual_date_preview": "2026-11-01",
+  "batch_export": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\wear-batch-acceptance-2026-12-01\\TML-U1-batch.xlsx",
+  "batch_export_sheets": [
+    "Schema",
+    "Summary",
+    "Batch TL Detail",
+    "Observed Chainage",
+    "Missing TL",
+    "Provenance"
+  ],
+  "database_export": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\wear-batch-acceptance-2026-12-01\\monthly-database.xlsx",
+  "database_roundtrip": 15
+}

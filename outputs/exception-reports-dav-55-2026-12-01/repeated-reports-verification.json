@@ -1,0 +1,48 @@
+[
+  {
+    "line": "TWL",
+    "original_workbook": "02 Output Document\\TWL\\20260907_TWL_UT_MAINLINE_CEN_TSW_Exception_Report_2_Repeated.xlsx",
+    "original_sha256": "3b08b1efc32cb5b61aee5ebfefc75a147bc96cbf07df1247f99621d6ccecb2da",
+    "workbook": "outputs\\exception-reports-dav-55-2026-12-01\\TWL\\20260907_TWL_UT_MAINLINE_CEN_TSW_Exception_Report_2_Repeated.xlsx",
+    "sha256": "455662b44c2e6205d331e9c7dcfd92ff0d74ffd12e69503d2efcd0611cb2e289",
+    "original_repeated_rows": 9,
+    "verified_repeated_rows": 15,
+    "run_dates": [
+      "20260630",
+      "20260907"
+    ],
+    "analysis_input_reports": [
+      {
+        "path": "outputs\\exception-reports-dav-55-2026-12-01\\TWL\\20260907_TWL_UT_MAINLINE_CEN_TSW_Exception_Report.xlsx",
+        "sha256": "798b09a9208ac7c85df22ea9636905d26eb74fb49af4fd476011f6f455942dbf"
+      },
+      {
+        "path": "outputs\\exception-reports-dav-55-2026-12-01\\TWL\\20260630_TWL_UT_MAINLINE_CEN_TSW_Exception_Report.xlsx",
+        "sha256": "9045c77568461ebf76119442d365f3867d44024eaf804938c3396233b28f989a"
+      }
+    ]
+  },
+  {
+    "line": "TKL",
+    "original_workbook": "02 Output Document\\TKL\\20260902_TKL_DT_MAINLINE_POA_NOP_Exception_Report_2_Repeated.xlsx",
+    "original_sha256": "fa8d159a819264c550ef589e2f9714d443432cc55db9d26cdccb5137ea453abb",
+    "workbook": "outputs\\exception-reports-dav-55-2026-12-01\\TKL\\20260902_TKL_DT_MAINLINE_POA_NOP_Exception_Report_2_Repeated.xlsx",
+    "sha256": "b3711274d2e8a1b214a5f4eb420fc9cbd8b3edecea43a1d15ba4508c5c8434e0",
+    "original_repeated_rows": 56,
+    "verified_repeated_rows": 56,
+    "run_dates": [
+      "20260708",
+      "20260902"
+    ],
+    "analysis_input_reports": [
+      {
+        "path": "outputs\\exception-reports-dav-55-2026-12-01\\TKL\\20260902_TKL_DT_MAINLINE_POA_NOP_Exception_Report.xlsx",
+        "sha256": "e0fbe0e6e04de380aa7042c3121bcdd055d516e31587cecdd48517eaf6018952"
+      },
+      {
+        "path": "outputs\\exception-reports-dav-55-2026-12-01\\TKL\\20260708_TKL_DT_MAINLINE_POA_NOP_Exception_Report.xlsx",
+        "sha256": "16117085afd68ba67b337e842a3963671ee6e64599edb080436601009fc4034e"
+      }
+    ]
+  }
+]

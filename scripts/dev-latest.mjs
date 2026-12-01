@@ -1,17 +1,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import path from 'node:path';
 import process from 'node:process';
-import net from 'node:net';
-
-const canListen = (port, host) => new Promise((resolve, reject) => {
-  const server = net.createServer();
-  server.once('error', (error) => {
-    if (error.code === 'EADDRINUSE' || error.code === 'EACCES') resolve(false);
-    else reject(error);
-  });
-  server.once('listening', () => server.close(() => resolve(true)));
-  server.listen(port, host);
-});
+import { findAvailablePort } from './dev-ports.mjs';
 
 const worktreeOutput = execFileSync(
   'git',
@@ -38,17 +28,17 @@ const targetScript = process.argv.slice(2).find(
 
 if (targetScript === 'dev:local') {
   const preferredPort = Number(process.env.TOV1050_DEV_PORT || 5174);
-  if (!Number.isInteger(preferredPort) || preferredPort < 1 || preferredPort > 65535) {
-    throw new Error('TOV1050_DEV_PORT must be an integer between 1 and 65535.');
-  }
-  let devPort = preferredPort;
-  // Match Vite's localhost binding. A wildcard bind misses an existing ::1
-  // listener on some Windows installations.
-  while (devPort <= 65535 && !(await canListen(devPort, 'localhost'))) devPort += 1;
-  if (devPort > 65535) throw new Error('No available localhost development port.');
+  const devPort = await findAvailablePort(preferredPort, 'localhost');
   process.env.TOV1050_DEV_PORT = String(devPort);
   if (devPort !== preferredPort) {
     process.stdout.write(`Port ${preferredPort} is occupied. Starting on http://localhost:${devPort}/\n`);
+  }
+
+  const preferredApiPort = Number(process.env.TOV1050_API_PORT || 8000);
+  const apiPort = await findAvailablePort(preferredApiPort, '127.0.0.1');
+  process.env.TOV1050_API_PORT = String(apiPort);
+  if (apiPort !== preferredApiPort) {
+    process.stdout.write(`API port ${preferredApiPort} is occupied. Starting backend on http://127.0.0.1:${apiPort}/\n`);
   }
 }
 

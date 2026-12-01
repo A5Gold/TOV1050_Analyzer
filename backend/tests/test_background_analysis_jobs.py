@@ -331,6 +331,104 @@ def test_mean_export_passes_statistics_and_provenance(manager, monkeypatch):
     assert raw.height1.tolist() == [1., 3., 8.]
 
 
+def test_monthly_wear_export_uses_existing_median_and_keeps_full_raw_default(manager, monkeypatch):
+    raw = pd.DataFrame({"Chainage": [12.5, 12.5, 13.], "wear_min": [11., 12., 13.]})
+    median = raw.iloc[[0, 2]].copy()
+    results = {"Wire Wear": pd.DataFrame({"maxValue": [11.]})}
+    snapshot = {"analysis_revision": "rev", "analysis_mode": "median", "raw_df": median,
+                "analysis_df": median, "results": results,
+                "params": {"line": "EAL", "track": "DN", "section": "Mainline", "date_str": "20260727"},
+                "aggregation_metadata": {"detection_data_mode": "cleaned_raw", "detection_points": len(raw),
+                                         "source_sha256": "source", "metadata_sha256": "metadata"}}
+    monkeypatch.setattr(api, "_export_frame", lambda _: raw)
+    observed = []
+
+    def writer(actual_results, chart_df, metadata, output_path, **kwargs):
+        observed.append((actual_results, chart_df, metadata, kwargs.get('monthly_chart_df'), kwargs.get('include_sample_lineage')))
+        Path(output_path).write_bytes(b"report")
+
+    monkeypatch.setattr(api, "export_analysis_report", writer)
+    for mode in ["monthly_chainage_median", "chainage_median"]:
+        created = manager.submit("export", "a", lambda: api._export_job_work(snapshot, mode), "rev")
+        job = manager.jobs[created["job_id"]]
+        job.future.result(timeout=3)
+        assert job.status == "ready", job.error
+        assert job.filename.endswith("_MonthlyWear.xlsx") == (mode == "monthly_chainage_median")
+
+    (monthly_results, monthly_chart, monthly_metadata, legacy_extra, monthly_lineage), (default_results, default_chart, default_metadata, default_monthly_chart, daily_lineage) = observed
+    assert monthly_results is default_results is results
+    assert monthly_chart is median and default_chart is raw
+    assert monthly_metadata["chart_data_mode"] == monthly_metadata["export_data_mode"] == "chainage_median"
+    assert monthly_metadata["statistics_mode"] == "report_chainage_median"
+    assert monthly_metadata["chart_row_count"] == 2 and monthly_metadata["raw_row_count"] == 3
+    assert monthly_metadata["detection_data_mode"] == "cleaned_raw"
+    assert monthly_metadata["source_sha256"] == "source" and monthly_metadata["metadata_sha256"] == "metadata"
+    assert default_metadata["export_data_mode"] == "cleaned_raw"
+    assert "statistics_mode" not in default_metadata
+    assert default_metadata["monthly_chart_sheet"] == "ChartDataMonthly"
+    assert default_metadata["monthly_chart_data_mode"] == "chainage_median"
+    assert default_monthly_chart is median
+    assert legacy_extra is None
+    assert monthly_lineage is True and daily_lineage is False
+
+    with pytest.raises(api.HTTPException) as error:
+        api._export_job_work({**snapshot, "params": {"line": "KTL"}}, "monthly_chainage_median")
+    assert error.value.status_code == 409
+
+
+@pytest.mark.parametrize('suffix', ['datac', 'csv'])
+def test_tov640_uses_complete_cleaned_chart_and_single_export_sheet(manager, monkeypatch, tmp_path, suffix):
+    from openpyxl import load_workbook
+    from app.core import chainage_reduction
+
+    path = tmp_path / f"native.{suffix}"
+    path.write_bytes(b"test DATAC")
+    config = tmp_path / "EAL metadata.xlsx"
+    config.write_bytes(b"test metadata")
+    frame = pd.DataFrame({"Chainage": [100., 100., 101.], "wear1": [12., 10., 11.]})
+    loader = Mock()
+    loader.load_data.side_effect = lambda _: frame.copy(deep=True)
+    monkeypatch.setattr(api, "CONFIG_DIR", tmp_path)
+    monkeypatch.setattr(api, "ANALYSIS_SESSIONS", {})
+    monkeypatch.setattr(api, "DataLoader", lambda: loader)
+    monkeypatch.setattr(api, "MetadataManager", Mock())
+    detector = Mock()
+    detector._map_class_info.side_effect = detector._map_track_info.side_effect = lambda data, *args: data
+    detector.analyze.return_value = ({}, pd.DataFrame())
+    monkeypatch.setattr(api, "ExceptionDetector", lambda _: detector)
+    monkeypatch.setattr(chainage_reduction, "reduce_chainage", lambda *args, **kw: pytest.fail("TOV640 must not reduce ChartData"))
+
+    request = api.AnalyzeRequest(file_path=str(path), line="EAL", section="Mainline",
+                                 track="UP", task_no="U1", date_str="20260907", client_session_id="a")
+    result = api._analyze_sync(request)
+    assert result['chart_data']['Chainage'] == [100., 100., 101.]
+    assert result['chart_resolution']['display_mode'] == api.TOV640_CLEANED_RAW
+    assert detector.analyze.call_args.args[0]['wear1'].tolist() == [12., 10., 11.]
+    snapshot = api._require_snapshot('a', result['analysis_revision'])
+    api._release_chart_cache(snapshot)
+    window, resolution = api._snapshot_chart_payload(snapshot, 'raw', from_m=100., to_m=100.5)
+    assert window['wear1'] == [12., 10.]
+    assert resolution['display_mode'] == api.TOV640_CLEANED_RAW
+
+    for mode in ('chainage_median', 'monthly_chainage_median'):
+        created = manager.submit('export', 'a', lambda: api._export_job_work(snapshot, mode))
+        job = manager.jobs[created['job_id']]
+        job.future.result(timeout=5)
+        assert job.status == 'ready', job.error
+        workbook = load_workbook(job.path, read_only=True, data_only=True)
+        try:
+            assert 'ChartDataMonthly' not in workbook.sheetnames
+            chart = list(workbook['ChartData'].values)
+            index = chart[0].index('wear1')
+            assert [row[index] for row in chart[1:]] == [12., 10., 11.]
+            metadata = dict(workbook['_Metadata'].values)
+            assert metadata['export_data_mode'] == metadata['chart_data_mode'] == api.TOV640_CLEANED_RAW
+            assert metadata['raw_row_count'] == metadata['chart_row_count'] == '3'
+        finally:
+            workbook.close()
+    api._release_chart_cache(snapshot)
+
+
 def test_download_interrupt_releases_lease(manager, tmp_path):
     report = tmp_path / "report.xlsx"
     report.write_bytes(b"report")

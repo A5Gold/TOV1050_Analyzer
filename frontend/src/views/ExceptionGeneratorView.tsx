@@ -222,7 +222,7 @@ const ExceptionGeneratorView = () => {
       });
     } catch (error) {
       if (ownsJob(id, initial, 'analysisJob')) updateAnalysisSession(id, {
-        error: await jobErrorMessage(error, getSession(id)?.reportReview ? '無法開啟 Excel 例外報表。' : '分析失敗'), loading: false,
+        error: await jobErrorMessage(error, getSession(id)?.reportReview ? '無法開啟 Excel 告警報表。' : '分析失敗'), loading: false,
       });
     }
   };
@@ -259,7 +259,7 @@ const ExceptionGeneratorView = () => {
       await observeAnalysis(session.id, job);
     } catch (error) {
       if (getSession(session.id)) updateAnalysisSession(session.id, {
-        loading: false, error: await jobErrorMessage(error, '無法開啟 Excel 例外報表。'),
+        loading: false, error: await jobErrorMessage(error, '無法開啟 Excel 告警報表。'),
       });
     }
   };
@@ -391,7 +391,9 @@ const ExceptionGeneratorView = () => {
                             >收合</Button>
                         </Stack>
                         <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                            告警判定及報表使用完整清理後資料；圖表以同 Km 中位實測樣本顯示，不另加噪訊濾波。
+                            {lineDefinition(activeSession.line)?.source_system === 'TOV640'
+                              ? '告警判定與報表使用完整清理後的 DATAC 量測列。圖表概覽可取樣顯示。'
+                              : '告警判定使用完整清理後資料。圖表及報表 ChartData 使用同里程的中位實測樣本。'}
                         </Typography>
                         {activeSession.error && !activeSession.result && <Alert severity="error" sx={{ mt: 1 }}>{activeSession.error}</Alert>}
                     </Box>
@@ -661,7 +663,7 @@ const ExceptionGeneratorView = () => {
             />
             <Button variant="outlined" size="small" startIcon={<UploadIcon />}
                 onClick={() => reportInput.current?.click()}>
-                開啟 Excel 例外報表
+                開啟 Excel 告警報表
             </Button>
             {/* Logic Button Left of New Analysis */}
             <Button
@@ -745,7 +747,7 @@ const ExceptionGeneratorView = () => {
                                 variant="outlined"
                                 size="small"
                                 startIcon={exporting ? <CircularProgress size={16} /> : <DownloadIcon />}
-                                onClick={handleExport}
+                                onClick={() => void handleExport()}
                                 disabled={rawOverview || exporting || activeSession.downloadStatus === 'downloading' || isActiveJob(activeSession.exportJob)}
                             >
                                 匯出告警報表

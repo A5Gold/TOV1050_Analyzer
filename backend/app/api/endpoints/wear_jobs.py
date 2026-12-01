@@ -34,6 +34,21 @@ def _integer(fields, name, required=False):
 
 def _execute(system, operation, fields, uploads):
     """Use the established API validation, digest and atomic save contracts."""
+    if system == "monthly":
+        from app.api.endpoints import wear_monthly
+
+        line = fields.get("line_group", "")
+        if not line:
+            raise HTTPException(422, "line_group is required")
+        args = dict(files=uploads, line_group=line, cycle_date=fields.get("cycle_date") or None)
+        if operation == "preview":
+            return wear_monthly.preview(**args)
+        digest = fields.get("preview_digest")
+        if not digest:
+            raise HTTPException(422, "preview_digest is required")
+        return wear_monthly.save(**args, preview_digest=digest,
+            expected_revision=_integer(fields, "expected_revision", True),
+            reactivate_deleted=fields.get("reactivate_deleted") == "true")
     if system == "unified":
         from app.api.endpoints.wear_unified import execute
         return execute(operation, fields, uploads)
@@ -77,7 +92,8 @@ async def submit(request: Request):
                   if not isinstance(value, StarletteUploadFile)}
         owner = fields.get("client_session_id", "").strip()
         system, operation = fields.get("system"), fields.get("operation")
-        if not owner or system not in {"tov640", "tov1050", "unified"} or operation not in {"preview", "save", "export", "export_saved"}:
+        operations = {"preview", "save"} if system == "monthly" else {"preview", "save", "export", "export_saved"}
+        if not owner or system not in {"tov640", "tov1050", "unified", "monthly"} or operation not in operations:
             raise HTTPException(422, "Provide client_session_id, system and a supported operation")
         files = form.getlist("files")
         if any(not isinstance(file, StarletteUploadFile) for file in files):
@@ -89,8 +105,9 @@ async def submit(request: Request):
             if manager.closed or sum(job.finished_at is None for job in manager.jobs.values()) >= 2:
                 raise JobCapacityError("One job is running and one is queued; try again shortly")
         total = 0
-        file_limit = calculation.MAX_WEAR_FILE_BYTES if system == "tov640" else tov1050_wear.MAX_FILE_BYTES
-        total_limit = calculation.MAX_WEAR_TOTAL_BYTES if system == "tov640" else tov1050_wear.MAX_TOTAL_BYTES
+        uses_calculation_limits = system in {"tov640", "monthly"}
+        file_limit = calculation.MAX_WEAR_FILE_BYTES if uses_calculation_limits else tov1050_wear.MAX_FILE_BYTES
+        total_limit = calculation.MAX_WEAR_TOTAL_BYTES if uses_calculation_limits else tov1050_wear.MAX_TOTAL_BYTES
         captured = []
         for file in files:
             path = manager.directory / f"wear-source-{uuid.uuid4().hex}"

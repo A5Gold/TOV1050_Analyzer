@@ -253,8 +253,6 @@ def _validate_preview(preview: CyclePreview) -> tuple[tuple[str, str, str, str],
     )
     if hard_blocking_reasons:
         raise IncompleteCycleError(hard_blocking_reasons)
-    if not any(segment.is_present for segment in preview.segments):
-        raise IncompleteCycleError(("segment_missing",))
     if not preview.records:
         raise WearCycleRepositoryError("cycle preview has no records")
     line_group, line_class = normalize_line_identity(preview.line_group, preview.line_class)

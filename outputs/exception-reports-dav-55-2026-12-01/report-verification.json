@@ -1,0 +1,2888 @@
+[
+  {
+    "original_workbook": "02 Output Document/AEL/20261026_AEL_DT_MAINLINE_AWE_SHR_Exception_Report.xlsx",
+    "original_workbook_sha256": "ba9a058c406a02d3633f34d7017afb484afd9d0856c93f1071c1c8427832d3e7",
+    "context": {
+      "line": "AEL",
+      "track": "DT",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20261026",
+      "task_no": "D3",
+      "station_start": "AWE",
+      "station_end": "SHR"
+    },
+    "original_source_sha256": "a176ce802dabe2d82965bc97baf110672e8ea291f53c8b2add995bff49e3d458",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20261026": 1
+      },
+      "Class": {
+        "Open": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "D3": 1
+      },
+      "source_line": {
+        "GREY LINE": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "MetadataEvidence",
+      "ChartData",
+      "MetadataBoundaryReview",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/AEL/20261026_AEL_SHO_AWE_DT.csv",
+    "source_sha256": "a176ce802dabe2d82965bc97baf110672e8ea291f53c8b2add995bff49e3d458",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/AEL/20261026_AEL_DT_MAINLINE_AWE_SHR_Exception_Report.xlsx",
+    "exported_workbook_sha256": "3d724d5c7412396a878fb406e56cc1b4b4173b72d1e982a268b9e5a2731d5f93",
+    "source_metadata_sha256": "f6eae5db29f8ea931f8e91b74b6cbd28d1ad1e4741752833007d019eff9a19fa",
+    "export_job_filename": "20261026_AEL_DT_MAINLINE_AWE_SHR_Exception_Report.xlsx",
+    "mode": "chainage_median",
+    "chart": {
+      "count": 55205,
+      "chainage": [
+        48021.6,
+        59217.8
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "MetadataEvidence",
+        "ChartData",
+        "MetadataBoundaryReview",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "height_min",
+        "height_max",
+        "wear_min",
+        "wear_max",
+        "stg_max",
+        "stg_min",
+        "branch",
+        "source_line",
+        "pass_id",
+        "segment_id",
+        "group_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20261026": 55205
+        },
+        "Class": {
+          "Open": 55205
+        },
+        "Section": {
+          "Mainline": 55205
+        },
+        "task_no": {
+          "D3": 55205
+        },
+        "source_line": {
+          "GREY LINE": 55205
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 32,
+        "Low Height": 5,
+        "High Height": 1,
+        "Wire Wear": 1,
+        "Stagger Left": 13,
+        "Stagger Right": 16
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/AEL/20261026_AEL_DT_MAINLINE_SUN_TSY_Exception_Report.xlsx",
+    "original_workbook_sha256": "677ae8ad2a2a56a4b20e5388798bc191dd2585e79426a22997762643bbbed1f3",
+    "context": {
+      "line": "AEL",
+      "track": "DT",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20261026",
+      "task_no": "D2",
+      "station_start": "SUN",
+      "station_end": "TSY"
+    },
+    "original_source_sha256": "16d115bc6eb1b3977f05d0d318beae327032f9ff24c9ee39e8d765268c66f3c8",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20261026": 1
+      },
+      "Class": {
+        "Open": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "D2": 1
+      },
+      "source_line": {
+        "GREY LINE": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "MetadataEvidence",
+      "ChartData",
+      "MetadataBoundaryReview",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/AEL/20261026_AEL_SUN_TSY_DT.csv",
+    "source_sha256": "16d115bc6eb1b3977f05d0d318beae327032f9ff24c9ee39e8d765268c66f3c8",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/AEL/20261026_AEL_DT_MAINLINE_SUN_TSY_Exception_Report.xlsx",
+    "exported_workbook_sha256": "6c6d8bcbdc752c8323db68ee368f89d90068dcd1add2e20e62cd53c9c8ace9bf",
+    "source_metadata_sha256": "f6eae5db29f8ea931f8e91b74b6cbd28d1ad1e4741752833007d019eff9a19fa",
+    "export_job_filename": "20261026_AEL_DT_MAINLINE_SUN_TSY_Exception_Report.xlsx",
+    "mode": "chainage_median",
+    "chart": {
+      "count": 60777,
+      "chainage": [
+        35835.6,
+        48019.4
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "MetadataEvidence",
+        "ChartData",
+        "MetadataBoundaryReview",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "height_min",
+        "height_max",
+        "wear_min",
+        "wear_max",
+        "stg_max",
+        "stg_min",
+        "branch",
+        "source_line",
+        "pass_id",
+        "segment_id",
+        "group_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20261026": 60777
+        },
+        "Class": {
+          "Open": 28060,
+          "Tunnel": 32717
+        },
+        "Section": {
+          "Mainline": 60777
+        },
+        "task_no": {
+          "D2": 60777
+        },
+        "source_line": {
+          "GREY LINE": 60777
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 32,
+        "Low Height": 6,
+        "High Height": 1,
+        "Wire Wear": 1,
+        "Stagger Left": 18,
+        "Stagger Right": 10
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/AEL/20261026_AEL_DT_MAINLINE_TSY_HOK_Exception_Report.xlsx",
+    "original_workbook_sha256": "2a73c48b40b4f73b7478b2585dc7e6a6dcfa6e2553111a6f1dbc27cccabec08a",
+    "context": {
+      "line": "AEL",
+      "track": "DT",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20261026",
+      "task_no": "D1",
+      "station_start": "TSY",
+      "station_end": "HOK"
+    },
+    "original_source_sha256": "a91269bbaf4f9b74e28f940ff3f2b4a0dc012cf2da31feb5c830bdeaf38a927d",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20261026": 1
+      },
+      "Class": {
+        "Open": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "D1": 1
+      },
+      "source_line": {
+        "GREY LINE": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "MetadataEvidence",
+      "ChartData",
+      "MetadataBoundaryReview",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/AEL/20261026_AEL_TSY_HOK_DT.csv",
+    "source_sha256": "a91269bbaf4f9b74e28f940ff3f2b4a0dc012cf2da31feb5c830bdeaf38a927d",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/AEL/20261026_AEL_DT_MAINLINE_TSY_HOK_Exception_Report.xlsx",
+    "exported_workbook_sha256": "350e28da5c1d4d2430d6919e46b73fa84d7df22cfc173fdbe28e08ac4af76448",
+    "source_metadata_sha256": "f6eae5db29f8ea931f8e91b74b6cbd28d1ad1e4741752833007d019eff9a19fa",
+    "export_job_filename": "20261026_AEL_DT_MAINLINE_TSY_HOK_Exception_Report.xlsx",
+    "mode": "chainage_median",
+    "chart": {
+      "count": 57101,
+      "chainage": [
+        24357.6,
+        35832.8
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "MetadataEvidence",
+        "ChartData",
+        "MetadataBoundaryReview",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "height_min",
+        "height_max",
+        "wear_min",
+        "wear_max",
+        "stg_max",
+        "stg_min",
+        "branch",
+        "source_line",
+        "pass_id",
+        "segment_id",
+        "group_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20261026": 57101
+        },
+        "Class": {
+          "Open": 36160,
+          "Tunnel": 20941
+        },
+        "Section": {
+          "Mainline": 57101
+        },
+        "task_no": {
+          "D1": 57101
+        },
+        "source_line": {
+          "GREY LINE": 57101
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 28,
+        "Low Height": 4,
+        "High Height": 6,
+        "Wire Wear": 1,
+        "Stagger Left": 11,
+        "Stagger Right": 10
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/AEL/20261026_AEL_UT_MAINLINE_HOK_TSY_Exception_Report.xlsx",
+    "original_workbook_sha256": "2833a4b71b9e0b58849221352b399e7a5b2d997d5f35386fade49a9002ec7d58",
+    "context": {
+      "line": "AEL",
+      "track": "UT",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20261026",
+      "task_no": "U1",
+      "station_start": "HOK",
+      "station_end": "TSY"
+    },
+    "original_source_sha256": "53ab55f7a68d02ca0016ca1c7253458f016214694ec91f600c52eb525fad3aab",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20261026": 1
+      },
+      "Class": {
+        "Tunnel": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "U1": 1
+      },
+      "source_line": {
+        "GREY LINE": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "MetadataEvidence",
+      "ChartData",
+      "MetadataBoundaryReview",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/AEL/20261026_AEL_TSY_HOK_UT.csv",
+    "source_sha256": "53ab55f7a68d02ca0016ca1c7253458f016214694ec91f600c52eb525fad3aab",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/AEL/20261026_AEL_UT_MAINLINE_HOK_TSY_Exception_Report.xlsx",
+    "exported_workbook_sha256": "ff940f07a22031df9e0501543bfbf6d6b2a555d996357b0f80ae24b39780c7c3",
+    "source_metadata_sha256": "f6eae5db29f8ea931f8e91b74b6cbd28d1ad1e4741752833007d019eff9a19fa",
+    "export_job_filename": "20261026_AEL_UT_MAINLINE_HOK_TSY_Exception_Report.xlsx",
+    "mode": "chainage_median",
+    "chart": {
+      "count": 54910,
+      "chainage": [
+        25522.4,
+        36575.2
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "MetadataEvidence",
+        "ChartData",
+        "MetadataBoundaryReview",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "height_min",
+        "height_max",
+        "wear_min",
+        "wear_max",
+        "stg_max",
+        "stg_min",
+        "branch",
+        "source_line",
+        "pass_id",
+        "segment_id",
+        "group_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20261026": 54910
+        },
+        "Class": {
+          "Tunnel": 15035,
+          "Open": 39875
+        },
+        "Section": {
+          "Mainline": 54910
+        },
+        "task_no": {
+          "U1": 54910
+        },
+        "source_line": {
+          "GREY LINE": 54910
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 47,
+        "Low Height": 5,
+        "High Height": 2,
+        "Wire Wear": 1,
+        "Stagger Left": 28,
+        "Stagger Right": 15
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/AEL/20261026_AEL_UT_MAINLINE_SHR_AWE_Exception_Report.xlsx",
+    "original_workbook_sha256": "2a833a3a7230eaed010ca15279533c7c30da3276ffc059616a62a6ed4e569fc0",
+    "context": {
+      "line": "AEL",
+      "track": "UT",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20261026",
+      "task_no": "U3",
+      "station_start": "SHR",
+      "station_end": "AWE"
+    },
+    "original_source_sha256": "510e286b49de18710798ad49f528d0aa2e4fa2231553b1d0bd87fa1857a18411",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20261026": 1
+      },
+      "Class": {
+        "Open": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "U3": 1
+      },
+      "source_line": {
+        "GREY LINE": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "MetadataEvidence",
+      "ChartData",
+      "MetadataBoundaryReview",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/AEL/20261026_AEL_SHO_AWE_UT.csv",
+    "source_sha256": "510e286b49de18710798ad49f528d0aa2e4fa2231553b1d0bd87fa1857a18411",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/AEL/20261026_AEL_UT_MAINLINE_SHR_AWE_Exception_Report.xlsx",
+    "exported_workbook_sha256": "cb7d6aef602deaada7882fd87784a43f7b6dc4ddeb7c4152ccae75e5048fc398",
+    "source_metadata_sha256": "f6eae5db29f8ea931f8e91b74b6cbd28d1ad1e4741752833007d019eff9a19fa",
+    "export_job_filename": "20261026_AEL_UT_MAINLINE_SHR_AWE_Exception_Report.xlsx",
+    "mode": "chainage_median",
+    "chart": {
+      "count": 52609,
+      "chainage": [
+        48742,
+        59337.4
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "MetadataEvidence",
+        "ChartData",
+        "MetadataBoundaryReview",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "height_min",
+        "height_max",
+        "wear_min",
+        "wear_max",
+        "stg_max",
+        "stg_min",
+        "branch",
+        "source_line",
+        "pass_id",
+        "segment_id",
+        "group_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20261026": 52609
+        },
+        "Class": {
+          "Open": 52609
+        },
+        "Section": {
+          "Mainline": 52609
+        },
+        "task_no": {
+          "U3": 52609
+        },
+        "source_line": {
+          "GREY LINE": 52609
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 44,
+        "Low Height": 1,
+        "High Height": 1,
+        "Wire Wear": 1,
+        "Stagger Left": 30,
+        "Stagger Right": 15
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/AEL/20261026_AEL_UT_MAINLINE_TSY_SUN_Exception_Report.xlsx",
+    "original_workbook_sha256": "356fa9f60d347d8786e36850edd6306cbf44a333555663382d05ba736cf6d8c2",
+    "context": {
+      "line": "AEL",
+      "track": "UT",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20261026",
+      "task_no": "U2",
+      "station_start": "TSY",
+      "station_end": "SUN"
+    },
+    "original_source_sha256": "8a2090e4fdd24b52773131942a45180f2b7c8ab08b87432c70f0813cfcd279d7",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20261026": 1
+      },
+      "Class": {
+        "Open": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "U2": 1
+      },
+      "source_line": {
+        "GREY LINE": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "MetadataEvidence",
+      "ChartData",
+      "MetadataBoundaryReview",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/AEL/20261026_AEL_SUN_TSY_UT.csv",
+    "source_sha256": "8a2090e4fdd24b52773131942a45180f2b7c8ab08b87432c70f0813cfcd279d7",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/AEL/20261026_AEL_UT_MAINLINE_TSY_SUN_Exception_Report.xlsx",
+    "exported_workbook_sha256": "65ba56a750aaedbe011ad0e566fc5964c3ec1609085640e39386a396a416295c",
+    "source_metadata_sha256": "f6eae5db29f8ea931f8e91b74b6cbd28d1ad1e4741752833007d019eff9a19fa",
+    "export_job_filename": "20261026_AEL_UT_MAINLINE_TSY_SUN_Exception_Report.xlsx",
+    "mode": "chainage_median",
+    "chart": {
+      "count": 63270,
+      "chainage": [
+        36014,
+        48740.2
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "MetadataEvidence",
+        "ChartData",
+        "MetadataBoundaryReview",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "height_min",
+        "height_max",
+        "wear_min",
+        "wear_max",
+        "stg_max",
+        "stg_min",
+        "branch",
+        "source_line",
+        "pass_id",
+        "segment_id",
+        "group_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20261026": 63270
+        },
+        "Class": {
+          "Open": 30602,
+          "Tunnel": 32668
+        },
+        "Section": {
+          "Mainline": 63270
+        },
+        "task_no": {
+          "U2": 63270
+        },
+        "source_line": {
+          "GREY LINE": 63270
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 32,
+        "Low Height": 5,
+        "High Height": 3,
+        "Wire Wear": 1,
+        "Stagger Left": 10,
+        "Stagger Right": 17
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/EAL/20261017_EAL_S1_LOW-LOW_Exception_Report.xlsx",
+    "original_workbook_sha256": "6c6608d65b770f27cff9a103b79775153e92114083f24dce6ddaf6e39f6b126d",
+    "context": {
+      "line": "EAL",
+      "track": "UP",
+      "section": "LOW S1",
+      "session": "LOW S1",
+      "branch": "Mainline",
+      "date_str": "20261017",
+      "task_no": "S1",
+      "station_start": "LOW",
+      "station_end": "LOW"
+    },
+    "original_source_sha256": "52bc9f4785c406abaf300245cc437eda7f508e8888037f1a426c8cfc0038b704",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20261017": 1
+      },
+      "Class": {
+        "LMC": 1
+      },
+      "Section": {
+        "LOW S1": 1
+      },
+      "task_no": {
+        "S1": 1
+      },
+      "source_line": {
+        "EAL": 1
+      },
+      "source_track": {
+        "V_S1": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "ChartData",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/EAL/EAL_S1_261017.datac",
+    "source_sha256": "52bc9f4785c406abaf300245cc437eda7f508e8888037f1a426c8cfc0038b704",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/EAL/20261017_EAL_S1_LOW-LOW_Exception_Report.xlsx",
+    "exported_workbook_sha256": "acecc7213ef23ccdb49b93bc0bcc17f5160f6d543ad98403705939958f75643f",
+    "source_metadata_sha256": "cb0c6e205c3d1d157f09ea600cf34749e1d86d5422aa09a6e6834e0ca9e33825",
+    "export_job_filename": "20261017_EAL_S1_LOW-LOW_Exception_Report.xlsx",
+    "mode": "tov640_cleaned_raw",
+    "chart": {
+      "count": 1951,
+      "chainage": [
+        133046,
+        133533.5
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "ChartData",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "branch",
+        "source_line",
+        "source_track",
+        "pass_id",
+        "segment_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20261017": 1951
+        },
+        "Class": {
+          "EAL": 1951
+        },
+        "Section": {
+          "LOW S1": 1951
+        },
+        "task_no": {
+          "S1": 1951
+        },
+        "source_line": {
+          "EAL": 1951
+        },
+        "source_track": {
+          "V_S1": 1951
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 38,
+        "Low Height": 1,
+        "High Height": 1,
+        "Wire Wear": 29,
+        "Stagger Left": 5,
+        "Stagger Right": 6
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/TCL/20261026_TCL_DT_MAINLINE_TSY_HOK_Exception_Report.xlsx",
+    "original_workbook_sha256": "415e4c12de22dd156c48ccefac7e95e890cd09eeffe4320754ce13d91b235ac0",
+    "context": {
+      "line": "TCL",
+      "track": "DT",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20261026",
+      "task_no": "D1",
+      "station_start": "TSY",
+      "station_end": "HOK"
+    },
+    "original_source_sha256": "47038637abb358fc08d315d784e1faec5ede2834b55e8878cb537dafdad04d56",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20261026": 1
+      },
+      "Class": {
+        "Tunnel": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "D1": 1
+      },
+      "source_line": {
+        "ORANGE LINE": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "MetadataEvidence",
+      "ChartData",
+      "MetadataBoundaryReview",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/TCL/20261026_TCL_TSY_HOK_DT.csv",
+    "source_sha256": "47038637abb358fc08d315d784e1faec5ede2834b55e8878cb537dafdad04d56",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/TCL/20261026_TCL_DT_MAINLINE_TSY_HOK_Exception_Report.xlsx",
+    "exported_workbook_sha256": "7778127f6472f3baddff685737488342e6e14211002460926641e0137813d622",
+    "source_metadata_sha256": "f1887a52e8b45fedf9c85d9d0b3b0c251655a44b50f2cfa482a5d02fefa5ba0f",
+    "export_job_filename": "20261026_TCL_DT_MAINLINE_TSY_HOK_Exception_Report.xlsx",
+    "mode": "chainage_median",
+    "chart": {
+      "count": 67974,
+      "chainage": [
+        24348.6,
+        37981.6
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "MetadataEvidence",
+        "ChartData",
+        "MetadataBoundaryReview",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "height_min",
+        "height_max",
+        "wear_min",
+        "wear_max",
+        "stg_max",
+        "stg_min",
+        "branch",
+        "source_line",
+        "pass_id",
+        "segment_id",
+        "group_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20261026": 67974
+        },
+        "Class": {
+          "Tunnel": 27803,
+          "Open": 40171
+        },
+        "Section": {
+          "Mainline": 67974
+        },
+        "task_no": {
+          "D1": 67974
+        },
+        "source_line": {
+          "ORANGE LINE": 67974
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 42,
+        "Low Height": 1,
+        "High Height": 10,
+        "Wire Wear": 1,
+        "Stagger Left": 22,
+        "Stagger Right": 12
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/TCL/20261026_TCL_DT_MAINLINE_TUC_SUN_Exception_Report.xlsx",
+    "original_workbook_sha256": "f46c5b9790b04a9bd797e572c009bdd4e6dae3c2e54630ea7c4d931f37a1ca1f",
+    "context": {
+      "line": "TCL",
+      "track": "DT",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20261026",
+      "task_no": "D2",
+      "station_start": "TUC",
+      "station_end": "SUN"
+    },
+    "original_source_sha256": "a96dffb06a25b2683ca5c05e852ed7b2e595ba3e81af789806b6218e3824606e",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20261026": 1
+      },
+      "Class": {
+        "Open": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "D2": 1
+      },
+      "source_line": {
+        "ORANGE LINE": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "MetadataEvidence",
+      "ChartData",
+      "MetadataBoundaryReview",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/TCL/20261026_TCL_TUC_SUN_DT.csv",
+    "source_sha256": "a96dffb06a25b2683ca5c05e852ed7b2e595ba3e81af789806b6218e3824606e",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/TCL/20261026_TCL_DT_MAINLINE_TUC_SUN_Exception_Report.xlsx",
+    "exported_workbook_sha256": "7405c807baf8e68177180a5160cfa2825083b52c7f14ae22822843231087a71f",
+    "source_metadata_sha256": "f1887a52e8b45fedf9c85d9d0b3b0c251655a44b50f2cfa482a5d02fefa5ba0f",
+    "export_job_filename": "20261026_TCL_DT_MAINLINE_TUC_SUN_Exception_Report.xlsx",
+    "mode": "chainage_median",
+    "chart": {
+      "count": 51326,
+      "chainage": [
+        44368.6,
+        54705
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "MetadataEvidence",
+        "ChartData",
+        "MetadataBoundaryReview",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "height_min",
+        "height_max",
+        "wear_min",
+        "wear_max",
+        "stg_max",
+        "stg_min",
+        "branch",
+        "source_line",
+        "pass_id",
+        "segment_id",
+        "group_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20261026": 51326
+        },
+        "Class": {
+          "Open": 51326
+        },
+        "Section": {
+          "Mainline": 51326
+        },
+        "task_no": {
+          "D2": 51326
+        },
+        "source_line": {
+          "ORANGE LINE": 51326
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 58,
+        "Low Height": 3,
+        "High Height": 4,
+        "Wire Wear": 1,
+        "Stagger Left": 35,
+        "Stagger Right": 19
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/TCL/20261026_TCL_UT_MAINLINE_HOK_TSY_Exception_Report.xlsx",
+    "original_workbook_sha256": "20774a58cc5a4ad2bf2d924b4c94529afc05e789f09efff23d0010591113a3d6",
+    "context": {
+      "line": "TCL",
+      "track": "UT",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20261026",
+      "task_no": "U1",
+      "station_start": "HOK",
+      "station_end": "TSY"
+    },
+    "original_source_sha256": "029941fe0b3dd2d96071938146997bf8bdfbb351c0086a7dbcd13479c29a75d3",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20261026": 1
+      },
+      "Class": {
+        "Tunnel": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "U1": 1
+      },
+      "source_line": {
+        "ORANGE LINE": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "MetadataEvidence",
+      "ChartData",
+      "MetadataBoundaryReview",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/TCL/20261026_TCL_HOK_TSY_UT.csv",
+    "source_sha256": "029941fe0b3dd2d96071938146997bf8bdfbb351c0086a7dbcd13479c29a75d3",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/TCL/20261026_TCL_UT_MAINLINE_HOK_TSY_Exception_Report.xlsx",
+    "exported_workbook_sha256": "558d17f41aa053d0c9c110940f5249cebf4640b5de5625283af5ee224876a7dc",
+    "source_metadata_sha256": "f1887a52e8b45fedf9c85d9d0b3b0c251655a44b50f2cfa482a5d02fefa5ba0f",
+    "export_job_filename": "20261026_TCL_UT_MAINLINE_HOK_TSY_Exception_Report.xlsx",
+    "mode": "chainage_median",
+    "chart": {
+      "count": 54967,
+      "chainage": [
+        25371.2,
+        36248.2
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "MetadataEvidence",
+        "ChartData",
+        "MetadataBoundaryReview",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "height_min",
+        "height_max",
+        "wear_min",
+        "wear_max",
+        "stg_max",
+        "stg_min",
+        "branch",
+        "source_line",
+        "pass_id",
+        "segment_id",
+        "group_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20261026": 54967
+        },
+        "Class": {
+          "Tunnel": 15826,
+          "Open": 39141
+        },
+        "Section": {
+          "Mainline": 54967
+        },
+        "task_no": {
+          "U1": 54967
+        },
+        "source_line": {
+          "ORANGE LINE": 54967
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 59,
+        "Low Height": 2,
+        "High Height": 5,
+        "Wire Wear": 1,
+        "Stagger Left": 35,
+        "Stagger Right": 20
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/TCL/20261026_TCL_UT_MAINLINE_SUN_TUC_Exception_Report.xlsx",
+    "original_workbook_sha256": "f1111ee13fdf7a1c3dd08f4d9c63d3714dea799f6447fa7723f14e675ef6715a",
+    "context": {
+      "line": "TCL",
+      "track": "UT",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20261026",
+      "task_no": "U2",
+      "station_start": "SUN",
+      "station_end": "TUC"
+    },
+    "original_source_sha256": "2160729d1b14b88332b35850391df705b0817986cae33afeb9d3e0b845da762d",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20261026": 1
+      },
+      "Class": {
+        "Open": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "U2": 1
+      },
+      "source_line": {
+        "ORANGE LINE": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "MetadataEvidence",
+      "ChartData",
+      "MetadataBoundaryReview",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/TCL/20261026_TCL_SUN_TUC_UT.csv",
+    "source_sha256": "2160729d1b14b88332b35850391df705b0817986cae33afeb9d3e0b845da762d",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/TCL/20261026_TCL_UT_MAINLINE_SUN_TUC_Exception_Report.xlsx",
+    "exported_workbook_sha256": "e0cdb74d7881b128cd65be8df531dfdd4770930410023d0f4b099fad317ea5cd",
+    "source_metadata_sha256": "f1887a52e8b45fedf9c85d9d0b3b0c251655a44b50f2cfa482a5d02fefa5ba0f",
+    "export_job_filename": "20261026_TCL_UT_MAINLINE_SUN_TUC_Exception_Report.xlsx",
+    "mode": "chainage_median",
+    "chart": {
+      "count": 52813,
+      "chainage": [
+        44181.2,
+        54774
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "MetadataEvidence",
+        "ChartData",
+        "MetadataBoundaryReview",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "height_min",
+        "height_max",
+        "wear_min",
+        "wear_max",
+        "stg_max",
+        "stg_min",
+        "branch",
+        "source_line",
+        "pass_id",
+        "segment_id",
+        "group_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20261026": 52813
+        },
+        "Class": {
+          "Open": 52813
+        },
+        "Section": {
+          "Mainline": 52813
+        },
+        "task_no": {
+          "U2": 52813
+        },
+        "source_line": {
+          "ORANGE LINE": 52813
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 56,
+        "Low Height": 4,
+        "High Height": 4,
+        "Wire Wear": 1,
+        "Stagger Left": 26,
+        "Stagger Right": 25
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/TKL/20260708_TKL_DT_MAINLINE_POA_NOP_Exception_Report.xlsx",
+    "original_workbook_sha256": "deb454feefc5971db4cf245a099e4c482511928a8a3567ec25f906a1164772e2",
+    "context": {
+      "line": "TKL",
+      "track": "DT",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20260708",
+      "task_no": "D1",
+      "station_start": "POA",
+      "station_end": "NOP"
+    },
+    "original_source_sha256": "477e8de2b6c9052323e40cf5105ec487059afde432cec455efb33c01874c2040",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20260708": 1
+      },
+      "Class": {
+        "Tunnel": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "D1": 1
+      },
+      "source_line": {
+        "YELLOW LINE": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "MetadataEvidence",
+      "ChartData",
+      "MetadataBoundaryReview",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/TKL/20260708_TKL_DT.csv",
+    "source_sha256": "477e8de2b6c9052323e40cf5105ec487059afde432cec455efb33c01874c2040",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/TKL/20260708_TKL_DT_MAINLINE_POA_NOP_Exception_Report.xlsx",
+    "exported_workbook_sha256": "16117085afd68ba67b337e842a3963671ee6e64599edb080436601009fc4034e",
+    "source_metadata_sha256": "ee2d5ed8d698208d90e0724496021b90c5f9913787b2b48886c694ab0efbcf95",
+    "export_job_filename": "20260708_TKL_DT_MAINLINE_POA_NOP_Exception_Report.xlsx",
+    "mode": "chainage_median",
+    "chart": {
+      "count": 50140,
+      "chainage": [
+        55443.8,
+        65500.6
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "MetadataEvidence",
+        "ChartData",
+        "MetadataBoundaryReview",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "height_min",
+        "height_max",
+        "wear_min",
+        "wear_max",
+        "stg_max",
+        "stg_min",
+        "branch",
+        "source_line",
+        "pass_id",
+        "segment_id",
+        "group_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20260708": 50140
+        },
+        "Class": {
+          "Tunnel": 50140
+        },
+        "Section": {
+          "Mainline": 50140
+        },
+        "task_no": {
+          "D1": 50140
+        },
+        "source_line": {
+          "YELLOW LINE": 50140
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 122,
+        "Low Height": 20,
+        "High Height": 1,
+        "Wire Wear": 2,
+        "Stagger Left": 53,
+        "Stagger Right": 50
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/TKL/20260902_TKL_DT_MAINLINE_POA_NOP_Exception_Report.xlsx",
+    "original_workbook_sha256": "e17c8186aad996cba6cf1372563735149046f3e8f63013302390d83e93812bb9",
+    "context": {
+      "line": "TKL",
+      "track": "DT",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20260902",
+      "task_no": "D1",
+      "station_start": "POA",
+      "station_end": "NOP"
+    },
+    "original_source_sha256": "c06a61646860fa36ad2ee6d919066ceb05f8c9b4392202ff14060858f1956cd7",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20260902": 1
+      },
+      "Class": {
+        "Tunnel": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "D1": 1
+      },
+      "source_line": {
+        "YELLOW LINE": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "MetadataEvidence",
+      "ChartData",
+      "MetadataBoundaryReview",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/TKL/20260902_TKL_DT.csv",
+    "source_sha256": "c06a61646860fa36ad2ee6d919066ceb05f8c9b4392202ff14060858f1956cd7",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/TKL/20260902_TKL_DT_MAINLINE_POA_NOP_Exception_Report.xlsx",
+    "exported_workbook_sha256": "e0fbe0e6e04de380aa7042c3121bcdd055d516e31587cecdd48517eaf6018952",
+    "source_metadata_sha256": "ee2d5ed8d698208d90e0724496021b90c5f9913787b2b48886c694ab0efbcf95",
+    "export_job_filename": "20260902_TKL_DT_MAINLINE_POA_NOP_Exception_Report.xlsx",
+    "mode": "chainage_median",
+    "chart": {
+      "count": 51827,
+      "chainage": [
+        55056.8,
+        65504.8
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "MetadataEvidence",
+        "ChartData",
+        "MetadataBoundaryReview",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "height_min",
+        "height_max",
+        "wear_min",
+        "wear_max",
+        "stg_max",
+        "stg_min",
+        "branch",
+        "source_line",
+        "pass_id",
+        "segment_id",
+        "group_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20260902": 51827
+        },
+        "Class": {
+          "Tunnel": 51827
+        },
+        "Section": {
+          "Mainline": 51827
+        },
+        "task_no": {
+          "D1": 51827
+        },
+        "source_line": {
+          "YELLOW LINE": 51827
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 190,
+        "Low Height": 73,
+        "High Height": 2,
+        "Wire Wear": 7,
+        "Stagger Left": 53,
+        "Stagger Right": 59
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/TKL/20260902_TKL_DT_MAINLINE_POA_NOP_Exception_Report_2_Repeated.xlsx",
+    "original_workbook_sha256": "fa8d159a819264c550ef589e2f9714d443432cc55db9d26cdccb5137ea453abb",
+    "context": {},
+    "original_source_sha256": null,
+    "original_first_chart_row": null,
+    "original_sheets": [
+      "Summary"
+    ],
+    "status": "verified_repeated",
+    "repeated_report": {
+      "line": "TKL",
+      "original_workbook": "02 Output Document\\TKL\\20260902_TKL_DT_MAINLINE_POA_NOP_Exception_Report_2_Repeated.xlsx",
+      "original_sha256": "fa8d159a819264c550ef589e2f9714d443432cc55db9d26cdccb5137ea453abb",
+      "workbook": "outputs\\exception-reports-dav-55-2026-12-01\\TKL\\20260902_TKL_DT_MAINLINE_POA_NOP_Exception_Report_2_Repeated.xlsx",
+      "sha256": "b3711274d2e8a1b214a5f4eb420fc9cbd8b3edecea43a1d15ba4508c5c8434e0",
+      "original_repeated_rows": 56,
+      "verified_repeated_rows": 56,
+      "run_dates": [
+        "20260708",
+        "20260902"
+      ],
+      "analysis_input_reports": [
+        {
+          "path": "outputs\\exception-reports-dav-55-2026-12-01\\TKL\\20260902_TKL_DT_MAINLINE_POA_NOP_Exception_Report.xlsx",
+          "sha256": "e0fbe0e6e04de380aa7042c3121bcdd055d516e31587cecdd48517eaf6018952"
+        },
+        {
+          "path": "outputs\\exception-reports-dav-55-2026-12-01\\TKL\\20260708_TKL_DT_MAINLINE_POA_NOP_Exception_Report.xlsx",
+          "sha256": "16117085afd68ba67b337e842a3963671ee6e64599edb080436601009fc4034e"
+        }
+      ]
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/TKL/20261105_TKL_DT_TKS_LHP_TKO_Exception_Report.xlsx",
+    "status": "source_date_conflict",
+    "date_evidence": {
+      "status": "source_date_conflict",
+      "workbook": "02 Output Document/TKL/20261105_TKL_DT_TKS_LHP_TKO_Exception_Report.xlsx",
+      "workbook_task_run_date": "20261105",
+      "sha256_matches": [
+        {
+          "path": "00 Reference Document\\Raw data\\TKS\\20260902_TKS_DT.csv",
+          "sha256": "9263b95b8fdf705a805fc7d196943b83c61f7e58d4b31881509c8e0cdfae7d11"
+        }
+      ],
+      "source_filename_date": "20260902",
+      "source_columns": [
+        "Line",
+        "Km",
+        "Speed[km/h]",
+        "SampleCount [n.]",
+        "Slope1 [mm/m]",
+        "Slope2 [mm/m]",
+        "CoachRoll [rad]",
+        "CoachStagger [mm]",
+        "CoachHeight [mm]",
+        "Temperature [?]",
+        "Last Pole Code [---]",
+        "HeightWire1 [mm]",
+        "HeightWire2 [mm]",
+        "HeightWire3 [mm]",
+        "HeightWire4 [mm]",
+        "StaggerWire1 [mm]",
+        "StaggerWire2 [mm]",
+        "StaggerWire3 [mm]",
+        "StaggerWire4 [mm]",
+        "WearWire1 [mm]",
+        "WearWire2 [mm]",
+        "WearWire3 [mm]",
+        "WearWire4 [mm]"
+      ],
+      "previous_verification": "docs/tov1050-contract-regression-2026-10-23.md"
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/TML/20261002_TML_U1_WKS-TAW_Exception_Report.xlsx",
+    "original_workbook_sha256": "b404592283e251d53ca60c87c5e02e7827c9edc8067362bc19e6198bd8606929",
+    "context": {
+      "line": "TML",
+      "track": "UP",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20261002",
+      "task_no": "U1",
+      "station_start": "WKS",
+      "station_end": "TAW"
+    },
+    "original_source_sha256": "644dc0a3d9dc22a700e4437e85977205df09021186003748100a7a55268e4d87",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20261002": 1
+      },
+      "Class": {
+        "MOL": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "U1": 1
+      },
+      "source_line": {
+        "TML": 1
+      },
+      "source_track": {
+        "UP": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "ChartData",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/TML/TML_U1_261002.datac",
+    "source_sha256": "644dc0a3d9dc22a700e4437e85977205df09021186003748100a7a55268e4d87",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/TML/20261002_TML_U1_WKS-TAW_Exception_Report.xlsx",
+    "exported_workbook_sha256": "58130e92ea03e7fd26fead3408934a86eb9c34b7e284110c3d661be267acc0ed",
+    "source_metadata_sha256": "1f1d57960c39a09c9a5f862e1ca65072e9f881a91d49af290c0d3fe841b65337",
+    "export_job_filename": "20261002_TML_U1_WKS-TAW_Exception_Report.xlsx",
+    "mode": "tov640_cleaned_raw",
+    "chart": {
+      "count": 41159,
+      "chainage": [
+        81243,
+        91532.5
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "ChartData",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "branch",
+        "source_line",
+        "source_track",
+        "pass_id",
+        "segment_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20261002": 41159
+        },
+        "Class": {
+          "MOL": 41159
+        },
+        "Section": {
+          "Mainline": 41159
+        },
+        "task_no": {
+          "U1": 41159
+        },
+        "source_line": {
+          "TML": 41159
+        },
+        "source_track": {
+          "UP": 41159
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 341,
+        "Low Height": 6,
+        "High Height": 66,
+        "Wire Wear": 209,
+        "Stagger Left": 33,
+        "Stagger Right": 31
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/TML/20261006_TML_D1_TAW-WKS_Exception_Report.xlsx",
+    "original_workbook_sha256": "e94f919811525af583c972b474625b89f4f74c3f5a3b6558b5bd45472796091d",
+    "context": {
+      "line": "TML",
+      "track": "DN",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20261006",
+      "task_no": "D1",
+      "station_start": "TAW",
+      "station_end": "WKS"
+    },
+    "original_source_sha256": "d8a4ed5d7f9d58f040c8580fc4d08526e43fcb93110b299435eff907316cf2fb",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20261006": 1
+      },
+      "Class": {
+        "MOL": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "D1": 1
+      },
+      "source_line": {
+        "TML": 1
+      },
+      "source_track": {
+        "DN": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "ChartData",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/TML/TML_D1_261006.datac",
+    "source_sha256": "d8a4ed5d7f9d58f040c8580fc4d08526e43fcb93110b299435eff907316cf2fb",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/TML/20261006_TML_D1_TAW-WKS_Exception_Report.xlsx",
+    "exported_workbook_sha256": "b3b166f46230bd0a10ed2e19da1b928d006d28d402b1c260b97c4ecc50d3cca2",
+    "source_metadata_sha256": "1f1d57960c39a09c9a5f862e1ca65072e9f881a91d49af290c0d3fe841b65337",
+    "export_job_filename": "20261006_TML_D1_TAW-WKS_Exception_Report.xlsx",
+    "mode": "tov640_cleaned_raw",
+    "chart": {
+      "count": 41114,
+      "chainage": [
+        81234.75,
+        91513
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "ChartData",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "branch",
+        "source_line",
+        "source_track",
+        "pass_id",
+        "segment_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20261006": 41114
+        },
+        "Class": {
+          "MOL": 41114
+        },
+        "Section": {
+          "Mainline": 41114
+        },
+        "task_no": {
+          "D1": 41114
+        },
+        "source_line": {
+          "TML": 41114
+        },
+        "source_track": {
+          "DN": 41114
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 149,
+        "Low Height": 1,
+        "High Height": 1,
+        "Wire Wear": 86,
+        "Stagger Left": 23,
+        "Stagger Right": 42
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/TML/20261009_TML_D2_HUH-TAW_Exception_Report.xlsx",
+    "original_workbook_sha256": "cdf04f0353fc23bb73364f85567d956cd197902ce9371f60381c283aec28f1e0",
+    "context": {
+      "line": "TML",
+      "track": "DN",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20261009",
+      "task_no": "D2",
+      "station_start": "HUH",
+      "station_end": "TAW"
+    },
+    "original_source_sha256": "46fb4555500c1b823cab6172b4ff4555849904f2b705fe3da446fd94ce887a0b",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20261009": 1
+      },
+      "Class": {
+        "SCL": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "D2": 1
+      },
+      "source_line": {
+        "TML": 1
+      },
+      "source_track": {
+        "DN": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "ChartData",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/TML/TML_D2_261009.datac",
+    "source_sha256": "46fb4555500c1b823cab6172b4ff4555849904f2b705fe3da446fd94ce887a0b",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/TML/20261009_TML_D2_HUH-TAW_Exception_Report.xlsx",
+    "exported_workbook_sha256": "afd04176c239c304ca353b1879ed29e6dcddee13d17675226cc6f0f521956123",
+    "source_metadata_sha256": "1f1d57960c39a09c9a5f862e1ca65072e9f881a91d49af290c0d3fe841b65337",
+    "export_job_filename": "20261009_TML_D2_HUH-TAW_Exception_Report.xlsx",
+    "mode": "tov640_cleaned_raw",
+    "chart": {
+      "count": 44703,
+      "chainage": [
+        91323.5,
+        102499
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "ChartData",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "branch",
+        "source_line",
+        "source_track",
+        "pass_id",
+        "segment_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20261009": 44703
+        },
+        "Class": {
+          "SCL": 39397,
+          "both": 3,
+          "MOL": 5303
+        },
+        "Section": {
+          "Mainline": 44703
+        },
+        "task_no": {
+          "D2": 44703
+        },
+        "source_line": {
+          "TML": 44703
+        },
+        "source_track": {
+          "DN": 44703
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 186,
+        "Low Height": 63,
+        "High Height": 1,
+        "Wire Wear": 41,
+        "Stagger Left": 29,
+        "Stagger Right": 56
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/TML/20261009_TML_D2_HUH-TAW_Exception_Report_MonthlyWear.xlsx",
+    "original_workbook_sha256": "3a182c62bfae88a317aedfab1155dcb70800d5af5943b2d7f0fa9cb2d5f5083a",
+    "context": {
+      "line": "TML",
+      "track": "DN",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20261009",
+      "task_no": "D2",
+      "station_start": "HUH",
+      "station_end": "TAW"
+    },
+    "original_source_sha256": "46fb4555500c1b823cab6172b4ff4555849904f2b705fe3da446fd94ce887a0b",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20261009": 1
+      },
+      "Class": {
+        "SCL": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "D2": 1
+      },
+      "source_line": {
+        "TML": 1
+      },
+      "source_track": {
+        "DN": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "ChartData",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/TML/TML_D2_261009.datac",
+    "source_sha256": "46fb4555500c1b823cab6172b4ff4555849904f2b705fe3da446fd94ce887a0b",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/TML/20261009_TML_D2_HUH-TAW_Exception_Report_MonthlyWear.xlsx",
+    "exported_workbook_sha256": "4d1c68a5811603c554958814b774f3fb5c5fcf972490d6a80b0241363cba0297",
+    "source_metadata_sha256": "1f1d57960c39a09c9a5f862e1ca65072e9f881a91d49af290c0d3fe841b65337",
+    "export_job_filename": "20261009_TML_D2_HUH-TAW_Exception_Report.xlsx",
+    "mode": "tov640_cleaned_raw",
+    "chart": {
+      "count": 44703,
+      "chainage": [
+        91323.5,
+        102499
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "ChartData",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "branch",
+        "source_line",
+        "source_track"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20261009": 44703
+        },
+        "Class": {
+          "SCL": 39397,
+          "both": 3,
+          "MOL": 5303
+        },
+        "Section": {
+          "Mainline": 44703
+        },
+        "task_no": {
+          "D2": 44703
+        },
+        "source_line": {
+          "TML": 44703
+        },
+        "source_track": {
+          "DN": 44703
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 186,
+        "Low Height": 63,
+        "High Height": 1,
+        "Wire Wear": 41,
+        "Stagger Left": 29,
+        "Stagger Right": 56
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/TML/20261105_TML_D1_WKS-TAW_Exception_Report.xlsx",
+    "original_workbook_sha256": "058dd090199a1fccbaeb9e3a3e378c82e2acaf5596b23efb96ce2a6e9fe5b3e8",
+    "context": {
+      "line": "TML",
+      "track": "DN",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20261105",
+      "task_no": "D1",
+      "station_start": "WKS",
+      "station_end": "TAW"
+    },
+    "original_source_sha256": "da226284648bbec7c9e16c2d5d709aa6a39fb96fc6059c0ae88e9d85a54f48e0",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20261105": 1
+      },
+      "Class": {
+        "MOL": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "D1": 1
+      },
+      "source_line": {
+        "TML": 1
+      },
+      "source_track": {
+        "DN": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "ChartData",
+      "_Metadata"
+    ],
+    "status": "source_date_conflict",
+    "date_evidence": {
+      "status": "source_date_conflict",
+      "workbook": "02 Output Document/TML/20261105_TML_D1_WKS-TAW_Exception_Report.xlsx",
+      "workbook_task_run_date": "20261105",
+      "sha256_matches": [
+        {
+          "path": "C:\\Smart Maintanence\\TOV640_Analyzer\\.worktrees\\wear-tl-cycle-aggregation\\docs\\test data\\TML\\D1\\TML_D1_260410.datac",
+          "sha256": "da226284648bbec7c9e16c2d5d709aa6a39fb96fc6059c0ae88e9d85a54f48e0"
+        },
+        {
+          "path": "C:\\Smart Maintanence\\TOV640_verify\\docs\\test data\\TML\\D1\\TML_D1_260410.datac",
+          "sha256": "da226284648bbec7c9e16c2d5d709aa6a39fb96fc6059c0ae88e9d85a54f48e0"
+        }
+      ],
+      "rows_by_datac_date_and_track": [
+        {
+          "raw_date": "11.04.2026",
+          "track": "DN",
+          "rows": 41178
+        }
+      ],
+      "reference_tml_datac_candidates": {
+        "TML_D1_261006.datac": {
+          "path": "00 Reference Document\\Raw data\\TML\\TML_D1_261006.datac",
+          "sha256": "d8a4ed5d7f9d58f040c8580fc4d08526e43fcb93110b299435eff907316cf2fb",
+          "rows_by_datac_date_and_track": [
+            {
+              "raw_date": "07.10.2026",
+              "track": "DN",
+              "rows": 41154
+            }
+          ]
+        },
+        "TML_D2_261009.datac": {
+          "path": "00 Reference Document\\Raw data\\TML\\TML_D2_261009.datac",
+          "sha256": "46fb4555500c1b823cab6172b4ff4555849904f2b705fe3da446fd94ce887a0b",
+          "rows_by_datac_date_and_track": [
+            {
+              "raw_date": "10.10.2026",
+              "track": "DN",
+              "rows": 44743
+            }
+          ]
+        },
+        "TML_D3_261030.datac": {
+          "path": "00 Reference Document\\Raw data\\TML\\TML_D3_261030.datac",
+          "sha256": "33d050d6bf081988a5488df7bfcb14a8ed30735c93677c6b473fbb6fa49d1eec",
+          "rows_by_datac_date_and_track": [
+            {
+              "raw_date": "31.10.2026",
+              "track": "DN",
+              "rows": 32870
+            }
+          ]
+        },
+        "TML_D4_261027.datac": {
+          "path": "00 Reference Document\\Raw data\\TML\\TML_D4_261027.datac",
+          "sha256": "c8d00d46673e653df6aad3d18653dd7a4320af8b10a1a7a5a2653a2864fca5c7",
+          "rows_by_datac_date_and_track": [
+            {
+              "raw_date": "28.10.2026",
+              "track": "DN",
+              "rows": 56975
+            }
+          ]
+        },
+        "TML_D5_261025.datac": {
+          "path": "00 Reference Document\\Raw data\\TML\\TML_D5_261025.datac",
+          "sha256": "f9e73981a74d213d2d1e06c38ffdf66c9a8d4842fc38345d811b4a10cda54f31",
+          "rows_by_datac_date_and_track": [
+            {
+              "raw_date": "26.10.2026",
+              "track": "DN",
+              "rows": 52533
+            }
+          ]
+        },
+        "TML_U1_261002.datac": {
+          "path": "00 Reference Document\\Raw data\\TML\\TML_U1_261002.datac",
+          "sha256": "644dc0a3d9dc22a700e4437e85977205df09021186003748100a7a55268e4d87",
+          "rows_by_datac_date_and_track": [
+            {
+              "raw_date": "03.10.2026",
+              "track": "UP",
+              "rows": 41199
+            }
+          ]
+        },
+        "TML_U2_261008.datac": {
+          "path": "00 Reference Document\\Raw data\\TML\\TML_U2_261008.datac",
+          "sha256": "031adde6d2eee8c391681a3823bdac2850133d4e4d38693a0445e79c760ebc74",
+          "rows_by_datac_date_and_track": [
+            {
+              "raw_date": "09.10.2026",
+              "track": "UP",
+              "rows": 44603
+            }
+          ]
+        },
+        "TML_U3_261023.datac": {
+          "path": "00 Reference Document\\Raw data\\TML\\TML_U3_261023.datac",
+          "sha256": "75ee992e4bce7ca4246077a16bc353f17a5162b7686f20a60e2696916d9b393e",
+          "rows_by_datac_date_and_track": [
+            {
+              "raw_date": "24.10.2026",
+              "track": "UP",
+              "rows": 32937
+            }
+          ]
+        },
+        "TML_U4_261026.datac": {
+          "path": "00 Reference Document\\Raw data\\TML\\TML_U4_261026.datac",
+          "sha256": "2462a596dcde4eee8eb98158076b4b17ce91344faf9e00239780cff9e4ae8505",
+          "rows_by_datac_date_and_track": [
+            {
+              "raw_date": "27.10.2026",
+              "track": "UP",
+              "rows": 56724
+            }
+          ]
+        },
+        "TML_U5_261029.datac": {
+          "path": "00 Reference Document\\Raw data\\TML\\TML_U5_261029.datac",
+          "sha256": "b909a9c1ceb1b994f19f3280c03a00e7070918b8712dcd4a3b02b02ce7730ae0",
+          "rows_by_datac_date_and_track": [
+            {
+              "raw_date": "30.10.2026",
+              "track": "UP",
+              "rows": 52595
+            }
+          ]
+        }
+      },
+      "previous_verification": "docs/tov1050-contract-regression-2026-10-23.md"
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/TWL/20260630_TWL_UT_MAINLINE_CEN_TSW_Exception_Report.xlsx",
+    "original_workbook_sha256": "b99f21fb321121503ac656b8d35c94467990d760f44c90cd35e39f9b32eb6e70",
+    "context": {
+      "line": "TWL",
+      "track": "UT",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20260630",
+      "task_no": "U1",
+      "station_start": "CEN",
+      "station_end": "TSW"
+    },
+    "original_source_sha256": "e2ab667196694f07023ceb273e4fe7014fcab6a76165b5a0fec592ea55fbe251",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20260630": 1
+      },
+      "Class": {
+        "Open": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "U1": 1
+      },
+      "source_line": {
+        "RED LINE": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "MetadataEvidence",
+      "ChartData",
+      "MetadataBoundaryReview",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/TWL/20260630_TWL_UT.csv",
+    "source_sha256": "e2ab667196694f07023ceb273e4fe7014fcab6a76165b5a0fec592ea55fbe251",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/TWL/20260630_TWL_UT_MAINLINE_CEN_TSW_Exception_Report.xlsx",
+    "exported_workbook_sha256": "9045c77568461ebf76119442d365f3867d44024eaf804938c3396233b28f989a",
+    "source_metadata_sha256": "67f9be719de2929d1f54b939f04f84c4e35006b81c748cce186905885089672c",
+    "export_job_filename": "20260630_TWL_UT_MAINLINE_CEN_TSW_Exception_Report.xlsx",
+    "mode": "chainage_median",
+    "chart": {
+      "count": 83244,
+      "chainage": [
+        318,
+        16829.2
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "MetadataEvidence",
+        "ChartData",
+        "MetadataBoundaryReview",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "height_min",
+        "height_max",
+        "wear_min",
+        "wear_max",
+        "stg_max",
+        "stg_min",
+        "branch",
+        "source_line",
+        "pass_id",
+        "segment_id",
+        "group_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20260630": 83244
+        },
+        "Class": {
+          "Open": 8854,
+          "Tunnel": 74390
+        },
+        "Section": {
+          "Mainline": 83244
+        },
+        "task_no": {
+          "U1": 83244
+        },
+        "source_line": {
+          "RED LINE": 83244
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 313,
+        "Low Height": 52,
+        "High Height": 10,
+        "Wire Wear": 18,
+        "Stagger Left": 113,
+        "Stagger Right": 124
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/TWL/20260907_TWL_UT_MAINLINE_CEN_TSW_Exception_Report.xlsx",
+    "original_workbook_sha256": "f1bc6365ec49f8de4b669e7ddefd96ee8de20a7779a629f0bd853bac7cd1e8af",
+    "context": {
+      "line": "TWL",
+      "track": "UT",
+      "section": "Mainline",
+      "session": "Mainline",
+      "branch": "Mainline",
+      "date_str": "20260907",
+      "task_no": "U1",
+      "station_start": "CEN",
+      "station_end": "TSW"
+    },
+    "original_source_sha256": "54ab7ede00922f56e29919518882381520d7181a9f233d4440b6726abea44e37",
+    "original_first_chart_row": {
+      "task_run_date": {
+        "20260907": 1
+      },
+      "Class": {
+        "Open": 1
+      },
+      "Section": {
+        "Mainline": 1
+      },
+      "task_no": {
+        "U1": 1
+      },
+      "source_line": {
+        "RED LINE": 1
+      }
+    },
+    "original_sheets": [
+      "Summary",
+      "Low Height",
+      "High Height",
+      "Wire Wear",
+      "Stagger Left",
+      "Stagger Right",
+      "ExceptionProvenance",
+      "MetadataEvidence",
+      "ChartData",
+      "MetadataBoundaryReview",
+      "_Metadata"
+    ],
+    "source": "00 Reference Document/Raw data/TWL/20260907_TWL_UT.csv",
+    "source_sha256": "54ab7ede00922f56e29919518882381520d7181a9f233d4440b6726abea44e37",
+    "status": "verified",
+    "exported_workbook": "outputs/exception-reports-dav-55-2026-12-01/TWL/20260907_TWL_UT_MAINLINE_CEN_TSW_Exception_Report.xlsx",
+    "exported_workbook_sha256": "798b09a9208ac7c85df22ea9636905d26eb74fb49af4fd476011f6f455942dbf",
+    "source_metadata_sha256": "67f9be719de2929d1f54b939f04f84c4e35006b81c748cce186905885089672c",
+    "export_job_filename": "20260907_TWL_UT_MAINLINE_CEN_TSW_Exception_Report.xlsx",
+    "mode": "chainage_median",
+    "chart": {
+      "count": 83963,
+      "chainage": [
+        146.2,
+        16851
+      ],
+      "sheetnames": [
+        "Summary",
+        "Low Height",
+        "High Height",
+        "Wire Wear",
+        "Stagger Left",
+        "Stagger Right",
+        "ExceptionProvenance",
+        "MetadataEvidence",
+        "ChartData",
+        "MetadataBoundaryReview",
+        "_Metadata"
+      ],
+      "chart_columns": [
+        "task_run_date",
+        "line",
+        "track",
+        "Section",
+        "task_no",
+        "station_start",
+        "station_end",
+        "Chainage",
+        "height1",
+        "height2",
+        "height3",
+        "height4",
+        "stagger1",
+        "stagger2",
+        "stagger3",
+        "stagger4",
+        "wear1",
+        "wear2",
+        "wear3",
+        "wear4",
+        "Track Type",
+        "Overlap",
+        "Tension Length",
+        "Landmark",
+        "Class",
+        "height_min",
+        "height_max",
+        "wear_min",
+        "wear_max",
+        "stg_max",
+        "stg_min",
+        "branch",
+        "source_line",
+        "pass_id",
+        "segment_id",
+        "group_id"
+      ],
+      "chart_context": {
+        "task_run_date": {
+          "20260907": 83963
+        },
+        "Class": {
+          "Open": 9302,
+          "Tunnel": 74661
+        },
+        "Section": {
+          "Mainline": 83963
+        },
+        "task_no": {
+          "U1": 83963
+        },
+        "source_line": {
+          "RED LINE": 83963
+        }
+      },
+      "nonempty_worksheet_rows_including_header": {
+        "Summary": 275,
+        "Low Height": 51,
+        "High Height": 3,
+        "Wire Wear": 2,
+        "Stagger Left": 119,
+        "Stagger Right": 104
+      }
+    }
+  },
+  {
+    "original_workbook": "02 Output Document/TWL/20260907_TWL_UT_MAINLINE_CEN_TSW_Exception_Report_2_Repeated.xlsx",
+    "original_workbook_sha256": "3b08b1efc32cb5b61aee5ebfefc75a147bc96cbf07df1247f99621d6ccecb2da",
+    "context": {},
+    "original_source_sha256": null,
+    "original_first_chart_row": null,
+    "original_sheets": [
+      "Summary"
+    ],
+    "status": "verified_repeated",
+    "repeated_report": {
+      "line": "TWL",
+      "original_workbook": "02 Output Document\\TWL\\20260907_TWL_UT_MAINLINE_CEN_TSW_Exception_Report_2_Repeated.xlsx",
+      "original_sha256": "3b08b1efc32cb5b61aee5ebfefc75a147bc96cbf07df1247f99621d6ccecb2da",
+      "workbook": "outputs\\exception-reports-dav-55-2026-12-01\\TWL\\20260907_TWL_UT_MAINLINE_CEN_TSW_Exception_Report_2_Repeated.xlsx",
+      "sha256": "455662b44c2e6205d331e9c7dcfd92ff0d74ffd12e69503d2efcd0611cb2e289",
+      "original_repeated_rows": 9,
+      "verified_repeated_rows": 15,
+      "run_dates": [
+        "20260630",
+        "20260907"
+      ],
+      "analysis_input_reports": [
+        {
+          "path": "outputs\\exception-reports-dav-55-2026-12-01\\TWL\\20260907_TWL_UT_MAINLINE_CEN_TSW_Exception_Report.xlsx",
+          "sha256": "798b09a9208ac7c85df22ea9636905d26eb74fb49af4fd476011f6f455942dbf"
+        },
+        {
+          "path": "outputs\\exception-reports-dav-55-2026-12-01\\TWL\\20260630_TWL_UT_MAINLINE_CEN_TSW_Exception_Report.xlsx",
+          "sha256": "9045c77568461ebf76119442d365f3867d44024eaf804938c3396233b28f989a"
+        }
+      ]
+    }
+  }
+]

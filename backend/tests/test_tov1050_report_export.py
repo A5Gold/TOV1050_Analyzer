@@ -1,8 +1,64 @@
 import pytest
+from itertools import product
 from openpyxl import load_workbook
 import pandas as pd
 from app.core.exporter import ExcelExporter
 from app.core.tov1050_report_export import export_tov1050_report,export_analysis_report
+
+
+def test_joint_report_preserves_raw_chart_and_reads_monthly_sheet():
+    from app.core.calculation.tov1050_wear_report import load_report
+    from app.core.line_registry import normalize_context
+
+    raw = pd.DataFrame({'Chainage': [100., 100., 101.], 'wear1': [12., 10., 11.],
+                        'line': ['TML'] * 3, 'track': ['DN'] * 3,
+                        'Section': ['Mainline'] * 3, 'task_run_date': ['20261201'] * 3})
+    median = raw.iloc[[0, 2]].copy()
+    report = export_analysis_report({}, raw, {'line': 'TML', 'track': 'DN', 'section': 'Mainline',
+        'export_data_mode': 'cleaned_raw', 'monthly_chart_sheet': 'ChartDataMonthly',
+        'monthly_chart_data_mode': 'chainage_median'}, monthly_chart_df=median)
+    book = load_workbook(report, read_only=True)
+    try:
+        assert len(list(book['ChartData'].values)) == 4
+        assert len(list(book['ChartDataMonthly'].values)) == 3
+    finally:
+        book.close()
+    report.seek(0)
+    result, evidence = load_report(report, 'joint.xlsx', normalize_context('TML', 'Mainline', 'DN'), monthly=True)
+    assert evidence['worksheet'] == 'ChartDataMonthly'
+    assert result['wear_min'].tolist() == [12., 11.]
+
+
+@pytest.mark.parametrize('streamed', [False, True])
+def test_daily_report_omits_only_41_representative_sample_lineage_columns(streamed):
+    omitted = {'sample_count', 'source_row_first', 'source_row_last', 'SampleCount_first', 'SampleCount_last'}
+    channels = [f'{metric}{index}' for metric, index in product(('height', 'stagger', 'wear'), range(1, 5))]
+    omitted.update(f'{channel}_{field}' for channel, field in product(channels, ('source_row', 'sample_counter', 'valid_count')))
+    assert len(omitted) == 41
+    frame = pd.DataFrame({'Chainage': [9142.25, 9142.25], 'pass_id': [0, 1], 'segment_id': [1, 2], 'group_id': [1, 2],
+                          **{channel: [11.5, 12.5] for channel in channels}, **{field: [10, 11] for field in sorted(omitted)}})
+    results = {'Wire Wear': pd.DataFrame([{'id': 'WW1', 'FromM': 9142.25, 'ToM': 9142.25,
+        'maxLocation': 9142.25, 'maxValue': 11.5, 'peak_channel': 'wear1', 'peak_source_row': 10, 'peak_sample_counter': 11}])}
+    metadata = {'algorithm': 'same_chainage_median_sample_v1', 'chart_row_count': 2}
+    output = export_tov1050_report if streamed else export_analysis_report
+    complete = load_workbook(output(results, frame, metadata), read_only=True)
+    daily = load_workbook(output(results, frame, metadata, include_sample_lineage=False), read_only=True)
+    try:
+        assert daily.sheetnames == complete.sheetnames
+        for sheet in daily.sheetnames:
+            before = list(complete[sheet].values)
+            after = list(daily[sheet].values)
+            if sheet == 'ChartData':
+                assert set(before[0]) - set(after[0]) == omitted
+                preserved = [index for index, value in enumerate(before[0]) if value not in omitted]
+                assert after == [tuple(row[index] for index in preserved) for row in before]
+            else:
+                assert after == before
+        assert daily['_Metadata'].sheet_state == 'hidden'
+    finally:
+        complete.close()
+        daily.close()
+    assert omitted <= set(frame)
 
 
 def test_streaming_report_preserves_every_sheet_cell_order_and_metadata():

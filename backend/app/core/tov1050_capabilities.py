@@ -217,6 +217,18 @@ class TOV1050CapabilitiesMixin:
     def get_measurement_coverage(self, chainages, line, section, track):
         """Audit actual retained measurements, independently of sheet availability."""
         positions = pd.Series(chainages, dtype=float)
+        scopes = self.measurement_scopes(positions, line, section, track)
+        if scopes is not None:
+            audit = {}
+            for route_section, route_track, mask in scopes:
+                if mask.any():
+                    entries = self._scope_measurement_coverage(positions.loc[mask], line, route_section, route_track)
+                    suffix = '' if route_section == 'PL' else '_mainline'
+                    audit.update({name + suffix: values for name, values in entries.items()})
+            return audit
+        return self._scope_measurement_coverage(positions, line, section, track)
+
+    def _scope_measurement_coverage(self, positions, line, section, track):
         wide = self._uses_wide_intervals()
         track_sheet = (" ".join(self._wide_context(line, section, track)) if wide
                        else self._get_direction_sheet(section, track))

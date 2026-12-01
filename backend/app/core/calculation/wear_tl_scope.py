@@ -11,6 +11,14 @@ class TensionLengthScope(str, Enum):
     UNKNOWN = "UNKNOWN"
 
 
+def include_in_run_checklist(tension_length: str) -> bool:
+    """Apply the regular-run checklist rule independently of measurement scope."""
+    identity = tension_length.strip().upper()
+    return identity in {"X36", "T3"} or not identity.startswith(
+        ("X", "HX", "LX", "MX", "EM", "PT", "CT", "MP", "KX", "W1-1")
+    )
+
+
 _U_SLASH_BASES = frozenset({7, 8, 31, 36})
 _U_SLASH_SUFFIXES = frozenset({1, 2})
 

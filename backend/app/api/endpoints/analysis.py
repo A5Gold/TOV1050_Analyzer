@@ -42,11 +42,13 @@ from app.core.repeated_finder import RepeatedExceptionFinder
 from app.core.chart_sampling import build_chart_payload, MEASUREMENT_COLUMNS, normalize_chart_window
 from app.core.chart_cache import ChartSource, WindowCache
 from app.core.chart_thresholds import build_threshold_segments, clip_threshold_segments
-from app.core.report_context import (ReportContextError, read_report_context,
+from app.core.report_context import (ReportContextError, TOV640_CLEANED_RAW, read_report_context,
                                      ensure_compatible_scopes, validate_algorithm_compatibility)
 from app.core.history_report_reader import read_history_report, read_chart_window
 from app.core.exception_report_review import read_exception_report_review, review_threshold_metadata
 from app.core.line_registry import normalize_context, normalize_line
+
+MONTHLY_REPORT_LINES = {"EAL", "TML"}
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -211,7 +213,7 @@ class AnalyzeRequest(BaseModel):
 class ReportJobRequest(BaseModel):
     client_session_id: str
     analysis_revision: str
-    chart_data_mode: Literal["raw", "chainage_mean", "chainage_median"] = "chainage_median"
+    chart_data_mode: Literal["raw", "chainage_mean", "chainage_median", "monthly_chainage_median"] = "chainage_median"
 
 class GenerateExportRequest(BaseModel):
     data: List[Dict[str, Any]]
@@ -300,6 +302,7 @@ def _report_chart_frame(snapshot):
     """Use TOV1050's analyzed median for ChartData; keep TOV640 raw."""
     params = snapshot.get("params") or {}
     if (snapshot.get("analysis_mode") == "median"
+            and not snapshot.get("chart_source_mode")
             and str(params.get("line", "")).strip().upper() in LINE_WORKBOOKS):
         frame = snapshot.get("analysis_df")
         if not isinstance(frame, pd.DataFrame) or frame.empty:
@@ -312,11 +315,15 @@ def _report_chart_metadata(snapshot, chart_df):
     """Keep detector provenance separate from the report ChartData mode."""
     aggregation = snapshot.get("aggregation_metadata") or {}
     params = snapshot.get("params") or {}
-    median_report = (snapshot.get("analysis_mode") == "median"
+    source_mode = snapshot.get("chart_source_mode")
+    median_report = (snapshot.get("analysis_mode") == "median" and not source_mode
                      and str(params.get("line", "")).strip().upper() in LINE_WORKBOOKS)
+    export_mode = source_mode or ("chainage_median" if median_report else "cleaned_raw")
     metadata = {**aggregation, **review_threshold_metadata(snapshot),
-                "export_data_mode": "chainage_median" if median_report else "cleaned_raw",
+                "export_data_mode": export_mode,
                 "chart_row_count": len(chart_df)}
+    if source_mode:
+        metadata["chart_data_mode"] = export_mode
     raw_count = aggregation.get("detection_points", aggregation.get("source_points"))
     if raw_count is not None:
         metadata["raw_row_count"] = raw_count
@@ -331,6 +338,21 @@ def _assert_reportable(snapshot):
 
 
 def _validate_chart_mode(snapshot, mode):
+    source_mode = snapshot.get("chart_source_mode")
+    if source_mode:
+        supported = {"raw", "chainage_median"}
+        if source_mode == TOV640_CLEANED_RAW:
+            supported.add("monthly_chainage_median")
+        if mode not in supported:
+            raise HTTPException(status_code=409, detail="This analysis uses complete cleaned source rows")
+        return
+    if mode == "monthly_chainage_median":
+        line = str((snapshot.get("params") or {}).get("line", "")).strip().upper()
+        if line not in MONTHLY_REPORT_LINES or snapshot.get("analysis_mode") != "median":
+            raise HTTPException(status_code=409, detail="月度 Wear 報表只適用於 EAL/TML 的 median 分析")
+        if not isinstance(snapshot.get("analysis_df"), pd.DataFrame) or snapshot["analysis_df"].empty:
+            raise HTTPException(status_code=410, detail="Median analysis expired; run analysis again before exporting")
+        return
     if snapshot.get("analysis_mode"):
         expected = "raw" if snapshot["analysis_mode"] == "raw_overview" else "chainage_median"
         if mode != expected:
@@ -364,6 +386,9 @@ def _reload_cleaned_source(snapshot):
         detector = ExceptionDetector(manager)
         session = params.get("session") or params.get("section")
         frame = detector._map_class_info(frame, params["line"], params["track"], session)
+        routed_median = 'metadata_segment_id' in frame and snapshot.get("analysis_mode") == "median"
+        if routed_median:
+            manager.defer_approved_enrichment = True
         frame = detector._map_track_info(frame, params["line"], session, params["track"])
         for column, value in {"line": params["line"], "branch": params.get("branch"), "track": params["track"], "Section": session,
                               "task_no": params.get("task_no"), "station_start": params.get("station_start"),
@@ -374,6 +399,10 @@ def _reload_cleaned_source(snapshot):
     if snapshot.get("analysis_mode") == "median":
         from app.core.chainage_reduction import annotate_raw_samples
         frame = annotate_raw_samples(frame)
+        if snapshot.get("metadata_path") and routed_median:
+            frame = manager.map_approved_enrichment(frame, params["line"], session, params["track"])
+    elif 'metadata_segment_id' in frame:
+        frame['segment_id'] = frame['metadata_segment_id']
     _validate_raw_source(snapshot)
     return frame
 
@@ -445,7 +474,10 @@ def _snapshot_chart_payload_locked(snapshot, mode, *, progress=None, request_tic
                                                         "message": "A newer chart viewport was requested"})
     check_current()
     is_raw = snapshot.get("analysis_mode") == "raw_overview"
-    if is_raw:
+    source_mode = snapshot.get("chart_source_mode")
+    if source_mode:
+        mode = "chainage_median"  # Keep the chart API mode compatible with existing clients.
+    if is_raw or source_mode:
         _validate_raw_source(snapshot)
     overview = sampling_kwargs.get("from_m") is None and sampling_kwargs.get("to_m") is None
     if overview and snapshot.get("overview_payload") is not None:
@@ -459,7 +491,9 @@ def _snapshot_chart_payload_locked(snapshot, mode, *, progress=None, request_tic
         source = None
     frame = None
     if source is None:
-        frame = _reload_overview_source(snapshot) if is_raw else _snapshot_frame(snapshot)
+        frame = _snapshot_frame(snapshot)
+        if is_raw or (source_mode and frame.empty):
+            frame = _reload_overview_source(snapshot)
     columns = list(source.columns) if source is not None else _chart_columns(frame)
     if mode == "chainage_mean" and "analysis_mode" not in snapshot:
         frame = snapshot.get("mean_chart_frame")
@@ -476,7 +510,7 @@ def _snapshot_chart_payload_locked(snapshot, mode, *, progress=None, request_tic
         columns = frame.columns
     if source is None:
         source = ChartSource(frame, columns, numeric_columns=MEASUREMENT_COLUMNS,
-                             disk=is_raw, ttl=RAW_CHART_TTL_SECONDS, lifecycle_lock=snapshot["chart_lock"])
+                             disk=is_raw or bool(source_mode), ttl=RAW_CHART_TTL_SECONDS, lifecycle_lock=snapshot["chart_lock"])
         sources[mode] = source
         snapshot["chart_domain"] = source.domain
     from_m, to_m, empty = normalize_chart_window(source.domain, sampling_kwargs.get("from_m"), sampling_kwargs.get("to_m"))
@@ -498,9 +532,9 @@ def _snapshot_chart_payload_locked(snapshot, mode, *, progress=None, request_tic
         resolution["display_mode"] = "chainage_mean"
     if snapshot.get("analysis_mode"):
         resolution["window_source_points"] = resolution["source_points"]
-        resolution.update(display_mode=mode, **snapshot.get("aggregation_metadata", {}))
+        resolution.update(display_mode=source_mode or mode, **snapshot.get("aggregation_metadata", {}))
     resolution["chart_domain"] = source.domain
-    if is_raw:
+    if is_raw or source_mode:
         _validate_raw_source(snapshot)
     check_current()
     if overview:
@@ -641,7 +675,7 @@ def _analyze_sync(request: AnalyzeRequest, progress=None, publish=None):
             df = mapped
         if progress:
             progress("metadata_mapping", 1, 2, "steps")
-        if is_tov1050:
+        if is_tov1050 and (request.analysis_mode == "median" or 'metadata_segment_id' not in df):
             # Optional enrichment must not create reducer segments or change
             # exception IDs. Required class/track mappings still precede it.
             meta_mgr.defer_approved_enrichment = True
@@ -657,6 +691,10 @@ def _analyze_sync(request: AnalyzeRequest, progress=None, publish=None):
         for col, val in task_run_cols.items():
             df[col] = val
         source_points = len(df)
+        use_median = is_tov1050 and data_path.suffix.lower() == ".csv"
+        source_mode = None
+        if request.analysis_mode == "median" and not use_median:
+            source_mode = TOV640_CLEANED_RAW if not is_tov1050 else "cleaned_raw"
         mode = "raw" if request.analysis_mode == "raw_overview" else "chainage_median"
         normalized_params.update(analysis_mode=request.analysis_mode, chart_data_mode=mode)
         aggregation_metadata = {}
@@ -666,7 +704,10 @@ def _analyze_sync(request: AnalyzeRequest, progress=None, publish=None):
             # reduction is a chart representation only under the raw-data
             # contract; it must never hide threshold crossings or peaks.
             cleaned_df = annotate_raw_samples(df)
-            chart_df, aggregation_metadata = reduce_chainage(cleaned_df, progress=progress)
+            if use_median:
+                chart_df, aggregation_metadata = reduce_chainage(cleaned_df, progress=progress)
+            else:
+                chart_df = cleaned_df
             if is_tov1050:
                 chart_df = meta_mgr.map_approved_enrichment(chart_df, request.line, session, request.track)
             results, boundary_df = detector.analyze(
@@ -678,6 +719,8 @@ def _analyze_sync(request: AnalyzeRequest, progress=None, publish=None):
         else:
             results = {}
             boundary_df = meta_mgr.get_boundaries_for_plot(request.line, request.track, session)
+            if 'metadata_segment_id' in df:
+                df['segment_id'] = df['metadata_segment_id']
         if is_tov1050:
             meta_mgr.approved_interval_provider().verify_sources()
             # Diagnostic evidence is added after detection. It cannot split
@@ -700,7 +743,7 @@ def _analyze_sync(request: AnalyzeRequest, progress=None, publish=None):
                 detection_algorithm="cleaned_raw_signed_stagger_v1",
                 detection_data_mode="cleaned_raw",
                 detection_points=source_points,
-                export_data_mode="chainage_median" if is_tov1050 else "cleaned_raw",
+                export_data_mode=source_mode or "chainage_median",
                 chart_aggregation_version=aggregation_metadata.get("aggregation_version"),
                 stagger_magnitude_rule_version=STAGGER_MAGNITUDE_RULE_VERSION,
             )
@@ -714,7 +757,7 @@ def _analyze_sync(request: AnalyzeRequest, progress=None, publish=None):
             "metadata_path": str(metadata_file.resolve()), "metadata_sha256": metadata_sha256,
             "source_stat": _source_stat(data_path) if data_path.is_file() else None,
             "threshold_segments": build_threshold_segments(
-                df, meta_mgr.get_all_thresholds(), detector=detector,
+                cleaned_df if source_mode else df, meta_mgr.get_all_thresholds(), detector=detector,
                 line=request.line, track=request.track,
             ),
             "chart_lock": threading.RLock(),
@@ -725,6 +768,8 @@ def _analyze_sync(request: AnalyzeRequest, progress=None, publish=None):
             # alias while the complete cleaned source remains reloadable only.
             snapshot["raw_df"] = chart_df
             snapshot["raw_source_available"] = True
+            if source_mode:
+                snapshot["chart_source_mode"] = source_mode
         else:
             # Only this local variable holds the complete raw frame.
             payload, resolution = build_chart_payload(df, _chart_columns(df), progress=progress)
@@ -757,6 +802,9 @@ def _analyze_sync(request: AnalyzeRequest, progress=None, publish=None):
             preserve_group_ids=_exception_group_ids(results),
             **({"progress": progress} if progress else {}),
         )
+        if source_mode:
+            snapshot.pop("analysis_df")
+            snapshot.pop("raw_df")
 
         response = {
             "status": "success",
@@ -825,7 +873,8 @@ def _require_snapshot(client_session_id, analysis_revision):
         raise HTTPException(status_code=422, detail="client_session_id is required")
     with STATE_LOCK:
         state = _state_for(client_session_id)
-        if state is None or (_snapshot_frame(state).empty and state.get("analysis_mode") != "raw_overview"):
+        if state is None or (_snapshot_frame(state).empty and state.get("analysis_mode") != "raw_overview"
+                             and not state.get("chart_source_mode")):
             raise HTTPException(status_code=410, detail="Analysis expired; run analysis again")
         if not analysis_revision or state.get("analysis_revision") != analysis_revision:
             raise HTTPException(status_code=409, detail="Analysis revision changed; use the completed analysis version")
@@ -860,11 +909,23 @@ def _export_job_work(snapshot, mode):
     results = snapshot["results"]
 
     def work(context):
-        chart_df = _report_chart_frame(snapshot)
+        source_mode = snapshot.get("chart_source_mode")
+        monthly = mode == "monthly_chainage_median" and not source_mode
+        chart_df = snapshot["analysis_df"] if monthly else _report_chart_frame(snapshot)
+        dual_report = (not source_mode and mode == "chainage_median" and snapshot.get("analysis_mode") == "median"
+                       and str(params.get("line", "")).strip().upper() in MONTHLY_REPORT_LINES)
+        monthly_chart = snapshot["analysis_df"] if dual_report else None
         context.progress("exporting", 0, len(chart_df), "rows")
         statistics = None
-        metadata = {"analysis_revision": revision, "chart_data_mode": mode,
+        metadata = {"analysis_revision": revision, "chart_data_mode": "chainage_median" if monthly else mode,
                     **_report_chart_metadata(snapshot, chart_df)}
+        if monthly:
+            metadata.update(export_data_mode="chainage_median", statistics_mode="report_chainage_median")
+        if dual_report:
+            if not isinstance(monthly_chart, pd.DataFrame) or monthly_chart.empty:
+                raise HTTPException(status_code=410, detail="Median analysis expired; run analysis again before exporting")
+            metadata.update(monthly_chart_sheet="ChartDataMonthly", monthly_chart_data_mode="chainage_median",
+                            monthly_chart_row_count=len(monthly_chart))
         metadata.update({key: params.get(key) for key in ("line", "branch", "direction", "track", "section",
                          "session", "date_str", "task_no", "station_start", "station_end") if params.get(key) is not None})
         if capabilities:
@@ -881,7 +942,8 @@ def _export_job_work(snapshot, mode):
         output = context.output_path()
         export_analysis_report(results, chart_df=chart_df, metadata=metadata,
                                line=params.get("line", ""), output_path=output,
-                               chart_statistics_df=statistics, progress=context.progress)
+                               chart_statistics_df=statistics, monthly_chart_df=monthly_chart, progress=context.progress,
+                               include_sample_lineage=mode in {"monthly_chainage_median", "chainage_mean"})
         context.check_cancelled()
         filename = generate_filename(
             date_str=params.get("date_str", "UnknownDate"), line=params.get("line", "UnknownLine"),
@@ -890,8 +952,10 @@ def _export_job_work(snapshot, mode):
             station_end=params.get("station_end"), session=params.get("session") or params.get("section"))
         if mode == "chainage_mean":
             filename = f"{Path(filename).stem}_ChainageMean.xlsx"
+        elif monthly:
+            filename = f"{Path(filename).stem}_MonthlyWear.xlsx"
         context.job.path, context.job.filename = output, filename
-        return {"analysis_revision": revision, "chart_data_mode": mode, "filename": filename}
+        return {"analysis_revision": revision, "chart_data_mode": source_mode or mode, "filename": filename}
     return work
 
 
@@ -1445,7 +1509,8 @@ async def export_report():
         else:
             chart_df = LAST_RAW_DF
         excel_file = export_analysis_report(LAST_ANALYSIS_RESULTS, chart_df=chart_df,
-                                           metadata=report_metadata, line=LAST_ANALYSIS_PARAMS.get('line', ''))
+                                           metadata=report_metadata, line=LAST_ANALYSIS_PARAMS.get('line', ''),
+                                           include_sample_lineage=False)
         
         p = LAST_ANALYSIS_PARAMS
         date_s = p.get('date_str', 'UnknownDate')
@@ -1506,7 +1571,8 @@ async def generate_report_from_data(request: GenerateAnalysisReportRequest):
             report_metadata = {**(report_metadata or {}), **_report_chart_metadata(state, chart_df)}
         export_params = {**(state.get("params", {}) if state else {}), **request.params}
         excel_file = await run_in_threadpool(export_analysis_report, state["results"] if state else request.exceptions, chart_df=chart_df,
-                                             metadata=report_metadata, line=export_params.get('line', ''))
+                                             metadata=report_metadata, line=export_params.get('line', ''),
+                                             include_sample_lineage=False)
         
         # Construct Filename from params using conditional naming logic
         p = export_params

@@ -62,6 +62,43 @@ def test_stale_edit_and_matrix_roster_blank(client):
     assert client.get(BASE+'/matrix', params=dict(line_group='TWL', from_month='bad')).status_code == 422
 
 
+def test_history_lists_filtered_series_and_returns_only_selected_window(client):
+    identity = {**point('2024-01-10', 13.2), 'series_id':'selected', 'tension_length':'TL 1', 'branch':'Mainline'}
+    selected = [dict(identity, cycle_date='2024-01-10', avg_wear_min=13.2),
+                dict(identity, cycle_date='2024-06-10', avg_wear_min=13.0),
+                dict(identity, cycle_date='2025-01-10', avg_wear_min=12.9),
+                dict(identity, cycle_date='2025-06-10', avg_wear_min=12.8)]
+    other = [dict(identity, series_id='other-track', track='DT', tension_length='TL 2',
+                  cycle_date='2025-04-10', avg_wear_min=11.0)]
+    seed(selected + other)
+    filters = dict(line_groups=['TWL'], track='UT', wire_type='OCS', from_year=2025, to_year=2025)
+    listed = client.post(BASE+'/history/series', json=filters)
+    assert listed.status_code == 200, listed.text
+    assert [row['series_id'] for row in listed.json()['series']] == ['selected']
+    result = client.post(BASE+'/history/points', json=dict(filters, series_ids=['selected']))
+    assert result.status_code == 200, result.text
+    series, = result.json()['series']
+    assert [p['cycle_date'] for p in series['points']] == ['2025-01-01', '2025-06-01']
+    assert series['fit']['origin'] == '2025-01-01'
+    assert series['fit']['last_date'] == '2025-06-01'
+    assert series['fit']['slope'] == pytest.approx(-0.1 * 365.25 / 151)
+    assert series['points'][0]['wear_percentage'] == pytest.approx(api.domain.wear_percentage(12.9))
+    assert client.post(BASE+'/history/points', json=dict(filters, series_ids=[])).status_code == 422
+
+
+def test_history_fit_starts_at_latest_replacement_with_month_override():
+    from app.core.calculation.wear_monthly import history_window
+
+    rows = [point('2024-01-10', 13.2), point('2024-02-10', 12.9),
+            point('2025-01-10', 13.2), point('2025-02-10', 13.0)]
+    override = dict(point('2025-02-01', 12.95), _month_override=True)
+    shown, fit = history_window(rows + [override])
+    assert [row['month'] for row in shown] == ['2024-01', '2024-02', '2025-01', '2025-02']
+    assert fit['origin'] == '2025-01-01'
+    assert fit['last_date'] == '2025-02-01'
+    assert fit['slope'] == pytest.approx(-0.25 * 365.25 / 31)
+
+
 def test_excel_roundtrip_preserves_replacement_and_is_idempotent(client):
     seed([point('2024-03-01', 10.5), point('2024-03-15', 13.2), point('2024-03-28', 13.18)])
     exported = client.get(BASE+'/export', params={'kind':'database'})
@@ -121,8 +158,12 @@ def test_annual_null_not_zero_and_roster_denominator(client):
 
 
 def test_save_rebuilds_preview_and_rejects_stale_digest(client, monkeypatch):
-    seed([point('2024-01-10',12)])
-    payload = dict(records=[point('2024-01-20',11)], roster=api.load_roster('TWL'), cycle_date='2024-01-20',
+    stored = dict(point('2024-01-10', 12), series_id='stored', tension_length='TL3')
+    seed([point('2024-01-10',12), stored])
+    missing = api.load_roster('TWL')[1]
+    outside = dict(missing, series_id='outside', tension_length='TL4')
+    payload = dict(records=[point('2024-01-20',11)], roster=[*api.load_roster('TWL'), stored, outside],
+                   missing_line=[missing, stored], cycle_date='2024-01-20',
                    preview_digest='verified', can_save=True, sources=[])
     monkeypatch.setattr(api, 'build_batch', lambda *args: payload)
     form = dict(line_group='TWL',cycle_date='2024-01-20')
@@ -193,7 +234,7 @@ def test_revision_preview_is_read_only_and_matches_apply(client):
 def test_deleted_batch_requires_explicit_reactivation(client, monkeypatch):
     seed([point('2024-01-10',12)])
     client.post(BASE+'/revise',json=dict(series_id='s',month='2024-01',delete=True,expected_revision=1))
-    payload=dict(records=[point('2024-01-20',11)],roster=api.load_roster('TWL'),cycle_date='2024-01-20',
+    payload=dict(records=[point('2024-01-20',11)],roster=api.load_roster('TWL'),missing_line=[],cycle_date='2024-01-20',
                  preview_digest='restore',can_save=True,sources=[])
     monkeypatch.setattr(api,'build_batch',lambda *args:payload)
     form=dict(line_group='TWL',cycle_date='2024-01-20')
@@ -210,7 +251,7 @@ def test_deleted_batch_requires_explicit_reactivation(client, monkeypatch):
 
 def test_same_day_replacement_conflict_visible_before_save(client, monkeypatch):
     seed([point('2024-01-10',10.5)])
-    payload=dict(records=[point('2024-01-10',13.2)],roster=api.load_roster('TWL'),cycle_date='2024-01-10',
+    payload=dict(records=[point('2024-01-10',13.2)],roster=api.load_roster('TWL'),missing_line=[],cycle_date='2024-01-10',
                  preview_digest='ambiguous',can_save=True,sources=[])
     monkeypatch.setattr(api,'build_batch',lambda *args:payload)
     form=dict(line_group='TWL',cycle_date='2024-01-10')

@@ -99,6 +99,28 @@ def test_tov1050_wide_loader_expands_legacy_single_side_without_editing_workbook
     assert path.read_bytes() == before
 
 
+def test_orcr_uses_configured_support_types_and_keeps_unknown_context_unresolved():
+    thresholds = normalize_stagger_thresholds(pd.DataFrame([
+        {"Class": "ORCR", "Track Type": track_type, "Exc Type": "Stagger Left",
+         "Stagger L1": 350, "Stagger L2": 280, "Stagger L3": 250}
+        for track_type in ("Support", "non-support")
+    ]))
+    frame = pd.DataFrame({
+        "Chainage": [1000.0, 1001.0, 1002.0], "Class": ["ORCR"] * 3,
+        "Track Type": ["Support", "Curve", "non-support"],
+        "stagger1": [250.0, 400.0, 350.0], "stagger2": [-250.0, -400.0, -350.0],
+    })
+    left, right = ExceptionDetector(None)._detect_stagger(
+        frame.copy(), thresholds, "20261201", "UT", "ISL", "Mainline",
+    )
+    assert left["maxValue"].tolist() == [250.0, 350.0]
+    assert right["maxValue"].tolist() == [-250.0, -350.0]
+    assert left["level"].tolist() == right["level"].tolist() == ["L3", "L1"]
+    segments = [item for item in build_threshold_segments(frame, thresholds) if item["metric"] == "stagger"]
+    assert {item["from_m"] for item in segments} == {1000.0, 1002.0}
+    assert {item["value"] for item in segments} == {-350, -280, -250, 250, 280, 350}
+
+
 def test_long_generic_stagger_levels_still_apply_to_both_sides(tmp_path):
     path = tmp_path / "DRL metadata.xlsx"
     with pd.ExcelWriter(path) as writer:

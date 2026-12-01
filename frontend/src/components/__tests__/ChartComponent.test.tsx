@@ -59,15 +59,32 @@ describe('ChartComponent median/raw detail', () => {
     });
   });
 
-  it('uses the default Height range, supports manual zoom, and restores the default on reset', () => {
+  it('uses TOV1050 overview ranges, hides the legend by default and resets manual zoom on every Y axis', () => {
     render(<ChartComponent result={result()} selectedExceptionId={null} onSelectException={vi.fn()} sessionId="A" />);
-    expect(mocks.props.layout.yaxis).toMatchObject({ range: [3800, 4200], autorange: false });
-    expect(mocks.props.layout.yaxis2.range).toBeUndefined();
-    expect(mocks.props.layout.yaxis3.range).toBeUndefined();
-    act(() => mocks.props.onRelayout({ 'yaxis.range[0]': 3500, 'yaxis.range[1]': 7200 }));
+    expect(mocks.props.layout.yaxis).toMatchObject({ range: [3800, 4500], autorange: false });
+    expect(mocks.props.layout.yaxis2).toMatchObject({ range: [-500, 500], autorange: false });
+    expect(mocks.props.layout.yaxis3).toMatchObject({ range: [7, 13.2], autorange: false });
+    expect(mocks.props.layout.showlegend).toBe(false);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Legend' }));
+    expect(mocks.props.layout.showlegend).toBe(true);
+    act(() => mocks.props.onRelayout({ 'yaxis.range[0]': 3500, 'yaxis.range[1]': 7200, 'yaxis2.range': [-20, 30], 'yaxis3.range': [9, 14] }));
     expect(mocks.props.layout.yaxis.range).toEqual([3500, 7200]);
+    expect(mocks.props.layout.yaxis2.range).toEqual([-20, 30]);
+    expect(mocks.props.layout.yaxis3.range).toEqual([9, 14]);
     act(() => mocks.props.onDoubleClick());
-    expect(mocks.props.layout.yaxis).toMatchObject({ range: [3800, 4200], autorange: false });
+    expect(mocks.props.layout.yaxis.range).toEqual([3800, 4500]);
+    expect(mocks.props.layout.yaxis2.range).toEqual([-500, 500]);
+    expect(mocks.props.layout.yaxis3.range).toEqual([7, 13.2]);
+  });
+
+  it('uses TOV640 Height ranges for an EAL analysis and resets them with the overview button event', () => {
+    const eal = result();
+    eal.params.line = 'EAL';
+    render(<ChartComponent result={eal} selectedExceptionId={null} onSelectException={vi.fn()} sessionId="A" />);
+    expect(mocks.props.layout.yaxis).toMatchObject({ range: [4400, 5500], autorange: false });
+    act(() => mocks.props.onRelayout({ 'yaxis.range': [4600, 4800] }));
+    act(() => mocks.props.onRelayout({ 'xaxis.autorange': true }));
+    expect(mocks.props.layout.yaxis).toMatchObject({ range: [4400, 5500], autorange: false });
   });
 
   it('debounces arbitrary zooms and sends the session/revision and median mode', async () => {

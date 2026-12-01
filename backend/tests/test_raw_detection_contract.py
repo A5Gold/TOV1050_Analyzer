@@ -29,7 +29,7 @@ def test_detector_sees_spike_hidden_by_chart_median(tmp_path, monkeypatch, line)
     raw = pd.DataFrame({"Chainage": [100., 100., 100., 101.],
                         "height1": [5000., 6000., 5000., 5000.],
                         "Class": ["Open"] * 4, "Track Type": ["Tangent"] * 4})
-    source = tmp_path / "test.datac"
+    source = tmp_path / ("test.csv" if line == "TWL" else "test.datac")
     source.write_text("source")
     (tmp_path / f"{line} metadata.xlsx").write_text("metadata")
     meta, detector, loader = MagicMock(), MagicMock(), MagicMock()
@@ -48,6 +48,7 @@ def test_detector_sees_spike_hidden_by_chart_median(tmp_path, monkeypatch, line)
     loader.load_data.return_value = raw
     monkeypatch.setattr(api, "CONFIG_DIR", tmp_path)
     monkeypatch.setattr(api, "DataLoader", lambda: loader)
+    monkeypatch.setattr(api, "TOV1050DataLoader", lambda: loader)
     monkeypatch.setattr(api, "MetadataManager", lambda _: meta)
     monkeypatch.setattr(api, "TOV1050MetadataManager", lambda _: meta)
     monkeypatch.setattr(api, "ExceptionDetector", lambda _: detector)
@@ -56,16 +57,18 @@ def test_detector_sees_spike_hidden_by_chart_median(tmp_path, monkeypatch, line)
         section="Mainline", track="DN", date_str="20260410", client_session_id="raw-contract"))
     state = api.ANALYSIS_SESSIONS["raw-contract"]
     assert seen[0]["height1"].tolist() == [5000., 6000., 5000., 5000.]
-    assert state["analysis_df"]["height1"].tolist() == [5000., 5000.]
-    assert state["raw_df"] is state["analysis_df"]
     assert response["aggregation_metadata"]["detection_points"] == 4
-    assert response["aggregation_metadata"]["representative_points"] == 2
     assert response["aggregation_metadata"]["detection_data_mode"] == "cleaned_raw"
     if line == "TWL":
+        assert response["chart_data"]["height1"] == [5000., 5000.]
+        assert response["aggregation_metadata"]["representative_points"] == 2
         peak = response["exceptions"]["High Height"][0]
         assert peak["Overlap"] == "Y"
         assert peak["Tension Length"] == "TL1; TL2"
         assert peak["Landmark"] == "Station"
+    else:
+        assert response["chart_data"]["height1"] == seen[0]["height1"].tolist()
+        assert response["aggregation_metadata"]["representative_points"] == 4
     api._release_chart_cache(state)
 
 

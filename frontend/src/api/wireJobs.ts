@@ -35,6 +35,36 @@ const base = '/calculation/wear/jobs';
 const active = (job: WireJob) => ['queued', 'running', 'cancelling'].includes(job.status);
 const transportError = (error: any) => !error?.response?.status || error.response.status >= 500 || error.response.status === 429;
 const cancelled = () => new Error('工作已取消或此分頁已清除。');
+const uploadSnapshots = new WeakMap<File, Promise<File>>();
+
+export async function snapshotWireFiles(form: FormData): Promise<void> {
+  const files = form.getAll('files');
+  if (!files.length) return;
+  const snapshots = [];
+  for (const file of files) {
+    if (typeof file === 'string') {
+      snapshots.push(file);
+      continue;
+    }
+    let snapshot = uploadSnapshots.get(file);
+    if (!snapshot) {
+      // Reading the bytes detaches the upload from Excel's on-disk file.
+      snapshot = new Promise<File>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(new File([reader.result as ArrayBuffer], file.name,
+          { type: file.type, lastModified: file.lastModified }));
+        reader.onerror = reader.onabort = () => reject(new Error(`無法讀取「${file.name}」。請確認檔案可讀取後，重新選取並預覽。`));
+        reader.readAsArrayBuffer(file);
+      });
+      uploadSnapshots.set(file, snapshot);
+      void snapshot.catch(() => uploadSnapshots.delete(file));
+    }
+    snapshots.push(await snapshot);
+  }
+  form.delete('files');
+  for (const file of snapshots) form.append('files', file);
+}
+
 const pause = async (run: Run, message: string) => {
   update(run, { paused: true, error: message });
   await new Promise<void>(resolve => { run.wake = resolve; if (run.invalidated) resolve(); });
@@ -65,13 +95,17 @@ export const invalidateWireJob = (owner: string): void => {
 };
 
 /** Each request is short. Query retries never submit another calculation/save. */
-export async function runWireJob<T>(system: 'tov640' | 'tov1050' | 'unified', operation: WireOperation,
+export async function runWireJob<T>(system: 'tov640' | 'tov1050' | 'unified' | 'monthly', operation: WireOperation,
   form: FormData, owner = `wire-${crypto.randomUUID()}`): Promise<T> {
   if (runs.has(owner)) throw new Error('此分頁已有工作，請等候完成或取消。');
   const run: Run = { owner, invalidated: false, state: { job: null, operation, submitting: true, paused: false, error: null } };
   runs.set(owner, run); emit();
   form.set('system', system); form.set('operation', operation); form.set('client_session_id', owner);
   try {
+    if (system === 'monthly') {
+      await snapshotWireFiles(form);
+      if (run.invalidated) throw cancelled();
+    }
     let response;
     try {
       response = await apiClient.post<WireJob>(base, form, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 30_000 });

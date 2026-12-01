@@ -127,34 +127,62 @@ def test_required_drl_missing_direction_stops_before_detector(monkeypatch):
     assert "Failed to load sheet 'DRL DT'" in response.json()["detail"]
 
 
-def test_measurement_coverage_rejects_partial_track_and_class_gaps():
-    import pandas as pd
-    manager=TOV1050MetadataManager(CONFIG / "DRL metadata.xlsx")
-    assert manager.require_measurement_coverage(pd.Series([42000.0]),"DRL","PL","UT")["track_intervals"]["uncovered_rows"]==0
-    with pytest.raises(MetadataCapabilityError,match="2/3 uncovered rows"):
-        manager.require_measurement_coverage(pd.Series([42000.0,44500.0,45389.0]),"DRL","PL","UT")
-    with pytest.raises(MetadataCapabilityError,match="class_intervals sheet=Exception Boundarys"):
-        manager.require_measurement_coverage(pd.Series([47000.0]),"DRL","PL","UT")
+@pytest.fixture
+def drl_route_manager(tmp_path):
+    from openpyxl import Workbook
+
+    workbook = Workbook()
+    boundaries = workbook.active
+    boundaries.title = 'Exception Boundarys'
+    boundaries.append(['Line', 'Class', 'UT Track FromM', 'UT Track ToM', 'PL Track FromM', 'PL Track ToM'])
+    boundaries.append(['DRL', 'Open', 41000, 45000, 41000, 41999])
+    boundaries.append(['DRL', 'Tunnel', 46000, 47000, 42000, 45000])
+    header = ['Landmark FromM', 'Landmark ToM', 'Landmark', 'Overlap FromM', 'Overlap ToM',
+              'Overlap', 'Tension Length', 'Track Type', 'Track Type FromM', 'Track Type ToM', 'Interval Closed']
+    mainline = workbook.create_sheet('DRL UT')
+    mainline.append(header)
+    mainline.append([41000, 45000, 'Mainline landmark', 41000, 45000, 'N', '482', 'Tangent', 41000, 45000, 'both'])
+    passing_loop = workbook.create_sheet('DRL PL')
+    passing_loop.append(header)
+    passing_loop.append([42000, 44000, 'PL landmark', 41900, 42100, 'N', '481', 'Curve', 42000, 42500, 'both'])
+    passing_loop.append([None, None, None, None, None, None, None, 'Curve', 42501, 44000, None])
+    path = tmp_path / 'DRL metadata.xlsx'
+    workbook.save(path)
+    return TOV1050MetadataManager(path)
 
 
-def test_confirmed_drl_pl_ut_fixture_gap_stops_before_detector(monkeypatch):
+def test_drl_passing_loop_switches_all_sources_at_its_outer_limits(drl_route_manager):
     import pandas as pd
-    from fastapi import FastAPI
-    from fastapi.testclient import TestClient
-    from app.api.endpoints import analysis
-    monkeypatch.setattr(analysis,"CONFIG_DIR",CONFIG)
-    def forbidden(*args,**kwargs):
-        raise AssertionError("Detector must not run outside required metadata intervals")
-    monkeypatch.setattr(analysis.ExceptionDetector,"analyze",forbidden)
-    previous=pd.DataFrame({"Chainage":[123.0]})
-    monkeypatch.setattr(analysis,"LAST_RAW_DF",previous)
-    app=FastAPI()
-    app.include_router(analysis.router)
-    sample=CONFIG.parent / "00 Reference Document/Raw data/DRL/20260817_022959_olpar.csv"
-    response=TestClient(app).post("/analyze",json=dict(file_path=str(sample),line="DRL",track="UT",section="PL",session="PL",date_str="20260817"))
-    assert response.status_code==400
-    detail=response.json()["detail"]
-    assert "DRL metadata.xlsx/DRL/PL/UT" in detail
-    assert "track_intervals sheet=DRL PL: 52/52 uncovered rows" in detail
-    assert "Chainage_m=" in detail
-    assert analysis.LAST_RAW_DF is previous
+    from app.core.analyzers import ExceptionDetector
+    from app.core.chainage_reduction import annotate_raw_samples
+
+    manager = drl_route_manager
+    detector = ExceptionDetector(manager)
+    points = pd.DataFrame({'Chainage': [41999.8, 42000, 43000, 44000, 44000.2]})
+    coverage = manager.require_measurement_coverage(points.Chainage, 'DRL', 'PL', 'UT')
+    assert all(entry['uncovered_rows'] == 0 for entry in coverage.values())
+    detector._map_class_info(points, 'DRL', 'UT', 'PL')
+    detector._map_track_info(points, 'DRL', 'PL', 'UT')
+    assert points['Class'].tolist() == ['Open', 'Tunnel', 'Tunnel', 'Tunnel', 'Open']
+    assert points['Track Type'].tolist() == ['Tangent', 'Curve', 'Curve', 'Curve', 'Tangent']
+    assert points['Tension Length'].fillna('').tolist() == ['482', '481', '', '', '482']
+    assert points['Landmark'].tolist() == ['Mainline landmark', 'PL landmark', 'PL landmark', 'PL landmark', 'Mainline landmark']
+    assert points['metadata_segment_id'].tolist() == [0, 1, 1, 1, 2]
+    assert annotate_raw_samples(points.drop(columns=['Tension Length', 'Overlap', 'Landmark']))['segment_id'].tolist() == [0, 1, 1, 1, 2]
+    assert [manager.enrichment_evidence(pos, 'DRL', 'PL', 'UT')['source_sheet'] for pos in points.Chainage] == [
+        'DRL UT', 'DRL PL', 'DRL PL', 'DRL PL', 'DRL UT',
+    ]
+    boundaries = manager.get_boundaries_for_plot('DRL', 'UT', 'PL')
+    assert boundaries.loc[boundaries.FromM.lt(46000)].values.tolist() == [
+        ['Open', 41000, 42000], ['Tunnel', 42000, 44000], ['Open', 44000, 45000],
+    ]
+
+
+def test_drl_passing_loop_reports_internal_gaps_and_outside_mainline_gaps(drl_route_manager):
+    import pandas as pd
+
+    manager = drl_route_manager
+    with pytest.raises(MetadataCapabilityError, match=r'track_intervals sheet=DRL PL: 1/1.*42500\.2'):
+        manager.require_measurement_coverage(pd.Series([42500.2]), 'DRL', 'PL', 'UT')
+    with pytest.raises(MetadataCapabilityError, match=r'track_intervals_mainline sheet=DRL UT: 1/1.*47000\.0'):
+        manager.require_measurement_coverage(pd.Series([47000.0]), 'DRL', 'PL', 'UT')

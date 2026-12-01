@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Box,
   CssBaseline,
+  Drawer,
   IconButton,
   ThemeProvider,
   Tooltip,
@@ -21,7 +22,7 @@ import RouteOutlinedIcon from '@mui/icons-material/RouteOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import StorageOutlinedIcon from '@mui/icons-material/StorageOutlined';
 import { createAppTheme } from '../../theme/AppTheme';
-import { API_BASE_URL } from '../../api/client';
+import { BACKEND_HEALTH_URL, BackendReadinessContext } from '../../api/backendReadiness';
 
 export type ViewType = 'generator' | 'compare' | 'version-difference' | 'database' | 'metadata' | 'wear' | 'trend' | 'calculation' | 'about';
 
@@ -29,6 +30,7 @@ interface MainLayoutProps {
   children: React.ReactNode;
   activeView: ViewType;
   onViewChange: (view: ViewType) => void;
+  sidebarReady?: boolean;
 }
 
 const navItems: Array<{ id: ViewType; label: string; fullLabel: string; icon: React.ReactElement }> = [
@@ -43,7 +45,7 @@ const navItems: Array<{ id: ViewType; label: string; fullLabel: string; icon: Re
   { id: 'metadata', label: 'Settings', fullLabel: 'Metadata Editor', icon: <SettingsOutlinedIcon /> },
 ];
 
-const MainLayout: React.FC<MainLayoutProps> = ({ children, activeView, onViewChange }) => {
+const MainLayout: React.FC<MainLayoutProps> = ({ children, activeView, onViewChange, sidebarReady = true }) => {
   const [navOpen, setNavOpen] = useState(false);
   const [serverReady, setServerReady] = useState<boolean | null>(null);
   const isCompact = useMediaQuery('(max-width:599.95px)');
@@ -62,13 +64,13 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, activeView, onViewCha
       activeController = controller;
       const timeoutId = window.setTimeout(() => controller.abort(), requestTimeoutMs);
       try {
-        const response = await fetch(`${API_BASE_URL}/health`, { signal: controller.signal });
+        const response = await fetch(BACKEND_HEALTH_URL, { signal: controller.signal });
         if (!stopped && response.ok) {
           setServerReady(true);
           return;
         }
       } catch {
-        // Keep showing Connecting while the packaged backend is still booting.
+        // Views continue waiting while the packaged backend is booting.
       } finally {
         window.clearTimeout(timeoutId);
       }
@@ -96,25 +98,20 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, activeView, onViewCha
     if (isCompact) setNavOpen(false);
   };
 
-  const statusLabel = serverReady === null ? 'Connecting' : serverReady ? 'Ready' : 'Offline';
-  const statusColor = serverReady === null ? '#d69e2e' : serverReady ? '#2f9e72' : '#d14343';
-
   const navigation = (
     <Box
       component="aside"
       sx={{
-        position: { xs: 'fixed', sm: 'sticky' },
-        inset: { xs: '0 auto 0 0', sm: 'auto' },
+        position: { sm: 'sticky' },
         top: { sm: 0 },
         zIndex: (currentTheme) => currentTheme.zIndex.drawer,
         width: { xs: 236, sm: 116 },
         height: '100dvh',
-        display: { xs: navOpen ? 'flex' : 'none', sm: 'flex' },
+        display: { xs: isCompact ? 'flex' : 'none', sm: 'flex' },
         flexDirection: 'column',
         alignItems: 'center',
         bgcolor: '#ffffff',
         borderRight: '1px solid #e2e7ef',
-        boxShadow: { xs: '4px 0 8px rgba(31, 48, 73, 0.12)', sm: 'none' },
       }}
     >
       <Box sx={{ width: '100%', height: 82, px: { xs: 2, sm: 0 }, display: 'flex', alignItems: 'center', justifyContent: { xs: 'space-between', sm: 'center' }, borderBottom: '1px solid #eef1f5' }}>
@@ -136,23 +133,28 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, activeView, onViewCha
           const isActive = activeView === item.id;
           return (
             <Tooltip key={item.id} title={item.fullLabel} placement="right" enterDelay={500}>
-              <Box
-                component="button"
-                type="button"
-                aria-current={isActive ? 'page' : undefined}
-                onClick={() => handleViewChange(item.id)}
-                sx={{
-                  width: '100%', minHeight: { xs: 52, sm: 57 }, mb: 0.5, px: { xs: 1.5, sm: 0.75 }, display: 'flex', flexDirection: { xs: 'row', sm: 'column' }, alignItems: 'center', justifyContent: { xs: 'flex-start', sm: 'center' }, gap: { xs: 1.5, sm: 0.35 }, border: 0, borderRadius: 1.5,
-                  bgcolor: isActive ? '#eaf1ff' : 'transparent', color: isActive ? 'primary.main' : '#647083', cursor: 'pointer', font: 'inherit', transition: 'background-color 160ms ease-out, color 160ms ease-out',
-                  '& svg': { fontSize: { xs: 22, sm: 21 } },
-                  '&:hover': { bgcolor: isActive ? '#eaf1ff' : '#f3f5f8', color: isActive ? 'primary.main' : '#28364a' },
-                  '&:focus-visible': { outline: '3px solid rgba(43, 99, 201, 0.26)', outlineOffset: 1 },
-                }}
-              >
-                {item.icon}
-                <Typography component="span" sx={{ fontSize: { xs: '0.84rem', sm: '0.68rem' }, lineHeight: 1.15, fontWeight: isActive ? 700 : 600, color: 'inherit', letterSpacing: 0, textAlign: 'center' }}>
-                  {isCompact ? item.fullLabel : item.label}
-                </Typography>
+              <Box component="span" sx={{ display: 'block' }}>
+                <Box
+                  component="button"
+                  type="button"
+                  disabled={item.id !== 'about' && !sidebarReady}
+                  autoFocus={isCompact && isActive}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => handleViewChange(item.id)}
+                  sx={{
+                    width: '100%', minHeight: { xs: 52, sm: 57 }, mb: 0.5, px: { xs: 1.5, sm: 0.75 }, display: 'flex', flexDirection: { xs: 'row', sm: 'column' }, alignItems: 'center', justifyContent: { xs: 'flex-start', sm: 'center' }, gap: { xs: 1.5, sm: 0.35 }, border: 0, borderRadius: 1.5,
+                    bgcolor: isActive ? '#eaf1ff' : 'transparent', color: isActive ? 'primary.main' : '#647083', cursor: 'pointer', font: 'inherit', transition: 'background-color 160ms ease-out, color 160ms ease-out',
+                    '& svg': { fontSize: { xs: 22, sm: 21 } },
+                    '&:hover': { bgcolor: isActive ? '#eaf1ff' : '#f3f5f8', color: isActive ? 'primary.main' : '#28364a' },
+                    '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 1 },
+                    '&:disabled': { cursor: 'default', color: 'text.disabled', bgcolor: 'transparent', pointerEvents: 'none' },
+                  }}
+                >
+                  {item.icon}
+                  <Typography component="span" sx={{ fontSize: { xs: '0.84rem', sm: '0.75rem' }, lineHeight: 1.2, fontWeight: isActive ? 700 : 600, color: 'inherit', letterSpacing: 0, textAlign: 'center' }}>
+                    {isCompact ? item.fullLabel : item.label}
+                  </Typography>
+                </Box>
               </Box>
             </Tooltip>
           );
@@ -165,26 +167,27 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, activeView, onViewCha
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Box sx={{ minHeight: '100dvh', display: { sm: 'grid' }, gridTemplateColumns: { sm: '116px minmax(0, 1fr)' }, bgcolor: 'background.default' }}>
-        {isCompact && navOpen && <Box aria-hidden="true" onClick={() => setNavOpen(false)} sx={{ position: 'fixed', inset: 0, zIndex: (currentTheme) => currentTheme.zIndex.drawer - 1, bgcolor: 'rgba(21, 31, 46, 0.32)' }} />}
-        {navigation}
+        {isCompact ? (
+          <Drawer open={navOpen} onClose={() => setNavOpen(false)} PaperProps={{ id: 'main-navigation-drawer', role: 'dialog', 'aria-modal': true, 'aria-label': 'Main menu' }}>
+            {navigation}
+          </Drawer>
+        ) : navigation}
         <Box sx={{ minWidth: 0, minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
-          <Box component="header" sx={{ height: 82, px: { xs: 1.5, sm: 3 }, display: 'grid', gridTemplateColumns: { xs: '48px minmax(0, 1fr) auto', sm: '1fr auto 1fr' }, alignItems: 'center', bgcolor: '#ffffff', borderBottom: '1px solid #e2e7ef' }}>
-            <IconButton color="inherit" aria-label="open drawer" onClick={() => setNavOpen(true)} sx={{ display: { xs: 'inline-flex', sm: 'none' }, justifySelf: 'start' }}><MenuIcon /></IconButton>
+          <Box component="header" sx={{ height: 82, px: { xs: 1.5, sm: 3 }, display: 'grid', gridTemplateColumns: { xs: '48px minmax(0, 1fr) 48px', sm: '1fr auto 1fr' }, alignItems: 'center', bgcolor: '#ffffff', borderBottom: '1px solid #e2e7ef' }}>
+            <IconButton color="inherit" aria-label="open drawer" aria-expanded={isCompact && navOpen} aria-controls={isCompact && navOpen ? 'main-navigation-drawer' : undefined} onClick={() => setNavOpen(true)} sx={{ display: { xs: 'inline-flex', sm: 'none' }, justifySelf: 'start' }}><MenuIcon /></IconButton>
             <Box sx={{ gridColumn: { sm: 2 }, textAlign: 'center', minWidth: 0 }}>
               <Typography component="div" noWrap sx={{ fontSize: { xs: '0.82rem', sm: '0.93rem' }, fontWeight: 800, color: '#243247', letterSpacing: 0 }}>TOV DATA ANALYZER</Typography>
-              <Typography component="div" noWrap sx={{ mt: 0.25, fontSize: '0.71rem', color: '#7a8596', letterSpacing: 0 }}>File intelligence workspace</Typography>
-            </Box>
-            <Box sx={{ gridColumn: { sm: 3 }, justifySelf: 'end', display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
-              <Box aria-hidden="true" sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: statusColor, boxShadow: `0 0 0 3px ${statusColor}1f` }} />
-              <Typography sx={{ display: { xs: 'none', sm: 'block' }, fontSize: '0.75rem', fontWeight: 700, color: '#667286', letterSpacing: 0 }}>{statusLabel}</Typography>
+              <Typography component="div" noWrap sx={{ mt: 0.25, fontSize: '0.75rem', color: 'text.secondary', letterSpacing: 0 }}>File intelligence workspace</Typography>
             </Box>
           </Box>
           <Box component="main" sx={{ flex: 1, minWidth: 0, px: { xs: 2, sm: 4, lg: 6 }, py: { xs: 3, sm: 5 }, overflowX: 'hidden' }}>
-            <Box sx={{ width: '100%' }}>{children}</Box>
+            <BackendReadinessContext.Provider value={serverReady === null ? 'connecting' : serverReady ? 'ready' : 'offline'}>
+              <Box sx={{ width: '100%' }}>{children}</Box>
+            </BackendReadinessContext.Provider>
           </Box>
           <Box component="footer" sx={{ minHeight: 44, px: 2, py: 1.25, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.75, color: '#667286', bgcolor: '#ffffff', borderTop: '1px solid #e7ebf1' }}>
             <RouteOutlinedIcon sx={{ fontSize: 15, color: 'primary.main' }} />
-            <Typography sx={{ fontSize: '0.72rem', letterSpacing: 0 }}>Secure processing workspace • TOV640 DATAC / TOV1050 CSV • Version 2.0</Typography>
+            <Typography sx={{ fontSize: '0.75rem', letterSpacing: 0 }}>Secure processing workspace • TOV640 DATAC / TOV1050 CSV • Version 2.0</Typography>
           </Box>
         </Box>
       </Box>

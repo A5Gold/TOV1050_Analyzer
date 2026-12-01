@@ -1,0 +1,46 @@
+{
+  "database_path": "C:\\Users\\chusiukd\\AppData\\Roaming\\TOV1050_Analyzer\\data\\analysis.db",
+  "backup_path": "C:\\Users\\chusiukd\\AppData\\Roaming\\TOV1050_Analyzer\\data\\backups\\analysis-before-dav55-eal-combined-20261201-211123.db",
+  "source_sha256": "67b0d1bcab3d96c9687a47273b6c3c9a177356281dcd3b12509044443b9b82dc",
+  "candidate_sha256": "e18dbcb177e15983329cd0ff99294ee114bb0479e3ad288c14c3821387b623b0",
+  "import_counts": {
+    "EAL": 754
+  },
+  "normalization_counts": {
+    "EAL": {
+      "populated_cells": 8890,
+      "candidate_records": 754,
+      "identical_duplicate_cells": 45
+    }
+  },
+  "preview": {
+    "digest": "e18dbcb177e15983329cd0ff99294ee114bb0479e3ad288c14c3821387b623b0",
+    "expected_revision": 2,
+    "conflicts": [],
+    "incoming_months": 754,
+    "ignored_deleted_months": 0,
+    "warnings": []
+  },
+  "apply": {
+    "revision": 3,
+    "duplicate": false,
+    "batch_id": 3
+  },
+  "replay": {
+    "revision": 3,
+    "duplicate": true
+  },
+  "original_effective_months": 31988,
+  "effective_months_after": 32742,
+  "integrity_check": "ok before and after; foreign_key_check empty",
+  "existing_repeated_exceptions": 1391,
+  "metadata_timestamps_changed": false,
+  "exports": {
+    "EAL": {
+      "imported_months": 754,
+      "effective_months": 8342,
+      "file": "wear-database-EAL-r3.xlsx",
+      "sha256": "7830db4dc81cf86ec7ca89783961c79735ec2d1765e0e3336e2d237df817dd32"
+    }
+  }
+}

@@ -12,7 +12,7 @@ colors:
   canvas: "#f6f8fb"
   surface: "#ffffff"
   text-primary: "#263348"
-  text-secondary: "#687589"
+  text-secondary: "#626f82"
   divider: "#e2e7ef"
 typography:
   display:
@@ -101,7 +101,7 @@ The palette is a cool, restrained blue system with green confirmation, amber rev
 - **Canvas** (#f6f8fb): application background.
 - **Surface** (#ffffff): Paper, dialogs, tables, and input surfaces.
 - **Ink** (#263348): primary text and numeric content.
-- **Muted Ink** (#687589): supporting labels and secondary explanation.
+- **Muted Ink** (#626f82): supporting labels and secondary explanation.
 - **Divider** (#e2e7ef): table rules, outlines, and section boundaries.
 
 ### Named Rules

@@ -1,0 +1,48 @@
+{
+  "source": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\ISL metadata.xlsx",
+  "candidate": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\metadata-review-2026-12-01\\isl-ut-overlaps\\ISL metadata.xlsx",
+  "prior": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\metadata-review-2026-12-01\\dav55-tl-bk\\candidates\\ISL metadata.xlsx",
+  "sha256": "8cd50ff4f23416ebd009adeb823471ecc86494ce8ebc3a658ac8f5dd48b05b03",
+  "changed_rows": [
+    {
+      "sheet": "ISL UT",
+      "row": 29,
+      "cells": [
+        {
+          "column": 6,
+          "prior": null,
+          "value": "Y"
+        },
+        {
+          "column": 7,
+          "prior": null,
+          "value": "CR283,CR285"
+        }
+      ]
+    },
+    {
+      "sheet": "ISL UT",
+      "row": 37,
+      "cells": [
+        {
+          "column": 6,
+          "prior": null,
+          "value": "Y"
+        },
+        {
+          "column": 7,
+          "prior": null,
+          "value": "CR287,CR289"
+        }
+      ]
+    }
+  ],
+  "runtime_probe": {
+    "99163": "CR283",
+    "99166.5": "CR283 / CR285, overlap=Y",
+    "99170": "CR285",
+    "99724": "CR287",
+    "99727.5": "CR287 / CR289, overlap=Y",
+    "99731": "CR289"
+  }
+}

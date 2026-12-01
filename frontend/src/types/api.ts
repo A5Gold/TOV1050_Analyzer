@@ -85,6 +85,7 @@ export interface AnalysisResponse {
   boundaries: BoundaryRecord[];
   chart_data: Record<string, (number | null)[]>; // Column-oriented data
   chart_resolution?: {
+    display_mode?: 'tov640_cleaned_raw' | 'cleaned_raw' | 'chainage_median' | 'raw';
     source_points: number;
     returned_points: number;
     bucket_count?: number;

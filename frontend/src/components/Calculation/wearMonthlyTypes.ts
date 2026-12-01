@@ -28,6 +28,31 @@ export interface MonthlyFit {
   last_date?: string;
   [key: string]: unknown;
 }
+export interface MonthlyHistoryFilter {
+  line_groups: string[];
+  track?: string;
+  wire_type?: string;
+  from_year?: number;
+  to_year?: number;
+}
+export interface MonthlyHistoryIdentity extends MonthlyIdentity {
+  statistics_mode: string;
+  geometry_version?: string;
+  model_version?: string;
+}
+export interface MonthlyHistoryPoint {
+  cycle_date: string;
+  source_cycle_date: string | null;
+  date_precision?: 'month' | 'day';
+  avg_wear_min: number;
+  wear_percentage: number | null;
+  replacement_date: string | null;
+}
+export interface MonthlyHistoryResult {
+  revision: number;
+  model_version: string;
+  series: (MonthlyHistoryIdentity & { fit: MonthlyFit; points: MonthlyHistoryPoint[] })[];
+}
 export interface MonthlyThreshold {
   threshold_mm: number;
   status: string;
@@ -70,6 +95,15 @@ export interface MonthlyBatch {
   revision?: number;
   expected_revision?: number;
   preview_digest: string;
+  cycle_date?: string;
+  cycle_month?: string;
+  cycle_date_source?: 'manual' | 'latest_measurement';
+  observed_ranges?: {
+    branch: string; track: string; section: string; from_m: number; to_m: number; source_count: number;
+    statistics_mode?: string;
+    sources?: { filename: string; first_m: number; last_m: number; from_m: number; to_m: number }[];
+    gaps?: { from_m: number; to_m: number; tension_lengths: string[] }[];
+  }[];
   records: MonthlyPoint[];
   missing_inside?: unknown;
   missing_line?: unknown;
@@ -95,18 +129,18 @@ export interface MonthlySync {
 }
 export interface MonthlyRevisionPreview { revision: number; before: MonthlyAnalysis | null; after: MonthlyAnalysis | null }
 export interface MonthlyCatalog { lines: { line: string; ready: boolean; message?: string }[] }
-export type MonthlyPage = 'batch' | 'database' | 'analysis' | 'dashboard' | 'thresholds' | 'annual';
-export const MONTHLY_PAGES: { id: MonthlyPage; label: string }[] = [
-  { id: 'batch', label: '批次計算' }, { id: 'database', label: '月度資料庫' },
-  { id: 'analysis', label: '張力段分析' }, { id: 'dashboard', label: 'Dashboard' },
-  { id: 'thresholds', label: '達標年份' }, { id: 'annual', label: '年度比較' },
-];
 export const LINE_COLORS: Record<string, string> = {
-  KTL: '#00AB4E', TWL: '#ED1D24', TSL: '#007DC5', TKL: '#7D499D',
+  KTL: '#00AB4E', TWL: '#ED1D24', ISL: '#007DC5', TKL: '#7D499D',
   TCL: '#F7943E', AEL: '#00888A', DRL: '#F173AC', EAL: '#53B7E8',
   SIL: '#BAC429', TML: '#923011',
 };
 export const lineColor = (line: string) => LINE_COLORS[line] ?? '#596B80';
+export const HISTORY_START_YEAR: Record<string, number> = {
+  AEL: 2012, TCL: 2012, TWL: 2012, KTL: 2012,
+  EAL: 2017, TML: 2017, ISL: 2019, TKL: 2019, DRL: 2019,
+};
+export const wearSegmentLabel = (row: MonthlyIdentity) =>
+  [row.line_group, row.track, row.tension_length, row.wire_type].filter(Boolean).join(' / ');
 export const monthlyLabel = (row: MonthlyIdentity) => [row.line_group, row.branch, row.track, row.tension_length].filter(Boolean).join(' / ');
 export const numberText = (value: unknown, digits = 3) => typeof value === 'number' && Number.isFinite(value) ? value.toFixed(digits) : 'N/A';
 export const monthlyStatus = (value: unknown) => {
@@ -127,4 +161,8 @@ export const wearPercent = (h: number): number | null => {
   if (!Number.isFinite(h) || h < 0 || h > 13.2) return null;
   const q = h - 6.6;
   return 100 * (6.6 ** 2 * Math.acos(q / 6.6) - q * Math.sqrt(Math.max(0, 6.6 ** 2 - q ** 2))) / 120;
+};
+export const remainingAreaPercent = (h: number): number | null => {
+  const wear = wearPercent(h);
+  return wear === null ? null : Math.max(0, 100 - wear);
 };

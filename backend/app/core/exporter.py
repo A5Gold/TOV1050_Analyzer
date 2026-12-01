@@ -132,7 +132,7 @@ class ExcelExporter:
     ]
 
     @staticmethod
-    def chart_report_columns(frame: pd.DataFrame) -> List[str]:
+    def chart_report_columns(frame: pd.DataFrame, *, include_sample_lineage: bool = True) -> List[str]:
         """Keep legacy column order and append median sample lineage when present."""
         columns = [name for name in ExcelExporter.CATENARY_COLUMNS if name in frame]
         columns.extend(name for name in ('branch', 'source_line', 'source_track')
@@ -146,7 +146,14 @@ class ExcelExporter:
             columns.extend(name for name in frame.columns if name not in columns and (
                 name in lineage or name.endswith(('_source_row', '_sample_counter', '_valid_count'))
             ))
-        return columns
+        if include_sample_lineage:
+            return columns
+
+        omitted = {'sample_count', 'source_row_first', 'source_row_last', 'SampleCount_first', 'SampleCount_last'}
+        omitted.update(f'{kind}{channel}_{field}' for kind in ('height', 'stagger', 'wear') for channel in range(1, 5)
+                       for field in ('source_row', 'sample_counter', 'valid_count'))
+        columns.extend(name for name in frame if name in {'pass_id', 'segment_id', 'group_id'} and name not in columns)
+        return [name for name in columns if name not in omitted]
 
     # Phase 10.10-F: Strict column order per spec 12.3 (matches ExceptionTable frontend)
     REPORT_COLUMNS = [
@@ -209,6 +216,7 @@ class ExcelExporter:
         chart_df: pd.DataFrame = None,
         metadata: Optional[Dict[str, Any]] = None,
         numeric_format: Optional[str] = EXCEPTION_NUMBER_FORMAT,
+        *, include_sample_lineage: bool = True,
     ) -> io.BytesIO:
         """
         Export analysis results to an Excel file.
@@ -284,7 +292,7 @@ class ExcelExporter:
             # Phase 11 Issue 1 (12.3): ChartData uses same column order as
             # Catenary Report (CATENARY_COLUMNS) so all 31 columns are present.
             if chart_df is not None and not chart_df.empty:
-                ordered_cols = ExcelExporter.chart_report_columns(chart_df)
+                ordered_cols = ExcelExporter.chart_report_columns(chart_df, include_sample_lineage=include_sample_lineage)
                 chart_df[ordered_cols].to_excel(
                     writer, sheet_name='ChartData', index=False
                 )

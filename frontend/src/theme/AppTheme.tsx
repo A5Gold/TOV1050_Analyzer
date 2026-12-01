@@ -13,7 +13,7 @@ export const createAppTheme = (mode: 'light' | 'dark' = 'light') => {
       mode,
       primary: { main: '#2b63c9', dark: '#1f4fa6', light: '#eaf1ff', contrastText: '#ffffff' },
       secondary: { main: '#256f62' }, success: { main: '#2f8a67' }, warning: { main: '#b8791b' }, error: { main: '#c74444' },
-      background: { default: '#f6f8fb', paper: '#ffffff' }, text: { primary: '#263348', secondary: '#687589' }, divider: '#e2e7ef',
+      background: { default: '#f6f8fb', paper: '#ffffff' }, text: { primary: '#263348', secondary: '#626f82' }, divider: '#e2e7ef',
     },
     typography: {
       fontFamily: 'Inter, "Noto Sans", "Segoe UI", sans-serif',

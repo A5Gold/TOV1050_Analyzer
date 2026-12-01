@@ -1,0 +1,5062 @@
+{
+  "source": "00 Reference Document\\TOV1050 TL-BK No.xlsx",
+  "source_sha256": "39e3b5db85398541a63c339be59a46d6298221b42b92d8315537ac61c57dfc0b",
+  "base_source_commit": "3efea8e9d8432a113b25935deee32cde36f13be2",
+  "base_source_sha256": "37c067ca01ba2963478ffd11f175217bc4f09af6d849911a1354af96826f45dc",
+  "workbooks": [
+    {
+      "filename": "LAR_AEL metadata.xlsx",
+      "old_sha256": "86cdc9ea9df9781b732f94372ac7e56205ad03e648e9276e79a996719e1cca95",
+      "routes": [
+        {
+          "route": "LAR_AEL UT",
+          "old_atoms": 187,
+          "new_atoms": 191,
+          "new_brackets": 27,
+          "manual_overlap_inherited": [
+            [
+              30760,
+              30855,
+              "Y",
+              "347,349",
+              "neither"
+            ],
+            [
+              38011,
+              38576,
+              "Y",
+              "385,389",
+              "neither"
+            ]
+          ],
+          "new_bounds": [
+            {
+              "tl": "387",
+              "from_m": 37959,
+              "to_m": 38635,
+              "point_count": 27
+            }
+          ],
+          "overlaps": [
+            {
+              "from_m": 37959,
+              "to_m": 37959,
+              "closed": "both",
+              "active_tension_lengths": [
+                "385",
+                "387"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_AEL UT"
+              ]
+            },
+            {
+              "from_m": 37959,
+              "to_m": 38011,
+              "closed": "neither",
+              "active_tension_lengths": [
+                "385",
+                "387"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_AEL UT"
+              ]
+            },
+            {
+              "from_m": 38011,
+              "to_m": 38011,
+              "closed": "both",
+              "active_tension_lengths": [
+                "385",
+                "387"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_AEL UT"
+              ]
+            },
+            {
+              "from_m": 38576,
+              "to_m": 38576,
+              "closed": "both",
+              "active_tension_lengths": [
+                "387",
+                "389"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_AEL UT"
+              ]
+            },
+            {
+              "from_m": 38576,
+              "to_m": 38635,
+              "closed": "neither",
+              "active_tension_lengths": [
+                "387",
+                "389"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_AEL UT"
+              ]
+            },
+            {
+              "from_m": 38635,
+              "to_m": 38635,
+              "closed": "both",
+              "active_tension_lengths": [
+                "387",
+                "389"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_AEL UT"
+              ]
+            }
+          ],
+          "remaining_gaps": [],
+          "outside_catenary": [],
+          "points": [
+            {
+              "bracket": "387-001",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 636,
+              "source_value_km": 37.959,
+              "chainage_m": 37959,
+              "bracket_row": 1424
+            },
+            {
+              "bracket": "387-002",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 637,
+              "source_value_km": 38.06300000000001,
+              "chainage_m": 38063,
+              "bracket_row": 1425
+            },
+            {
+              "bracket": "387-003",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 638,
+              "source_value_km": 38.08900000000001,
+              "chainage_m": 38089,
+              "bracket_row": 1426
+            },
+            {
+              "bracket": "387-004",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 639,
+              "source_value_km": 38.037000000000006,
+              "chainage_m": 38037,
+              "bracket_row": 1427
+            },
+            {
+              "bracket": "387-005",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 640,
+              "source_value_km": 38.06300000000001,
+              "chainage_m": 38063,
+              "bracket_row": 1428
+            },
+            {
+              "bracket": "387-006",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 641,
+              "source_value_km": 38.08900000000001,
+              "chainage_m": 38089,
+              "bracket_row": 1429
+            },
+            {
+              "bracket": "387-007",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 642,
+              "source_value_km": 38.115000000000016,
+              "chainage_m": 38115,
+              "bracket_row": 1430
+            },
+            {
+              "bracket": "387-008",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 643,
+              "source_value_km": 38.14100000000002,
+              "chainage_m": 38141,
+              "bracket_row": 1431
+            },
+            {
+              "bracket": "387-009",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 644,
+              "source_value_km": 38.16700000000002,
+              "chainage_m": 38167,
+              "bracket_row": 1432
+            },
+            {
+              "bracket": "387-010",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 645,
+              "source_value_km": 38.193000000000026,
+              "chainage_m": 38193,
+              "bracket_row": 1433
+            },
+            {
+              "bracket": "387-011",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 646,
+              "source_value_km": 38.21900000000003,
+              "chainage_m": 38219,
+              "bracket_row": 1434
+            },
+            {
+              "bracket": "387-012",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 647,
+              "source_value_km": 38.24500000000003,
+              "chainage_m": 38245,
+              "bracket_row": 1435
+            },
+            {
+              "bracket": "387-013",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 648,
+              "source_value_km": 38.271000000000036,
+              "chainage_m": 38271,
+              "bracket_row": 1436
+            },
+            {
+              "bracket": "387-014",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 649,
+              "source_value_km": 38.29700000000004,
+              "chainage_m": 38297,
+              "bracket_row": 1437
+            },
+            {
+              "bracket": "387-015",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 650,
+              "source_value_km": 38.32300000000004,
+              "chainage_m": 38323,
+              "bracket_row": 1438
+            },
+            {
+              "bracket": "387-016",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 651,
+              "source_value_km": 38.349000000000046,
+              "chainage_m": 38349,
+              "bracket_row": 1439
+            },
+            {
+              "bracket": "387-017",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 652,
+              "source_value_km": 38.37500000000005,
+              "chainage_m": 38375,
+              "bracket_row": 1440
+            },
+            {
+              "bracket": "387-018",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 653,
+              "source_value_km": 38.40100000000005,
+              "chainage_m": 38401,
+              "bracket_row": 1441
+            },
+            {
+              "bracket": "387-019",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 654,
+              "source_value_km": 38.427000000000056,
+              "chainage_m": 38427,
+              "bracket_row": 1442
+            },
+            {
+              "bracket": "387-020",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 655,
+              "source_value_km": 38.45300000000006,
+              "chainage_m": 38453,
+              "bracket_row": 1443
+            },
+            {
+              "bracket": "387-021",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 656,
+              "source_value_km": 38.47900000000006,
+              "chainage_m": 38479,
+              "bracket_row": 1444
+            },
+            {
+              "bracket": "387-022",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 657,
+              "source_value_km": 38.50500000000007,
+              "chainage_m": 38505,
+              "bracket_row": 1445
+            },
+            {
+              "bracket": "387-023",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 658,
+              "source_value_km": 38.53100000000007,
+              "chainage_m": 38531,
+              "bracket_row": 1446
+            },
+            {
+              "bracket": "387-024",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 659,
+              "source_value_km": 38.55700000000007,
+              "chainage_m": 38557,
+              "bracket_row": 1447
+            },
+            {
+              "bracket": "387-025",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 660,
+              "source_value_km": 38.58300000000008,
+              "chainage_m": 38583,
+              "bracket_row": 1448
+            },
+            {
+              "bracket": "387-026",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 661,
+              "source_value_km": 38.60900000000008,
+              "chainage_m": 38609,
+              "bracket_row": 1449
+            },
+            {
+              "bracket": "387-027",
+              "tension_length": "387",
+              "source_sheet": "AEL UT",
+              "source_row": 662,
+              "source_value_km": 38.63500000000008,
+              "chainage_m": 38635,
+              "bracket_row": 1450
+            }
+          ]
+        },
+        {
+          "route": "LAR_AEL DT",
+          "old_atoms": 195,
+          "new_atoms": 199,
+          "new_brackets": 15,
+          "manual_overlap_inherited": [
+            [
+              38342,
+              38579,
+              "Y",
+              "386,390",
+              "neither"
+            ],
+            [
+              44990,
+              45025,
+              "Y",
+              "412,416",
+              "neither"
+            ]
+          ],
+          "new_bounds": [
+            {
+              "tl": "388",
+              "from_m": 38290,
+              "to_m": 38654,
+              "point_count": 15
+            }
+          ],
+          "overlaps": [
+            {
+              "from_m": 38290,
+              "to_m": 38290,
+              "closed": "both",
+              "active_tension_lengths": [
+                "386",
+                "388"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_AEL DT"
+              ]
+            },
+            {
+              "from_m": 38290,
+              "to_m": 38342,
+              "closed": "neither",
+              "active_tension_lengths": [
+                "386",
+                "388"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_AEL DT"
+              ]
+            },
+            {
+              "from_m": 38342,
+              "to_m": 38342,
+              "closed": "both",
+              "active_tension_lengths": [
+                "386",
+                "388"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_AEL DT"
+              ]
+            },
+            {
+              "from_m": 38579,
+              "to_m": 38579,
+              "closed": "both",
+              "active_tension_lengths": [
+                "388",
+                "390"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_AEL DT"
+              ]
+            },
+            {
+              "from_m": 38579,
+              "to_m": 38654,
+              "closed": "neither",
+              "active_tension_lengths": [
+                "388",
+                "390"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_AEL DT"
+              ]
+            },
+            {
+              "from_m": 38654,
+              "to_m": 38654,
+              "closed": "both",
+              "active_tension_lengths": [
+                "388",
+                "390"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_AEL DT"
+              ]
+            }
+          ],
+          "remaining_gaps": [],
+          "outside_catenary": [],
+          "points": [
+            {
+              "bracket": "388-001",
+              "tension_length": "388",
+              "source_sheet": "AEL DT",
+              "source_row": 668,
+              "source_value_km": 38.29,
+              "chainage_m": 38290,
+              "bracket_row": 1451
+            },
+            {
+              "bracket": "388-002",
+              "tension_length": "388",
+              "source_sheet": "AEL DT",
+              "source_row": 669,
+              "source_value_km": 38.316,
+              "chainage_m": 38316,
+              "bracket_row": 1452
+            },
+            {
+              "bracket": "388-003",
+              "tension_length": "388",
+              "source_sheet": "AEL DT",
+              "source_row": 670,
+              "source_value_km": 38.342000000000006,
+              "chainage_m": 38342,
+              "bracket_row": 1453
+            },
+            {
+              "bracket": "388-004",
+              "tension_length": "388",
+              "source_sheet": "AEL DT",
+              "source_row": 671,
+              "source_value_km": 38.36800000000001,
+              "chainage_m": 38368,
+              "bracket_row": 1454
+            },
+            {
+              "bracket": "388-005",
+              "tension_length": "388",
+              "source_sheet": "AEL DT",
+              "source_row": 672,
+              "source_value_km": 38.39400000000001,
+              "chainage_m": 38394,
+              "bracket_row": 1455
+            },
+            {
+              "bracket": "388-006",
+              "tension_length": "388",
+              "source_sheet": "AEL DT",
+              "source_row": 673,
+              "source_value_km": 38.420000000000016,
+              "chainage_m": 38420,
+              "bracket_row": 1456
+            },
+            {
+              "bracket": "388-007",
+              "tension_length": "388",
+              "source_sheet": "AEL DT",
+              "source_row": 674,
+              "source_value_km": 38.44600000000002,
+              "chainage_m": 38446,
+              "bracket_row": 1457
+            },
+            {
+              "bracket": "388-008",
+              "tension_length": "388",
+              "source_sheet": "AEL DT",
+              "source_row": 675,
+              "source_value_km": 38.47200000000002,
+              "chainage_m": 38472,
+              "bracket_row": 1458
+            },
+            {
+              "bracket": "388-009",
+              "tension_length": "388",
+              "source_sheet": "AEL DT",
+              "source_row": 676,
+              "source_value_km": 38.498000000000026,
+              "chainage_m": 38498,
+              "bracket_row": 1459
+            },
+            {
+              "bracket": "388-010",
+              "tension_length": "388",
+              "source_sheet": "AEL DT",
+              "source_row": 677,
+              "source_value_km": 38.52400000000003,
+              "chainage_m": 38524,
+              "bracket_row": 1460
+            },
+            {
+              "bracket": "388-011",
+              "tension_length": "388",
+              "source_sheet": "AEL DT",
+              "source_row": 678,
+              "source_value_km": 38.55000000000003,
+              "chainage_m": 38550,
+              "bracket_row": 1461
+            },
+            {
+              "bracket": "388-012",
+              "tension_length": "388",
+              "source_sheet": "AEL DT",
+              "source_row": 679,
+              "source_value_km": 38.576000000000036,
+              "chainage_m": 38576,
+              "bracket_row": 1462
+            },
+            {
+              "bracket": "388-013",
+              "tension_length": "388",
+              "source_sheet": "AEL DT",
+              "source_row": 680,
+              "source_value_km": 38.60200000000004,
+              "chainage_m": 38602,
+              "bracket_row": 1463
+            },
+            {
+              "bracket": "388-014",
+              "tension_length": "388",
+              "source_sheet": "AEL DT",
+              "source_row": 681,
+              "source_value_km": 38.62800000000004,
+              "chainage_m": 38628,
+              "bracket_row": 1464
+            },
+            {
+              "bracket": "388-015",
+              "tension_length": "388",
+              "source_sheet": "AEL DT",
+              "source_row": 682,
+              "source_value_km": 38.654000000000046,
+              "chainage_m": 38654,
+              "bracket_row": 1465
+            }
+          ]
+        }
+      ],
+      "candidate": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\metadata-review-2026-12-01\\dav55-tl-bk\\candidates\\LAR_AEL metadata.xlsx",
+      "new_sha256": "e2d8fa6cefff56f433ffbb7d5887d1337511cd22ae4546a893a3893a856e06a5",
+      "parts_changed": [
+        "xl/worksheets/sheet10.xml",
+        "xl/worksheets/sheet3.xml",
+        "xl/worksheets/sheet12.xml",
+        "xl/worksheets/sheet11.xml",
+        "xl/worksheets/sheet4.xml"
+      ],
+      "destination": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\LAR_AEL metadata.xlsx",
+      "backup": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\backups\\2026-12-01-dav55-tl-bk-azx3b7jb\\LAR_AEL metadata.xlsx",
+      "runtime_preflight": {
+        "LAR_AEL UT": {
+          "boundaries": 6,
+          "track_intervals": 77,
+          "thresholds": 28,
+          "tl_atoms": 191,
+          "landmarks": 0
+        },
+        "LAR_AEL DT": {
+          "boundaries": 6,
+          "track_intervals": 81,
+          "thresholds": 28,
+          "tl_atoms": 199,
+          "landmarks": 0
+        }
+      }
+    },
+    {
+      "filename": "LAR_TCL metadata.xlsx",
+      "old_sha256": "f1887a52e8b45fedf9c85d9d0b3b0c251655a44b50f2cfa482a5d02fefa5ba0f",
+      "routes": [
+        {
+          "route": "LAR_TCL UT",
+          "old_atoms": 163,
+          "new_atoms": 167,
+          "new_brackets": 27,
+          "manual_overlap_inherited": [],
+          "new_bounds": [
+            {
+              "tl": "387",
+              "from_m": 37959,
+              "to_m": 38635,
+              "point_count": 27
+            }
+          ],
+          "overlaps": [
+            {
+              "from_m": 37959,
+              "to_m": 37959,
+              "closed": "both",
+              "active_tension_lengths": [
+                "385",
+                "387"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_TCL UT"
+              ]
+            },
+            {
+              "from_m": 37959,
+              "to_m": 38011,
+              "closed": "neither",
+              "active_tension_lengths": [
+                "385",
+                "387"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_TCL UT"
+              ]
+            },
+            {
+              "from_m": 38011,
+              "to_m": 38011,
+              "closed": "both",
+              "active_tension_lengths": [
+                "385",
+                "387"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_TCL UT"
+              ]
+            },
+            {
+              "from_m": 38576,
+              "to_m": 38576,
+              "closed": "both",
+              "active_tension_lengths": [
+                "387",
+                "389"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_TCL UT"
+              ]
+            },
+            {
+              "from_m": 38576,
+              "to_m": 38635,
+              "closed": "neither",
+              "active_tension_lengths": [
+                "387",
+                "389"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_TCL UT"
+              ]
+            },
+            {
+              "from_m": 38635,
+              "to_m": 38635,
+              "closed": "both",
+              "active_tension_lengths": [
+                "387",
+                "389"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_TCL UT"
+              ]
+            }
+          ],
+          "remaining_gaps": [],
+          "outside_catenary": [],
+          "points": [
+            {
+              "bracket": "387-001",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 617,
+              "source_value_km": 37.959,
+              "chainage_m": 37959,
+              "bracket_row": 1244
+            },
+            {
+              "bracket": "387-002",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 618,
+              "source_value_km": 38.06300000000001,
+              "chainage_m": 38063,
+              "bracket_row": 1245
+            },
+            {
+              "bracket": "387-003",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 619,
+              "source_value_km": 38.08900000000001,
+              "chainage_m": 38089,
+              "bracket_row": 1246
+            },
+            {
+              "bracket": "387-004",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 620,
+              "source_value_km": 38.037000000000006,
+              "chainage_m": 38037,
+              "bracket_row": 1247
+            },
+            {
+              "bracket": "387-005",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 621,
+              "source_value_km": 38.06300000000001,
+              "chainage_m": 38063,
+              "bracket_row": 1248
+            },
+            {
+              "bracket": "387-006",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 622,
+              "source_value_km": 38.08900000000001,
+              "chainage_m": 38089,
+              "bracket_row": 1249
+            },
+            {
+              "bracket": "387-007",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 623,
+              "source_value_km": 38.115000000000016,
+              "chainage_m": 38115,
+              "bracket_row": 1250
+            },
+            {
+              "bracket": "387-008",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 624,
+              "source_value_km": 38.14100000000002,
+              "chainage_m": 38141,
+              "bracket_row": 1251
+            },
+            {
+              "bracket": "387-009",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 625,
+              "source_value_km": 38.16700000000002,
+              "chainage_m": 38167,
+              "bracket_row": 1252
+            },
+            {
+              "bracket": "387-010",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 626,
+              "source_value_km": 38.193000000000026,
+              "chainage_m": 38193,
+              "bracket_row": 1253
+            },
+            {
+              "bracket": "387-011",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 627,
+              "source_value_km": 38.21900000000003,
+              "chainage_m": 38219,
+              "bracket_row": 1254
+            },
+            {
+              "bracket": "387-012",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 628,
+              "source_value_km": 38.24500000000003,
+              "chainage_m": 38245,
+              "bracket_row": 1255
+            },
+            {
+              "bracket": "387-013",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 629,
+              "source_value_km": 38.271000000000036,
+              "chainage_m": 38271,
+              "bracket_row": 1256
+            },
+            {
+              "bracket": "387-014",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 630,
+              "source_value_km": 38.29700000000004,
+              "chainage_m": 38297,
+              "bracket_row": 1257
+            },
+            {
+              "bracket": "387-015",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 631,
+              "source_value_km": 38.32300000000004,
+              "chainage_m": 38323,
+              "bracket_row": 1258
+            },
+            {
+              "bracket": "387-016",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 632,
+              "source_value_km": 38.349000000000046,
+              "chainage_m": 38349,
+              "bracket_row": 1259
+            },
+            {
+              "bracket": "387-017",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 633,
+              "source_value_km": 38.37500000000005,
+              "chainage_m": 38375,
+              "bracket_row": 1260
+            },
+            {
+              "bracket": "387-018",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 634,
+              "source_value_km": 38.40100000000005,
+              "chainage_m": 38401,
+              "bracket_row": 1261
+            },
+            {
+              "bracket": "387-019",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 635,
+              "source_value_km": 38.427000000000056,
+              "chainage_m": 38427,
+              "bracket_row": 1262
+            },
+            {
+              "bracket": "387-020",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 636,
+              "source_value_km": 38.45300000000006,
+              "chainage_m": 38453,
+              "bracket_row": 1263
+            },
+            {
+              "bracket": "387-021",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 637,
+              "source_value_km": 38.47900000000006,
+              "chainage_m": 38479,
+              "bracket_row": 1264
+            },
+            {
+              "bracket": "387-022",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 638,
+              "source_value_km": 38.50500000000007,
+              "chainage_m": 38505,
+              "bracket_row": 1265
+            },
+            {
+              "bracket": "387-023",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 639,
+              "source_value_km": 38.53100000000007,
+              "chainage_m": 38531,
+              "bracket_row": 1266
+            },
+            {
+              "bracket": "387-024",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 640,
+              "source_value_km": 38.55700000000007,
+              "chainage_m": 38557,
+              "bracket_row": 1267
+            },
+            {
+              "bracket": "387-025",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 641,
+              "source_value_km": 38.58300000000008,
+              "chainage_m": 38583,
+              "bracket_row": 1268
+            },
+            {
+              "bracket": "387-026",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 642,
+              "source_value_km": 38.60900000000008,
+              "chainage_m": 38609,
+              "bracket_row": 1269
+            },
+            {
+              "bracket": "387-027",
+              "tension_length": "387",
+              "source_sheet": "TCL UT",
+              "source_row": 643,
+              "source_value_km": 38.63500000000008,
+              "chainage_m": 38635,
+              "bracket_row": 1270
+            }
+          ]
+        },
+        {
+          "route": "LAR_TCL DT",
+          "old_atoms": 167,
+          "new_atoms": 171,
+          "new_brackets": 15,
+          "manual_overlap_inherited": [],
+          "new_bounds": [
+            {
+              "tl": "388",
+              "from_m": 38290,
+              "to_m": 38654,
+              "point_count": 15
+            }
+          ],
+          "overlaps": [
+            {
+              "from_m": 38290,
+              "to_m": 38290,
+              "closed": "both",
+              "active_tension_lengths": [
+                "386",
+                "388"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_TCL DT"
+              ]
+            },
+            {
+              "from_m": 38290,
+              "to_m": 38342,
+              "closed": "neither",
+              "active_tension_lengths": [
+                "386",
+                "388"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_TCL DT"
+              ]
+            },
+            {
+              "from_m": 38342,
+              "to_m": 38342,
+              "closed": "both",
+              "active_tension_lengths": [
+                "386",
+                "388"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_TCL DT"
+              ]
+            },
+            {
+              "from_m": 38579,
+              "to_m": 38579,
+              "closed": "both",
+              "active_tension_lengths": [
+                "388",
+                "390"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_TCL DT"
+              ]
+            },
+            {
+              "from_m": 38579,
+              "to_m": 38654,
+              "closed": "neither",
+              "active_tension_lengths": [
+                "388",
+                "390"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_TCL DT"
+              ]
+            },
+            {
+              "from_m": 38654,
+              "to_m": 38654,
+              "closed": "both",
+              "active_tension_lengths": [
+                "388",
+                "390"
+              ],
+              "state": "overlap",
+              "sources": [
+                "LAR_TCL DT"
+              ]
+            }
+          ],
+          "remaining_gaps": [],
+          "outside_catenary": [],
+          "points": [
+            {
+              "bracket": "388-001",
+              "tension_length": "388",
+              "source_sheet": "TCL DT",
+              "source_row": 623,
+              "source_value_km": 38.29,
+              "chainage_m": 38290,
+              "bracket_row": 1249
+            },
+            {
+              "bracket": "388-002",
+              "tension_length": "388",
+              "source_sheet": "TCL DT",
+              "source_row": 624,
+              "source_value_km": 38.316,
+              "chainage_m": 38316,
+              "bracket_row": 1250
+            },
+            {
+              "bracket": "388-003",
+              "tension_length": "388",
+              "source_sheet": "TCL DT",
+              "source_row": 625,
+              "source_value_km": 38.342000000000006,
+              "chainage_m": 38342,
+              "bracket_row": 1251
+            },
+            {
+              "bracket": "388-004",
+              "tension_length": "388",
+              "source_sheet": "TCL DT",
+              "source_row": 626,
+              "source_value_km": 38.36800000000001,
+              "chainage_m": 38368,
+              "bracket_row": 1252
+            },
+            {
+              "bracket": "388-005",
+              "tension_length": "388",
+              "source_sheet": "TCL DT",
+              "source_row": 627,
+              "source_value_km": 38.39400000000001,
+              "chainage_m": 38394,
+              "bracket_row": 1253
+            },
+            {
+              "bracket": "388-006",
+              "tension_length": "388",
+              "source_sheet": "TCL DT",
+              "source_row": 628,
+              "source_value_km": 38.420000000000016,
+              "chainage_m": 38420,
+              "bracket_row": 1254
+            },
+            {
+              "bracket": "388-007",
+              "tension_length": "388",
+              "source_sheet": "TCL DT",
+              "source_row": 629,
+              "source_value_km": 38.44600000000002,
+              "chainage_m": 38446,
+              "bracket_row": 1255
+            },
+            {
+              "bracket": "388-008",
+              "tension_length": "388",
+              "source_sheet": "TCL DT",
+              "source_row": 630,
+              "source_value_km": 38.47200000000002,
+              "chainage_m": 38472,
+              "bracket_row": 1256
+            },
+            {
+              "bracket": "388-009",
+              "tension_length": "388",
+              "source_sheet": "TCL DT",
+              "source_row": 631,
+              "source_value_km": 38.498000000000026,
+              "chainage_m": 38498,
+              "bracket_row": 1257
+            },
+            {
+              "bracket": "388-010",
+              "tension_length": "388",
+              "source_sheet": "TCL DT",
+              "source_row": 632,
+              "source_value_km": 38.52400000000003,
+              "chainage_m": 38524,
+              "bracket_row": 1258
+            },
+            {
+              "bracket": "388-011",
+              "tension_length": "388",
+              "source_sheet": "TCL DT",
+              "source_row": 633,
+              "source_value_km": 38.55000000000003,
+              "chainage_m": 38550,
+              "bracket_row": 1259
+            },
+            {
+              "bracket": "388-012",
+              "tension_length": "388",
+              "source_sheet": "TCL DT",
+              "source_row": 634,
+              "source_value_km": 38.576000000000036,
+              "chainage_m": 38576,
+              "bracket_row": 1260
+            },
+            {
+              "bracket": "388-013",
+              "tension_length": "388",
+              "source_sheet": "TCL DT",
+              "source_row": 635,
+              "source_value_km": 38.60200000000004,
+              "chainage_m": 38602,
+              "bracket_row": 1261
+            },
+            {
+              "bracket": "388-014",
+              "tension_length": "388",
+              "source_sheet": "TCL DT",
+              "source_row": 636,
+              "source_value_km": 38.62800000000004,
+              "chainage_m": 38628,
+              "bracket_row": 1262
+            },
+            {
+              "bracket": "388-015",
+              "tension_length": "388",
+              "source_sheet": "TCL DT",
+              "source_row": 637,
+              "source_value_km": 38.654000000000046,
+              "chainage_m": 38654,
+              "bracket_row": 1263
+            }
+          ]
+        }
+      ],
+      "candidate": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\metadata-review-2026-12-01\\dav55-tl-bk\\candidates\\LAR_TCL metadata.xlsx",
+      "new_sha256": "c93bb81a5abfc32b8a5162e45badebb1856aa75cf1eb33ccac8e03fc0aecffd7",
+      "parts_changed": [
+        "xl/worksheets/sheet10.xml",
+        "xl/worksheets/sheet3.xml",
+        "xl/worksheets/sheet12.xml",
+        "xl/worksheets/sheet11.xml",
+        "xl/worksheets/sheet4.xml"
+      ],
+      "destination": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\LAR_TCL metadata.xlsx",
+      "backup": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\backups\\2026-12-01-dav55-tl-bk-azx3b7jb\\LAR_TCL metadata.xlsx",
+      "runtime_preflight": {
+        "LAR_TCL UT": {
+          "boundaries": 6,
+          "track_intervals": 77,
+          "thresholds": 28,
+          "tl_atoms": 167,
+          "landmarks": 0
+        },
+        "LAR_TCL DT": {
+          "boundaries": 6,
+          "track_intervals": 81,
+          "thresholds": 28,
+          "tl_atoms": 171,
+          "landmarks": 0
+        }
+      }
+    },
+    {
+      "filename": "ISL metadata.xlsx",
+      "old_sha256": "6c8e66b7096ad606cd0bc1016f9c7a8223885d35c908a3d4b916cdbfab4107c1",
+      "routes": [
+        {
+          "route": "ISL UT",
+          "old_atoms": 73,
+          "new_atoms": 109,
+          "new_brackets": 379,
+          "manual_overlap_inherited": [],
+          "new_bounds": [
+            {
+              "tl": "CR271",
+              "from_m": 97262,
+              "to_m": 97458,
+              "point_count": 29
+            },
+            {
+              "tl": "CR273",
+              "from_m": 97451,
+              "to_m": 97987,
+              "point_count": 78
+            },
+            {
+              "tl": "CR275",
+              "from_m": 97882,
+              "to_m": 98115,
+              "point_count": 34
+            },
+            {
+              "tl": "CR277",
+              "from_m": 98111,
+              "to_m": 98401,
+              "point_count": 42
+            },
+            {
+              "tl": "CR279",
+              "from_m": 98400,
+              "to_m": 98697,
+              "point_count": 44
+            },
+            {
+              "tl": "CR281",
+              "from_m": 98694,
+              "to_m": 98932,
+              "point_count": 35
+            },
+            {
+              "tl": "CR283",
+              "from_m": 98925,
+              "to_m": 99163,
+              "point_count": 35
+            },
+            {
+              "tl": "CR285",
+              "from_m": 99170,
+              "to_m": 99504,
+              "point_count": 49
+            },
+            {
+              "tl": "CR287",
+              "from_m": 99500,
+              "to_m": 99724,
+              "point_count": 33
+            }
+          ],
+          "overlaps": [
+            {
+              "from_m": 97451,
+              "to_m": 97451,
+              "closed": "both",
+              "active_tension_lengths": [
+                "CR271",
+                "CR273"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 97451,
+              "to_m": 97458,
+              "closed": "neither",
+              "active_tension_lengths": [
+                "CR271",
+                "CR273"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 97458,
+              "to_m": 97458,
+              "closed": "both",
+              "active_tension_lengths": [
+                "CR271",
+                "CR273"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 97882,
+              "to_m": 97882,
+              "closed": "both",
+              "active_tension_lengths": [
+                "CR273",
+                "CR275"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 97882,
+              "to_m": 97987,
+              "closed": "neither",
+              "active_tension_lengths": [
+                "CR273",
+                "CR275"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 97987,
+              "to_m": 97987,
+              "closed": "both",
+              "active_tension_lengths": [
+                "CR273",
+                "CR275"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 98111,
+              "to_m": 98111,
+              "closed": "both",
+              "active_tension_lengths": [
+                "CR275",
+                "CR277"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 98111,
+              "to_m": 98115,
+              "closed": "neither",
+              "active_tension_lengths": [
+                "CR275",
+                "CR277"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 98115,
+              "to_m": 98115,
+              "closed": "both",
+              "active_tension_lengths": [
+                "CR275",
+                "CR277"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 98400,
+              "to_m": 98400,
+              "closed": "both",
+              "active_tension_lengths": [
+                "CR277",
+                "CR279"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 98400,
+              "to_m": 98401,
+              "closed": "neither",
+              "active_tension_lengths": [
+                "CR277",
+                "CR279"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 98401,
+              "to_m": 98401,
+              "closed": "both",
+              "active_tension_lengths": [
+                "CR277",
+                "CR279"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 98694,
+              "to_m": 98694,
+              "closed": "both",
+              "active_tension_lengths": [
+                "CR279",
+                "CR281"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 98694,
+              "to_m": 98697,
+              "closed": "neither",
+              "active_tension_lengths": [
+                "CR279",
+                "CR281"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 98697,
+              "to_m": 98697,
+              "closed": "both",
+              "active_tension_lengths": [
+                "CR279",
+                "CR281"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 98925,
+              "to_m": 98925,
+              "closed": "both",
+              "active_tension_lengths": [
+                "CR281",
+                "CR283"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 98925,
+              "to_m": 98932,
+              "closed": "neither",
+              "active_tension_lengths": [
+                "CR281",
+                "CR283"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 98932,
+              "to_m": 98932,
+              "closed": "both",
+              "active_tension_lengths": [
+                "CR281",
+                "CR283"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 99500,
+              "to_m": 99500,
+              "closed": "both",
+              "active_tension_lengths": [
+                "CR285",
+                "CR287"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 99500,
+              "to_m": 99504,
+              "closed": "neither",
+              "active_tension_lengths": [
+                "CR285",
+                "CR287"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            },
+            {
+              "from_m": 99504,
+              "to_m": 99504,
+              "closed": "both",
+              "active_tension_lengths": [
+                "CR285",
+                "CR287"
+              ],
+              "state": "overlap",
+              "sources": [
+                "ISL UT"
+              ]
+            }
+          ],
+          "remaining_gaps": [
+            {
+              "from_m": 99163,
+              "to_m": 99170,
+              "closed": "neither",
+              "active_tension_lengths": [],
+              "state": "unknown",
+              "sources": []
+            },
+            {
+              "from_m": 99724,
+              "to_m": 99731,
+              "closed": "neither",
+              "active_tension_lengths": [],
+              "state": "unknown",
+              "sources": []
+            }
+          ],
+          "outside_catenary": [],
+          "points": [
+            {
+              "bracket": "CR271-1",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 2,
+              "source_value_km": 97.262,
+              "chainage_m": 97262,
+              "bracket_row": 680
+            },
+            {
+              "bracket": "CR271-2",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 3,
+              "source_value_km": 97.269,
+              "chainage_m": 97269,
+              "bracket_row": 681
+            },
+            {
+              "bracket": "CR271-3",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 4,
+              "source_value_km": 97.27600000000001,
+              "chainage_m": 97276,
+              "bracket_row": 682
+            },
+            {
+              "bracket": "CR271-4",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 5,
+              "source_value_km": 97.28300000000002,
+              "chainage_m": 97283,
+              "bracket_row": 683
+            },
+            {
+              "bracket": "CR271-5",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 6,
+              "source_value_km": 97.29000000000002,
+              "chainage_m": 97290,
+              "bracket_row": 684
+            },
+            {
+              "bracket": "CR271-6",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 7,
+              "source_value_km": 97.29700000000003,
+              "chainage_m": 97297,
+              "bracket_row": 685
+            },
+            {
+              "bracket": "CR271-7",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 8,
+              "source_value_km": 97.30400000000003,
+              "chainage_m": 97304,
+              "bracket_row": 686
+            },
+            {
+              "bracket": "CR271-8",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 9,
+              "source_value_km": 97.31100000000004,
+              "chainage_m": 97311,
+              "bracket_row": 687
+            },
+            {
+              "bracket": "CR271-9",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 10,
+              "source_value_km": 97.31800000000004,
+              "chainage_m": 97318,
+              "bracket_row": 688
+            },
+            {
+              "bracket": "CR271-10",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 11,
+              "source_value_km": 97.32500000000005,
+              "chainage_m": 97325,
+              "bracket_row": 689
+            },
+            {
+              "bracket": "CR271-11",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 12,
+              "source_value_km": 97.33200000000005,
+              "chainage_m": 97332,
+              "bracket_row": 690
+            },
+            {
+              "bracket": "CR271-12",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 13,
+              "source_value_km": 97.33900000000006,
+              "chainage_m": 97339,
+              "bracket_row": 691
+            },
+            {
+              "bracket": "CR271-13",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 14,
+              "source_value_km": 97.34600000000006,
+              "chainage_m": 97346,
+              "bracket_row": 692
+            },
+            {
+              "bracket": "CR271-14",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 15,
+              "source_value_km": 97.35300000000007,
+              "chainage_m": 97353,
+              "bracket_row": 693
+            },
+            {
+              "bracket": "CR271-15",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 16,
+              "source_value_km": 97.36000000000007,
+              "chainage_m": 97360,
+              "bracket_row": 694
+            },
+            {
+              "bracket": "CR271-16",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 17,
+              "source_value_km": 97.36700000000008,
+              "chainage_m": 97367,
+              "bracket_row": 695
+            },
+            {
+              "bracket": "CR271-17",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 18,
+              "source_value_km": 97.37400000000008,
+              "chainage_m": 97374,
+              "bracket_row": 696
+            },
+            {
+              "bracket": "CR271-18",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 19,
+              "source_value_km": 97.38100000000009,
+              "chainage_m": 97381,
+              "bracket_row": 697
+            },
+            {
+              "bracket": "CR271-19",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 20,
+              "source_value_km": 97.38800000000009,
+              "chainage_m": 97388,
+              "bracket_row": 698
+            },
+            {
+              "bracket": "CR271-20",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 21,
+              "source_value_km": 97.3950000000001,
+              "chainage_m": 97395,
+              "bracket_row": 699
+            },
+            {
+              "bracket": "CR271-21",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 22,
+              "source_value_km": 97.4020000000001,
+              "chainage_m": 97402,
+              "bracket_row": 700
+            },
+            {
+              "bracket": "CR271-22",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 23,
+              "source_value_km": 97.4090000000001,
+              "chainage_m": 97409,
+              "bracket_row": 701
+            },
+            {
+              "bracket": "CR271-23",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 24,
+              "source_value_km": 97.41600000000011,
+              "chainage_m": 97416,
+              "bracket_row": 702
+            },
+            {
+              "bracket": "CR271-24",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 25,
+              "source_value_km": 97.42300000000012,
+              "chainage_m": 97423,
+              "bracket_row": 703
+            },
+            {
+              "bracket": "CR271-25",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 26,
+              "source_value_km": 97.43000000000012,
+              "chainage_m": 97430,
+              "bracket_row": 704
+            },
+            {
+              "bracket": "CR271-26",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 27,
+              "source_value_km": 97.43700000000013,
+              "chainage_m": 97437,
+              "bracket_row": 705
+            },
+            {
+              "bracket": "CR271-27",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 28,
+              "source_value_km": 97.44400000000013,
+              "chainage_m": 97444,
+              "bracket_row": 706
+            },
+            {
+              "bracket": "CR271-28",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 29,
+              "source_value_km": 97.45100000000014,
+              "chainage_m": 97451,
+              "bracket_row": 707
+            },
+            {
+              "bracket": "CR271-29",
+              "tension_length": "CR271",
+              "source_sheet": "ISL UT",
+              "source_row": 30,
+              "source_value_km": 97.458,
+              "chainage_m": 97458,
+              "bracket_row": 708
+            },
+            {
+              "bracket": "CR273-1",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 31,
+              "source_value_km": 97.451,
+              "chainage_m": 97451,
+              "bracket_row": 709
+            },
+            {
+              "bracket": "CR273-2",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 32,
+              "source_value_km": 97.458,
+              "chainage_m": 97458,
+              "bracket_row": 710
+            },
+            {
+              "bracket": "CR273-3",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 33,
+              "source_value_km": 97.465,
+              "chainage_m": 97465,
+              "bracket_row": 711
+            },
+            {
+              "bracket": "CR273-4",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 34,
+              "source_value_km": 97.47200000000001,
+              "chainage_m": 97472,
+              "bracket_row": 712
+            },
+            {
+              "bracket": "CR273-5",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 35,
+              "source_value_km": 97.47900000000001,
+              "chainage_m": 97479,
+              "bracket_row": 713
+            },
+            {
+              "bracket": "CR273-6",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 36,
+              "source_value_km": 97.48600000000002,
+              "chainage_m": 97486,
+              "bracket_row": 714
+            },
+            {
+              "bracket": "CR273-7",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 37,
+              "source_value_km": 97.49300000000002,
+              "chainage_m": 97493,
+              "bracket_row": 715
+            },
+            {
+              "bracket": "CR273-8",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 38,
+              "source_value_km": 97.50000000000003,
+              "chainage_m": 97500,
+              "bracket_row": 716
+            },
+            {
+              "bracket": "CR273-9",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 39,
+              "source_value_km": 97.50700000000003,
+              "chainage_m": 97507,
+              "bracket_row": 717
+            },
+            {
+              "bracket": "CR273-10",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 40,
+              "source_value_km": 97.51400000000004,
+              "chainage_m": 97514,
+              "bracket_row": 718
+            },
+            {
+              "bracket": "CR273-11",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 41,
+              "source_value_km": 97.52100000000004,
+              "chainage_m": 97521,
+              "bracket_row": 719
+            },
+            {
+              "bracket": "CR273-12",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 42,
+              "source_value_km": 97.52800000000005,
+              "chainage_m": 97528,
+              "bracket_row": 720
+            },
+            {
+              "bracket": "CR273-13",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 43,
+              "source_value_km": 97.53500000000005,
+              "chainage_m": 97535,
+              "bracket_row": 721
+            },
+            {
+              "bracket": "CR273-14",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 44,
+              "source_value_km": 97.54200000000006,
+              "chainage_m": 97542,
+              "bracket_row": 722
+            },
+            {
+              "bracket": "CR273-15",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 45,
+              "source_value_km": 97.54900000000006,
+              "chainage_m": 97549,
+              "bracket_row": 723
+            },
+            {
+              "bracket": "CR273-16",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 46,
+              "source_value_km": 97.55600000000007,
+              "chainage_m": 97556,
+              "bracket_row": 724
+            },
+            {
+              "bracket": "CR273-17",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 47,
+              "source_value_km": 97.56300000000007,
+              "chainage_m": 97563,
+              "bracket_row": 725
+            },
+            {
+              "bracket": "CR273-18",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 48,
+              "source_value_km": 97.57000000000008,
+              "chainage_m": 97570,
+              "bracket_row": 726
+            },
+            {
+              "bracket": "CR273-19",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 49,
+              "source_value_km": 97.57700000000008,
+              "chainage_m": 97577,
+              "bracket_row": 727
+            },
+            {
+              "bracket": "CR273-20",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 50,
+              "source_value_km": 97.58400000000009,
+              "chainage_m": 97584,
+              "bracket_row": 728
+            },
+            {
+              "bracket": "CR273-21",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 51,
+              "source_value_km": 97.5910000000001,
+              "chainage_m": 97591,
+              "bracket_row": 729
+            },
+            {
+              "bracket": "CR273-22",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 52,
+              "source_value_km": 97.5980000000001,
+              "chainage_m": 97598,
+              "bracket_row": 730
+            },
+            {
+              "bracket": "CR273-23",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 53,
+              "source_value_km": 97.6050000000001,
+              "chainage_m": 97605,
+              "bracket_row": 731
+            },
+            {
+              "bracket": "CR273-24",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 54,
+              "source_value_km": 97.61200000000011,
+              "chainage_m": 97612,
+              "bracket_row": 732
+            },
+            {
+              "bracket": "CR273-25",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 55,
+              "source_value_km": 97.61900000000011,
+              "chainage_m": 97619,
+              "bracket_row": 733
+            },
+            {
+              "bracket": "CR273-26",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 56,
+              "source_value_km": 97.62600000000012,
+              "chainage_m": 97626,
+              "bracket_row": 734
+            },
+            {
+              "bracket": "CR273-27",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 57,
+              "source_value_km": 97.63300000000012,
+              "chainage_m": 97633,
+              "bracket_row": 735
+            },
+            {
+              "bracket": "CR273-28",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 58,
+              "source_value_km": 97.64000000000013,
+              "chainage_m": 97640,
+              "bracket_row": 736
+            },
+            {
+              "bracket": "CR273-29",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 59,
+              "source_value_km": 97.64700000000013,
+              "chainage_m": 97647,
+              "bracket_row": 737
+            },
+            {
+              "bracket": "CR273-30",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 60,
+              "source_value_km": 97.65400000000014,
+              "chainage_m": 97654,
+              "bracket_row": 738
+            },
+            {
+              "bracket": "CR273-31",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 61,
+              "source_value_km": 97.66100000000014,
+              "chainage_m": 97661,
+              "bracket_row": 739
+            },
+            {
+              "bracket": "CR273-32",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 62,
+              "source_value_km": 97.66800000000015,
+              "chainage_m": 97668,
+              "bracket_row": 740
+            },
+            {
+              "bracket": "CR273-33",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 63,
+              "source_value_km": 97.67500000000015,
+              "chainage_m": 97675,
+              "bracket_row": 741
+            },
+            {
+              "bracket": "CR273-34",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 64,
+              "source_value_km": 97.68200000000016,
+              "chainage_m": 97682,
+              "bracket_row": 742
+            },
+            {
+              "bracket": "CR273-35",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 65,
+              "source_value_km": 97.68900000000016,
+              "chainage_m": 97689,
+              "bracket_row": 743
+            },
+            {
+              "bracket": "CR273-36",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 66,
+              "source_value_km": 97.69600000000017,
+              "chainage_m": 97696,
+              "bracket_row": 744
+            },
+            {
+              "bracket": "CR273-37",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 67,
+              "source_value_km": 97.70300000000017,
+              "chainage_m": 97703,
+              "bracket_row": 745
+            },
+            {
+              "bracket": "CR273-38",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 68,
+              "source_value_km": 97.71000000000018,
+              "chainage_m": 97710,
+              "bracket_row": 746
+            },
+            {
+              "bracket": "CR273-39",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 69,
+              "source_value_km": 97.71700000000018,
+              "chainage_m": 97717,
+              "bracket_row": 747
+            },
+            {
+              "bracket": "CR273-40",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 70,
+              "source_value_km": 97.72400000000019,
+              "chainage_m": 97724,
+              "bracket_row": 748
+            },
+            {
+              "bracket": "CR273-41",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 71,
+              "source_value_km": 97.7310000000002,
+              "chainage_m": 97731,
+              "bracket_row": 749
+            },
+            {
+              "bracket": "CR273-42",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 72,
+              "source_value_km": 97.7380000000002,
+              "chainage_m": 97738,
+              "bracket_row": 750
+            },
+            {
+              "bracket": "CR273-43",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 73,
+              "source_value_km": 97.7450000000002,
+              "chainage_m": 97745,
+              "bracket_row": 751
+            },
+            {
+              "bracket": "CR273-44",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 74,
+              "source_value_km": 97.75200000000021,
+              "chainage_m": 97752,
+              "bracket_row": 752
+            },
+            {
+              "bracket": "CR273-45",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 75,
+              "source_value_km": 97.75900000000021,
+              "chainage_m": 97759,
+              "bracket_row": 753
+            },
+            {
+              "bracket": "CR273-46",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 76,
+              "source_value_km": 97.76600000000022,
+              "chainage_m": 97766,
+              "bracket_row": 754
+            },
+            {
+              "bracket": "CR273-47",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 77,
+              "source_value_km": 97.77300000000022,
+              "chainage_m": 97773,
+              "bracket_row": 755
+            },
+            {
+              "bracket": "CR273-48",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 78,
+              "source_value_km": 97.78000000000023,
+              "chainage_m": 97780,
+              "bracket_row": 756
+            },
+            {
+              "bracket": "CR273-49",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 79,
+              "source_value_km": 97.78700000000023,
+              "chainage_m": 97787,
+              "bracket_row": 757
+            },
+            {
+              "bracket": "CR273-50",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 80,
+              "source_value_km": 97.79400000000024,
+              "chainage_m": 97794,
+              "bracket_row": 758
+            },
+            {
+              "bracket": "CR273-51",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 81,
+              "source_value_km": 97.80100000000024,
+              "chainage_m": 97801,
+              "bracket_row": 759
+            },
+            {
+              "bracket": "CR273-52",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 82,
+              "source_value_km": 97.80800000000025,
+              "chainage_m": 97808,
+              "bracket_row": 760
+            },
+            {
+              "bracket": "CR273-53",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 83,
+              "source_value_km": 97.81500000000025,
+              "chainage_m": 97815,
+              "bracket_row": 761
+            },
+            {
+              "bracket": "CR273-54",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 84,
+              "source_value_km": 97.82200000000026,
+              "chainage_m": 97822,
+              "bracket_row": 762
+            },
+            {
+              "bracket": "CR273-55",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 85,
+              "source_value_km": 97.82900000000026,
+              "chainage_m": 97829,
+              "bracket_row": 763
+            },
+            {
+              "bracket": "CR273-56",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 86,
+              "source_value_km": 97.83600000000027,
+              "chainage_m": 97836,
+              "bracket_row": 764
+            },
+            {
+              "bracket": "CR273-57",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 87,
+              "source_value_km": 97.84300000000027,
+              "chainage_m": 97843,
+              "bracket_row": 765
+            },
+            {
+              "bracket": "CR273-58",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 88,
+              "source_value_km": 97.85000000000028,
+              "chainage_m": 97850,
+              "bracket_row": 766
+            },
+            {
+              "bracket": "CR273-59",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 89,
+              "source_value_km": 97.85700000000028,
+              "chainage_m": 97857,
+              "bracket_row": 767
+            },
+            {
+              "bracket": "CR273-60",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 90,
+              "source_value_km": 97.86400000000029,
+              "chainage_m": 97864,
+              "bracket_row": 768
+            },
+            {
+              "bracket": "CR273-61",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 91,
+              "source_value_km": 97.8710000000003,
+              "chainage_m": 97871,
+              "bracket_row": 769
+            },
+            {
+              "bracket": "CR273-62",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 92,
+              "source_value_km": 97.8780000000003,
+              "chainage_m": 97878,
+              "bracket_row": 770
+            },
+            {
+              "bracket": "CR273-63",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 93,
+              "source_value_km": 97.8850000000003,
+              "chainage_m": 97885,
+              "bracket_row": 771
+            },
+            {
+              "bracket": "CR273-64",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 94,
+              "source_value_km": 97.89200000000031,
+              "chainage_m": 97892,
+              "bracket_row": 772
+            },
+            {
+              "bracket": "CR273-65",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 95,
+              "source_value_km": 97.89900000000031,
+              "chainage_m": 97899,
+              "bracket_row": 773
+            },
+            {
+              "bracket": "CR273-66",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 96,
+              "source_value_km": 97.90600000000032,
+              "chainage_m": 97906,
+              "bracket_row": 774
+            },
+            {
+              "bracket": "CR273-67",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 97,
+              "source_value_km": 97.91300000000032,
+              "chainage_m": 97913,
+              "bracket_row": 775
+            },
+            {
+              "bracket": "CR273-68",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 98,
+              "source_value_km": 97.92000000000033,
+              "chainage_m": 97920,
+              "bracket_row": 776
+            },
+            {
+              "bracket": "CR273-69",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 99,
+              "source_value_km": 97.92700000000033,
+              "chainage_m": 97927,
+              "bracket_row": 777
+            },
+            {
+              "bracket": "CR273-70",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 100,
+              "source_value_km": 97.93400000000034,
+              "chainage_m": 97934,
+              "bracket_row": 778
+            },
+            {
+              "bracket": "CR273-71",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 101,
+              "source_value_km": 97.94100000000034,
+              "chainage_m": 97941,
+              "bracket_row": 779
+            },
+            {
+              "bracket": "CR273-72",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 102,
+              "source_value_km": 97.94800000000035,
+              "chainage_m": 97948,
+              "bracket_row": 780
+            },
+            {
+              "bracket": "CR273-73",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 103,
+              "source_value_km": 97.95500000000035,
+              "chainage_m": 97955,
+              "bracket_row": 781
+            },
+            {
+              "bracket": "CR273-74",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 104,
+              "source_value_km": 97.96200000000036,
+              "chainage_m": 97962,
+              "bracket_row": 782
+            },
+            {
+              "bracket": "CR273-75",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 105,
+              "source_value_km": 97.96900000000036,
+              "chainage_m": 97969,
+              "bracket_row": 783
+            },
+            {
+              "bracket": "CR273-76",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 106,
+              "source_value_km": 97.97600000000037,
+              "chainage_m": 97976,
+              "bracket_row": 784
+            },
+            {
+              "bracket": "CR273-77",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 107,
+              "source_value_km": 97.98300000000037,
+              "chainage_m": 97983,
+              "bracket_row": 785
+            },
+            {
+              "bracket": "CR273-78",
+              "tension_length": "CR273",
+              "source_sheet": "ISL UT",
+              "source_row": 108,
+              "source_value_km": 97.987,
+              "chainage_m": 97987,
+              "bracket_row": 786
+            },
+            {
+              "bracket": "CR275-1",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 109,
+              "source_value_km": 97.882,
+              "chainage_m": 97882,
+              "bracket_row": 787
+            },
+            {
+              "bracket": "CR275-2",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 110,
+              "source_value_km": 97.88900000000001,
+              "chainage_m": 97889,
+              "bracket_row": 788
+            },
+            {
+              "bracket": "CR275-3",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 111,
+              "source_value_km": 97.89600000000002,
+              "chainage_m": 97896,
+              "bracket_row": 789
+            },
+            {
+              "bracket": "CR275-4",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 112,
+              "source_value_km": 97.90300000000002,
+              "chainage_m": 97903,
+              "bracket_row": 790
+            },
+            {
+              "bracket": "CR275-5",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 113,
+              "source_value_km": 97.91000000000003,
+              "chainage_m": 97910,
+              "bracket_row": 791
+            },
+            {
+              "bracket": "CR275-6",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 114,
+              "source_value_km": 97.91700000000003,
+              "chainage_m": 97917,
+              "bracket_row": 792
+            },
+            {
+              "bracket": "CR275-7",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 115,
+              "source_value_km": 97.92400000000004,
+              "chainage_m": 97924,
+              "bracket_row": 793
+            },
+            {
+              "bracket": "CR275-8",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 116,
+              "source_value_km": 97.93100000000004,
+              "chainage_m": 97931,
+              "bracket_row": 794
+            },
+            {
+              "bracket": "CR275-9",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 117,
+              "source_value_km": 97.93800000000005,
+              "chainage_m": 97938,
+              "bracket_row": 795
+            },
+            {
+              "bracket": "CR275-10",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 118,
+              "source_value_km": 97.94500000000005,
+              "chainage_m": 97945,
+              "bracket_row": 796
+            },
+            {
+              "bracket": "CR275-11",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 119,
+              "source_value_km": 97.95200000000006,
+              "chainage_m": 97952,
+              "bracket_row": 797
+            },
+            {
+              "bracket": "CR275-12",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 120,
+              "source_value_km": 97.95900000000006,
+              "chainage_m": 97959,
+              "bracket_row": 798
+            },
+            {
+              "bracket": "CR275-13",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 121,
+              "source_value_km": 97.96600000000007,
+              "chainage_m": 97966,
+              "bracket_row": 799
+            },
+            {
+              "bracket": "CR275-14",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 122,
+              "source_value_km": 97.97300000000007,
+              "chainage_m": 97973,
+              "bracket_row": 800
+            },
+            {
+              "bracket": "CR275-15",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 123,
+              "source_value_km": 97.98000000000008,
+              "chainage_m": 97980,
+              "bracket_row": 801
+            },
+            {
+              "bracket": "CR275-16",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 124,
+              "source_value_km": 97.98700000000008,
+              "chainage_m": 97987,
+              "bracket_row": 802
+            },
+            {
+              "bracket": "CR275-17",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 125,
+              "source_value_km": 97.99400000000009,
+              "chainage_m": 97994,
+              "bracket_row": 803
+            },
+            {
+              "bracket": "CR275-18",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 126,
+              "source_value_km": 98.00100000000009,
+              "chainage_m": 98001,
+              "bracket_row": 804
+            },
+            {
+              "bracket": "CR275-19",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 127,
+              "source_value_km": 98.0080000000001,
+              "chainage_m": 98008,
+              "bracket_row": 805
+            },
+            {
+              "bracket": "CR275-20",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 128,
+              "source_value_km": 98.0150000000001,
+              "chainage_m": 98015,
+              "bracket_row": 806
+            },
+            {
+              "bracket": "CR275-21",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 129,
+              "source_value_km": 98.0220000000001,
+              "chainage_m": 98022,
+              "bracket_row": 807
+            },
+            {
+              "bracket": "CR275-22",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 130,
+              "source_value_km": 98.02900000000011,
+              "chainage_m": 98029,
+              "bracket_row": 808
+            },
+            {
+              "bracket": "CR275-23",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 131,
+              "source_value_km": 98.03600000000012,
+              "chainage_m": 98036,
+              "bracket_row": 809
+            },
+            {
+              "bracket": "CR275-24",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 132,
+              "source_value_km": 98.04300000000012,
+              "chainage_m": 98043,
+              "bracket_row": 810
+            },
+            {
+              "bracket": "CR275-25",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 133,
+              "source_value_km": 98.05000000000013,
+              "chainage_m": 98050,
+              "bracket_row": 811
+            },
+            {
+              "bracket": "CR275-26",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 134,
+              "source_value_km": 98.05700000000013,
+              "chainage_m": 98057,
+              "bracket_row": 812
+            },
+            {
+              "bracket": "CR275-27",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 135,
+              "source_value_km": 98.06400000000014,
+              "chainage_m": 98064,
+              "bracket_row": 813
+            },
+            {
+              "bracket": "CR275-28",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 136,
+              "source_value_km": 98.07100000000014,
+              "chainage_m": 98071,
+              "bracket_row": 814
+            },
+            {
+              "bracket": "CR275-29",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 137,
+              "source_value_km": 98.07800000000015,
+              "chainage_m": 98078,
+              "bracket_row": 815
+            },
+            {
+              "bracket": "CR275-30",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 138,
+              "source_value_km": 98.08500000000015,
+              "chainage_m": 98085,
+              "bracket_row": 816
+            },
+            {
+              "bracket": "CR275-31",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 139,
+              "source_value_km": 98.09200000000016,
+              "chainage_m": 98092,
+              "bracket_row": 817
+            },
+            {
+              "bracket": "CR275-32",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 140,
+              "source_value_km": 98.09900000000016,
+              "chainage_m": 98099,
+              "bracket_row": 818
+            },
+            {
+              "bracket": "CR275-33",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 141,
+              "source_value_km": 98.10600000000017,
+              "chainage_m": 98106,
+              "bracket_row": 819
+            },
+            {
+              "bracket": "CR275-34",
+              "tension_length": "CR275",
+              "source_sheet": "ISL UT",
+              "source_row": 142,
+              "source_value_km": 98.115,
+              "chainage_m": 98115,
+              "bracket_row": 820
+            },
+            {
+              "bracket": "CR277-1",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 143,
+              "source_value_km": 98.111,
+              "chainage_m": 98111,
+              "bracket_row": 821
+            },
+            {
+              "bracket": "CR277-2",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 144,
+              "source_value_km": 98.11800000000001,
+              "chainage_m": 98118,
+              "bracket_row": 822
+            },
+            {
+              "bracket": "CR277-3",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 145,
+              "source_value_km": 98.12500000000001,
+              "chainage_m": 98125,
+              "bracket_row": 823
+            },
+            {
+              "bracket": "CR277-4",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 146,
+              "source_value_km": 98.13200000000002,
+              "chainage_m": 98132,
+              "bracket_row": 824
+            },
+            {
+              "bracket": "CR277-5",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 147,
+              "source_value_km": 98.13900000000002,
+              "chainage_m": 98139,
+              "bracket_row": 825
+            },
+            {
+              "bracket": "CR277-6",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 148,
+              "source_value_km": 98.14600000000003,
+              "chainage_m": 98146,
+              "bracket_row": 826
+            },
+            {
+              "bracket": "CR277-7",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 149,
+              "source_value_km": 98.15300000000003,
+              "chainage_m": 98153,
+              "bracket_row": 827
+            },
+            {
+              "bracket": "CR277-8",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 150,
+              "source_value_km": 98.16000000000004,
+              "chainage_m": 98160,
+              "bracket_row": 828
+            },
+            {
+              "bracket": "CR277-9",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 151,
+              "source_value_km": 98.16700000000004,
+              "chainage_m": 98167,
+              "bracket_row": 829
+            },
+            {
+              "bracket": "CR277-10",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 152,
+              "source_value_km": 98.17400000000005,
+              "chainage_m": 98174,
+              "bracket_row": 830
+            },
+            {
+              "bracket": "CR277-11",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 153,
+              "source_value_km": 98.18100000000005,
+              "chainage_m": 98181,
+              "bracket_row": 831
+            },
+            {
+              "bracket": "CR277-12",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 154,
+              "source_value_km": 98.18800000000006,
+              "chainage_m": 98188,
+              "bracket_row": 832
+            },
+            {
+              "bracket": "CR277-13",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 155,
+              "source_value_km": 98.19500000000006,
+              "chainage_m": 98195,
+              "bracket_row": 833
+            },
+            {
+              "bracket": "CR277-14",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 156,
+              "source_value_km": 98.20200000000007,
+              "chainage_m": 98202,
+              "bracket_row": 834
+            },
+            {
+              "bracket": "CR277-15",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 157,
+              "source_value_km": 98.20900000000007,
+              "chainage_m": 98209,
+              "bracket_row": 835
+            },
+            {
+              "bracket": "CR277-16",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 158,
+              "source_value_km": 98.21600000000008,
+              "chainage_m": 98216,
+              "bracket_row": 836
+            },
+            {
+              "bracket": "CR277-17",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 159,
+              "source_value_km": 98.22300000000008,
+              "chainage_m": 98223,
+              "bracket_row": 837
+            },
+            {
+              "bracket": "CR277-18",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 160,
+              "source_value_km": 98.23000000000009,
+              "chainage_m": 98230,
+              "bracket_row": 838
+            },
+            {
+              "bracket": "CR277-19",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 161,
+              "source_value_km": 98.2370000000001,
+              "chainage_m": 98237,
+              "bracket_row": 839
+            },
+            {
+              "bracket": "CR277-20",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 162,
+              "source_value_km": 98.2440000000001,
+              "chainage_m": 98244,
+              "bracket_row": 840
+            },
+            {
+              "bracket": "CR277-21",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 163,
+              "source_value_km": 98.2510000000001,
+              "chainage_m": 98251,
+              "bracket_row": 841
+            },
+            {
+              "bracket": "CR277-22",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 164,
+              "source_value_km": 98.25800000000011,
+              "chainage_m": 98258,
+              "bracket_row": 842
+            },
+            {
+              "bracket": "CR277-23",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 165,
+              "source_value_km": 98.26500000000011,
+              "chainage_m": 98265,
+              "bracket_row": 843
+            },
+            {
+              "bracket": "CR277-24",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 166,
+              "source_value_km": 98.27200000000012,
+              "chainage_m": 98272,
+              "bracket_row": 844
+            },
+            {
+              "bracket": "CR277-25",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 167,
+              "source_value_km": 98.27900000000012,
+              "chainage_m": 98279,
+              "bracket_row": 845
+            },
+            {
+              "bracket": "CR277-26",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 168,
+              "source_value_km": 98.28600000000013,
+              "chainage_m": 98286,
+              "bracket_row": 846
+            },
+            {
+              "bracket": "CR277-27",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 169,
+              "source_value_km": 98.29300000000013,
+              "chainage_m": 98293,
+              "bracket_row": 847
+            },
+            {
+              "bracket": "CR277-28",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 170,
+              "source_value_km": 98.30000000000014,
+              "chainage_m": 98300,
+              "bracket_row": 848
+            },
+            {
+              "bracket": "CR277-29",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 171,
+              "source_value_km": 98.30700000000014,
+              "chainage_m": 98307,
+              "bracket_row": 849
+            },
+            {
+              "bracket": "CR277-30",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 172,
+              "source_value_km": 98.31400000000015,
+              "chainage_m": 98314,
+              "bracket_row": 850
+            },
+            {
+              "bracket": "CR277-31",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 173,
+              "source_value_km": 98.32100000000015,
+              "chainage_m": 98321,
+              "bracket_row": 851
+            },
+            {
+              "bracket": "CR277-32",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 174,
+              "source_value_km": 98.32800000000016,
+              "chainage_m": 98328,
+              "bracket_row": 852
+            },
+            {
+              "bracket": "CR277-33",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 175,
+              "source_value_km": 98.33500000000016,
+              "chainage_m": 98335,
+              "bracket_row": 853
+            },
+            {
+              "bracket": "CR277-34",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 176,
+              "source_value_km": 98.34200000000017,
+              "chainage_m": 98342,
+              "bracket_row": 854
+            },
+            {
+              "bracket": "CR277-35",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 177,
+              "source_value_km": 98.34900000000017,
+              "chainage_m": 98349,
+              "bracket_row": 855
+            },
+            {
+              "bracket": "CR277-36",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 178,
+              "source_value_km": 98.35600000000018,
+              "chainage_m": 98356,
+              "bracket_row": 856
+            },
+            {
+              "bracket": "CR277-37",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 179,
+              "source_value_km": 98.36300000000018,
+              "chainage_m": 98363,
+              "bracket_row": 857
+            },
+            {
+              "bracket": "CR277-38",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 180,
+              "source_value_km": 98.37000000000019,
+              "chainage_m": 98370,
+              "bracket_row": 858
+            },
+            {
+              "bracket": "CR277-39",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 181,
+              "source_value_km": 98.3770000000002,
+              "chainage_m": 98377,
+              "bracket_row": 859
+            },
+            {
+              "bracket": "CR277-40",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 182,
+              "source_value_km": 98.3840000000002,
+              "chainage_m": 98384,
+              "bracket_row": 860
+            },
+            {
+              "bracket": "CR277-41",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 183,
+              "source_value_km": 98.3910000000002,
+              "chainage_m": 98391,
+              "bracket_row": 861
+            },
+            {
+              "bracket": "CR277-42",
+              "tension_length": "CR277",
+              "source_sheet": "ISL UT",
+              "source_row": 184,
+              "source_value_km": 98.401,
+              "chainage_m": 98401,
+              "bracket_row": 862
+            },
+            {
+              "bracket": "CR279-1",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 185,
+              "source_value_km": 98.4,
+              "chainage_m": 98400,
+              "bracket_row": 863
+            },
+            {
+              "bracket": "CR279-2",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 186,
+              "source_value_km": 98.40700000000001,
+              "chainage_m": 98407,
+              "bracket_row": 864
+            },
+            {
+              "bracket": "CR279-3",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 187,
+              "source_value_km": 98.41400000000002,
+              "chainage_m": 98414,
+              "bracket_row": 865
+            },
+            {
+              "bracket": "CR279-4",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 188,
+              "source_value_km": 98.42100000000002,
+              "chainage_m": 98421,
+              "bracket_row": 866
+            },
+            {
+              "bracket": "CR279-5",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 189,
+              "source_value_km": 98.42800000000003,
+              "chainage_m": 98428,
+              "bracket_row": 867
+            },
+            {
+              "bracket": "CR279-6",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 190,
+              "source_value_km": 98.43500000000003,
+              "chainage_m": 98435,
+              "bracket_row": 868
+            },
+            {
+              "bracket": "CR279-7",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 191,
+              "source_value_km": 98.44200000000004,
+              "chainage_m": 98442,
+              "bracket_row": 869
+            },
+            {
+              "bracket": "CR279-8",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 192,
+              "source_value_km": 98.44900000000004,
+              "chainage_m": 98449,
+              "bracket_row": 870
+            },
+            {
+              "bracket": "CR279-9",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 193,
+              "source_value_km": 98.45600000000005,
+              "chainage_m": 98456,
+              "bracket_row": 871
+            },
+            {
+              "bracket": "CR279-10",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 194,
+              "source_value_km": 98.46300000000005,
+              "chainage_m": 98463,
+              "bracket_row": 872
+            },
+            {
+              "bracket": "CR279-11",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 195,
+              "source_value_km": 98.47000000000006,
+              "chainage_m": 98470,
+              "bracket_row": 873
+            },
+            {
+              "bracket": "CR279-12",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 196,
+              "source_value_km": 98.47700000000006,
+              "chainage_m": 98477,
+              "bracket_row": 874
+            },
+            {
+              "bracket": "CR279-13",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 197,
+              "source_value_km": 98.48400000000007,
+              "chainage_m": 98484,
+              "bracket_row": 875
+            },
+            {
+              "bracket": "CR279-14",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 198,
+              "source_value_km": 98.49100000000007,
+              "chainage_m": 98491,
+              "bracket_row": 876
+            },
+            {
+              "bracket": "CR279-15",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 199,
+              "source_value_km": 98.49800000000008,
+              "chainage_m": 98498,
+              "bracket_row": 877
+            },
+            {
+              "bracket": "CR279-16",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 200,
+              "source_value_km": 98.50500000000008,
+              "chainage_m": 98505,
+              "bracket_row": 878
+            },
+            {
+              "bracket": "CR279-17",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 201,
+              "source_value_km": 98.51200000000009,
+              "chainage_m": 98512,
+              "bracket_row": 879
+            },
+            {
+              "bracket": "CR279-18",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 202,
+              "source_value_km": 98.51900000000009,
+              "chainage_m": 98519,
+              "bracket_row": 880
+            },
+            {
+              "bracket": "CR279-19",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 203,
+              "source_value_km": 98.5260000000001,
+              "chainage_m": 98526,
+              "bracket_row": 881
+            },
+            {
+              "bracket": "CR279-20",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 204,
+              "source_value_km": 98.5330000000001,
+              "chainage_m": 98533,
+              "bracket_row": 882
+            },
+            {
+              "bracket": "CR279-21",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 205,
+              "source_value_km": 98.5400000000001,
+              "chainage_m": 98540,
+              "bracket_row": 883
+            },
+            {
+              "bracket": "CR279-22",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 206,
+              "source_value_km": 98.54700000000011,
+              "chainage_m": 98547,
+              "bracket_row": 884
+            },
+            {
+              "bracket": "CR279-23",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 207,
+              "source_value_km": 98.55400000000012,
+              "chainage_m": 98554,
+              "bracket_row": 885
+            },
+            {
+              "bracket": "CR279-24",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 208,
+              "source_value_km": 98.56100000000012,
+              "chainage_m": 98561,
+              "bracket_row": 886
+            },
+            {
+              "bracket": "CR279-25",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 209,
+              "source_value_km": 98.56800000000013,
+              "chainage_m": 98568,
+              "bracket_row": 887
+            },
+            {
+              "bracket": "CR279-26",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 210,
+              "source_value_km": 98.57500000000013,
+              "chainage_m": 98575,
+              "bracket_row": 888
+            },
+            {
+              "bracket": "CR279-27",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 211,
+              "source_value_km": 98.58200000000014,
+              "chainage_m": 98582,
+              "bracket_row": 889
+            },
+            {
+              "bracket": "CR279-28",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 212,
+              "source_value_km": 98.58900000000014,
+              "chainage_m": 98589,
+              "bracket_row": 890
+            },
+            {
+              "bracket": "CR279-29",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 213,
+              "source_value_km": 98.59600000000015,
+              "chainage_m": 98596,
+              "bracket_row": 891
+            },
+            {
+              "bracket": "CR279-30",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 214,
+              "source_value_km": 98.60300000000015,
+              "chainage_m": 98603,
+              "bracket_row": 892
+            },
+            {
+              "bracket": "CR279-31",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 215,
+              "source_value_km": 98.61000000000016,
+              "chainage_m": 98610,
+              "bracket_row": 893
+            },
+            {
+              "bracket": "CR279-32",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 216,
+              "source_value_km": 98.61700000000016,
+              "chainage_m": 98617,
+              "bracket_row": 894
+            },
+            {
+              "bracket": "CR279-33",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 217,
+              "source_value_km": 98.62400000000017,
+              "chainage_m": 98624,
+              "bracket_row": 895
+            },
+            {
+              "bracket": "CR279-34",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 218,
+              "source_value_km": 98.63100000000017,
+              "chainage_m": 98631,
+              "bracket_row": 896
+            },
+            {
+              "bracket": "CR279-35",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 219,
+              "source_value_km": 98.63800000000018,
+              "chainage_m": 98638,
+              "bracket_row": 897
+            },
+            {
+              "bracket": "CR279-36",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 220,
+              "source_value_km": 98.64500000000018,
+              "chainage_m": 98645,
+              "bracket_row": 898
+            },
+            {
+              "bracket": "CR279-37",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 221,
+              "source_value_km": 98.65200000000019,
+              "chainage_m": 98652,
+              "bracket_row": 899
+            },
+            {
+              "bracket": "CR279-38",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 222,
+              "source_value_km": 98.65900000000019,
+              "chainage_m": 98659,
+              "bracket_row": 900
+            },
+            {
+              "bracket": "CR279-39",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 223,
+              "source_value_km": 98.6660000000002,
+              "chainage_m": 98666,
+              "bracket_row": 901
+            },
+            {
+              "bracket": "CR279-40",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 224,
+              "source_value_km": 98.6730000000002,
+              "chainage_m": 98673,
+              "bracket_row": 902
+            },
+            {
+              "bracket": "CR279-41",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 225,
+              "source_value_km": 98.6800000000002,
+              "chainage_m": 98680,
+              "bracket_row": 903
+            },
+            {
+              "bracket": "CR279-42",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 226,
+              "source_value_km": 98.68700000000021,
+              "chainage_m": 98687,
+              "bracket_row": 904
+            },
+            {
+              "bracket": "CR279-43",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 227,
+              "source_value_km": 98.69400000000022,
+              "chainage_m": 98694,
+              "bracket_row": 905
+            },
+            {
+              "bracket": "CR279-44",
+              "tension_length": "CR279",
+              "source_sheet": "ISL UT",
+              "source_row": 228,
+              "source_value_km": 98.697,
+              "chainage_m": 98697,
+              "bracket_row": 906
+            },
+            {
+              "bracket": "CR281-1",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 229,
+              "source_value_km": 98.694,
+              "chainage_m": 98694,
+              "bracket_row": 907
+            },
+            {
+              "bracket": "CR281-2",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 230,
+              "source_value_km": 98.70100000000001,
+              "chainage_m": 98701,
+              "bracket_row": 908
+            },
+            {
+              "bracket": "CR281-3",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 231,
+              "source_value_km": 98.70800000000001,
+              "chainage_m": 98708,
+              "bracket_row": 909
+            },
+            {
+              "bracket": "CR281-4",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 232,
+              "source_value_km": 98.71500000000002,
+              "chainage_m": 98715,
+              "bracket_row": 910
+            },
+            {
+              "bracket": "CR281-5",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 233,
+              "source_value_km": 98.72200000000002,
+              "chainage_m": 98722,
+              "bracket_row": 911
+            },
+            {
+              "bracket": "CR281-6",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 234,
+              "source_value_km": 98.72900000000003,
+              "chainage_m": 98729,
+              "bracket_row": 912
+            },
+            {
+              "bracket": "CR281-7",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 235,
+              "source_value_km": 98.73600000000003,
+              "chainage_m": 98736,
+              "bracket_row": 913
+            },
+            {
+              "bracket": "CR281-8",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 236,
+              "source_value_km": 98.74300000000004,
+              "chainage_m": 98743,
+              "bracket_row": 914
+            },
+            {
+              "bracket": "CR281-9",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 237,
+              "source_value_km": 98.75000000000004,
+              "chainage_m": 98750,
+              "bracket_row": 915
+            },
+            {
+              "bracket": "CR281-10",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 238,
+              "source_value_km": 98.75700000000005,
+              "chainage_m": 98757,
+              "bracket_row": 916
+            },
+            {
+              "bracket": "CR281-11",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 239,
+              "source_value_km": 98.76400000000005,
+              "chainage_m": 98764,
+              "bracket_row": 917
+            },
+            {
+              "bracket": "CR281-12",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 240,
+              "source_value_km": 98.77100000000006,
+              "chainage_m": 98771,
+              "bracket_row": 918
+            },
+            {
+              "bracket": "CR281-13",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 241,
+              "source_value_km": 98.77800000000006,
+              "chainage_m": 98778,
+              "bracket_row": 919
+            },
+            {
+              "bracket": "CR281-14",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 242,
+              "source_value_km": 98.78500000000007,
+              "chainage_m": 98785,
+              "bracket_row": 920
+            },
+            {
+              "bracket": "CR281-15",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 243,
+              "source_value_km": 98.79200000000007,
+              "chainage_m": 98792,
+              "bracket_row": 921
+            },
+            {
+              "bracket": "CR281-16",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 244,
+              "source_value_km": 98.79900000000008,
+              "chainage_m": 98799,
+              "bracket_row": 922
+            },
+            {
+              "bracket": "CR281-17",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 245,
+              "source_value_km": 98.80600000000008,
+              "chainage_m": 98806,
+              "bracket_row": 923
+            },
+            {
+              "bracket": "CR281-18",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 246,
+              "source_value_km": 98.81300000000009,
+              "chainage_m": 98813,
+              "bracket_row": 924
+            },
+            {
+              "bracket": "CR281-19",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 247,
+              "source_value_km": 98.82000000000009,
+              "chainage_m": 98820,
+              "bracket_row": 925
+            },
+            {
+              "bracket": "CR281-20",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 248,
+              "source_value_km": 98.8270000000001,
+              "chainage_m": 98827,
+              "bracket_row": 926
+            },
+            {
+              "bracket": "CR281-21",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 249,
+              "source_value_km": 98.8340000000001,
+              "chainage_m": 98834,
+              "bracket_row": 927
+            },
+            {
+              "bracket": "CR281-22",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 250,
+              "source_value_km": 98.84100000000011,
+              "chainage_m": 98841,
+              "bracket_row": 928
+            },
+            {
+              "bracket": "CR281-23",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 251,
+              "source_value_km": 98.84800000000011,
+              "chainage_m": 98848,
+              "bracket_row": 929
+            },
+            {
+              "bracket": "CR281-24",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 252,
+              "source_value_km": 98.85500000000012,
+              "chainage_m": 98855,
+              "bracket_row": 930
+            },
+            {
+              "bracket": "CR281-25",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 253,
+              "source_value_km": 98.86200000000012,
+              "chainage_m": 98862,
+              "bracket_row": 931
+            },
+            {
+              "bracket": "CR281-26",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 254,
+              "source_value_km": 98.86900000000013,
+              "chainage_m": 98869,
+              "bracket_row": 932
+            },
+            {
+              "bracket": "CR281-27",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 255,
+              "source_value_km": 98.87600000000013,
+              "chainage_m": 98876,
+              "bracket_row": 933
+            },
+            {
+              "bracket": "CR281-28",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 256,
+              "source_value_km": 98.88300000000014,
+              "chainage_m": 98883,
+              "bracket_row": 934
+            },
+            {
+              "bracket": "CR281-29",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 257,
+              "source_value_km": 98.89000000000014,
+              "chainage_m": 98890,
+              "bracket_row": 935
+            },
+            {
+              "bracket": "CR281-30",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 258,
+              "source_value_km": 98.89700000000015,
+              "chainage_m": 98897,
+              "bracket_row": 936
+            },
+            {
+              "bracket": "CR281-31",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 259,
+              "source_value_km": 98.90400000000015,
+              "chainage_m": 98904,
+              "bracket_row": 937
+            },
+            {
+              "bracket": "CR281-32",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 260,
+              "source_value_km": 98.91100000000016,
+              "chainage_m": 98911,
+              "bracket_row": 938
+            },
+            {
+              "bracket": "CR281-33",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 261,
+              "source_value_km": 98.91800000000016,
+              "chainage_m": 98918,
+              "bracket_row": 939
+            },
+            {
+              "bracket": "CR281-34",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 262,
+              "source_value_km": 98.92500000000017,
+              "chainage_m": 98925,
+              "bracket_row": 940
+            },
+            {
+              "bracket": "CR281-35",
+              "tension_length": "CR281",
+              "source_sheet": "ISL UT",
+              "source_row": 263,
+              "source_value_km": 98.932,
+              "chainage_m": 98932,
+              "bracket_row": 941
+            },
+            {
+              "bracket": "CR283-1",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 264,
+              "source_value_km": 98.92500000000017,
+              "chainage_m": 98925,
+              "bracket_row": 942
+            },
+            {
+              "bracket": "CR283-2",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 265,
+              "source_value_km": 98.93200000000017,
+              "chainage_m": 98932,
+              "bracket_row": 943
+            },
+            {
+              "bracket": "CR283-3",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 266,
+              "source_value_km": 98.93900000000018,
+              "chainage_m": 98939,
+              "bracket_row": 944
+            },
+            {
+              "bracket": "CR283-4",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 267,
+              "source_value_km": 98.94600000000018,
+              "chainage_m": 98946,
+              "bracket_row": 945
+            },
+            {
+              "bracket": "CR283-5",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 268,
+              "source_value_km": 98.95300000000019,
+              "chainage_m": 98953,
+              "bracket_row": 946
+            },
+            {
+              "bracket": "CR283-6",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 269,
+              "source_value_km": 98.96000000000019,
+              "chainage_m": 98960,
+              "bracket_row": 947
+            },
+            {
+              "bracket": "CR283-7",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 270,
+              "source_value_km": 98.9670000000002,
+              "chainage_m": 98967,
+              "bracket_row": 948
+            },
+            {
+              "bracket": "CR283-8",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 271,
+              "source_value_km": 98.9740000000002,
+              "chainage_m": 98974,
+              "bracket_row": 949
+            },
+            {
+              "bracket": "CR283-9",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 272,
+              "source_value_km": 98.98100000000021,
+              "chainage_m": 98981,
+              "bracket_row": 950
+            },
+            {
+              "bracket": "CR283-10",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 273,
+              "source_value_km": 98.98800000000021,
+              "chainage_m": 98988,
+              "bracket_row": 951
+            },
+            {
+              "bracket": "CR283-11",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 274,
+              "source_value_km": 98.99500000000022,
+              "chainage_m": 98995,
+              "bracket_row": 952
+            },
+            {
+              "bracket": "CR283-12",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 275,
+              "source_value_km": 99.00200000000022,
+              "chainage_m": 99002,
+              "bracket_row": 953
+            },
+            {
+              "bracket": "CR283-13",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 276,
+              "source_value_km": 99.00900000000023,
+              "chainage_m": 99009,
+              "bracket_row": 954
+            },
+            {
+              "bracket": "CR283-14",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 277,
+              "source_value_km": 99.01600000000023,
+              "chainage_m": 99016,
+              "bracket_row": 955
+            },
+            {
+              "bracket": "CR283-15",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 278,
+              "source_value_km": 99.02300000000024,
+              "chainage_m": 99023,
+              "bracket_row": 956
+            },
+            {
+              "bracket": "CR283-16",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 279,
+              "source_value_km": 99.03000000000024,
+              "chainage_m": 99030,
+              "bracket_row": 957
+            },
+            {
+              "bracket": "CR283-17",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 280,
+              "source_value_km": 99.03700000000025,
+              "chainage_m": 99037,
+              "bracket_row": 958
+            },
+            {
+              "bracket": "CR283-18",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 281,
+              "source_value_km": 99.04400000000025,
+              "chainage_m": 99044,
+              "bracket_row": 959
+            },
+            {
+              "bracket": "CR283-19",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 282,
+              "source_value_km": 99.05100000000026,
+              "chainage_m": 99051,
+              "bracket_row": 960
+            },
+            {
+              "bracket": "CR283-20",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 283,
+              "source_value_km": 99.05800000000026,
+              "chainage_m": 99058,
+              "bracket_row": 961
+            },
+            {
+              "bracket": "CR283-21",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 284,
+              "source_value_km": 99.06500000000027,
+              "chainage_m": 99065,
+              "bracket_row": 962
+            },
+            {
+              "bracket": "CR283-22",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 285,
+              "source_value_km": 99.07200000000027,
+              "chainage_m": 99072,
+              "bracket_row": 963
+            },
+            {
+              "bracket": "CR283-23",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 286,
+              "source_value_km": 99.07900000000028,
+              "chainage_m": 99079,
+              "bracket_row": 964
+            },
+            {
+              "bracket": "CR283-24",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 287,
+              "source_value_km": 99.08600000000028,
+              "chainage_m": 99086,
+              "bracket_row": 965
+            },
+            {
+              "bracket": "CR283-25",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 288,
+              "source_value_km": 99.09300000000029,
+              "chainage_m": 99093,
+              "bracket_row": 966
+            },
+            {
+              "bracket": "CR283-26",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 289,
+              "source_value_km": 99.10000000000029,
+              "chainage_m": 99100,
+              "bracket_row": 967
+            },
+            {
+              "bracket": "CR283-27",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 290,
+              "source_value_km": 99.1070000000003,
+              "chainage_m": 99107,
+              "bracket_row": 968
+            },
+            {
+              "bracket": "CR283-28",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 291,
+              "source_value_km": 99.1140000000003,
+              "chainage_m": 99114,
+              "bracket_row": 969
+            },
+            {
+              "bracket": "CR283-29",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 292,
+              "source_value_km": 99.12100000000031,
+              "chainage_m": 99121,
+              "bracket_row": 970
+            },
+            {
+              "bracket": "CR283-30",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 293,
+              "source_value_km": 99.12800000000031,
+              "chainage_m": 99128,
+              "bracket_row": 971
+            },
+            {
+              "bracket": "CR283-31",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 294,
+              "source_value_km": 99.13500000000032,
+              "chainage_m": 99135,
+              "bracket_row": 972
+            },
+            {
+              "bracket": "CR283-32",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 295,
+              "source_value_km": 99.14200000000032,
+              "chainage_m": 99142,
+              "bracket_row": 973
+            },
+            {
+              "bracket": "CR283-33",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 296,
+              "source_value_km": 99.14900000000033,
+              "chainage_m": 99149,
+              "bracket_row": 974
+            },
+            {
+              "bracket": "CR283-34",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 297,
+              "source_value_km": 99.15600000000033,
+              "chainage_m": 99156,
+              "bracket_row": 975
+            },
+            {
+              "bracket": "CR283-35",
+              "tension_length": "CR283",
+              "source_sheet": "ISL UT",
+              "source_row": 298,
+              "source_value_km": 99.16300000000034,
+              "chainage_m": 99163,
+              "bracket_row": 976
+            },
+            {
+              "bracket": "CR285-1",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 299,
+              "source_value_km": 99.17000000000034,
+              "chainage_m": 99170,
+              "bracket_row": 977
+            },
+            {
+              "bracket": "CR285-2",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 300,
+              "source_value_km": 99.17700000000035,
+              "chainage_m": 99177,
+              "bracket_row": 978
+            },
+            {
+              "bracket": "CR285-3",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 301,
+              "source_value_km": 99.18400000000035,
+              "chainage_m": 99184,
+              "bracket_row": 979
+            },
+            {
+              "bracket": "CR285-4",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 302,
+              "source_value_km": 99.19100000000036,
+              "chainage_m": 99191,
+              "bracket_row": 980
+            },
+            {
+              "bracket": "CR285-5",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 303,
+              "source_value_km": 99.19800000000036,
+              "chainage_m": 99198,
+              "bracket_row": 981
+            },
+            {
+              "bracket": "CR285-6",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 304,
+              "source_value_km": 99.20500000000037,
+              "chainage_m": 99205,
+              "bracket_row": 982
+            },
+            {
+              "bracket": "CR285-7",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 305,
+              "source_value_km": 99.21200000000037,
+              "chainage_m": 99212,
+              "bracket_row": 983
+            },
+            {
+              "bracket": "CR285-8",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 306,
+              "source_value_km": 99.21900000000038,
+              "chainage_m": 99219,
+              "bracket_row": 984
+            },
+            {
+              "bracket": "CR285-9",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 307,
+              "source_value_km": 99.22600000000038,
+              "chainage_m": 99226,
+              "bracket_row": 985
+            },
+            {
+              "bracket": "CR285-10",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 308,
+              "source_value_km": 99.23300000000039,
+              "chainage_m": 99233,
+              "bracket_row": 986
+            },
+            {
+              "bracket": "CR285-11",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 309,
+              "source_value_km": 99.24000000000039,
+              "chainage_m": 99240,
+              "bracket_row": 987
+            },
+            {
+              "bracket": "CR285-12",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 310,
+              "source_value_km": 99.2470000000004,
+              "chainage_m": 99247,
+              "bracket_row": 988
+            },
+            {
+              "bracket": "CR285-13",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 311,
+              "source_value_km": 99.2540000000004,
+              "chainage_m": 99254,
+              "bracket_row": 989
+            },
+            {
+              "bracket": "CR285-14",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 312,
+              "source_value_km": 99.26100000000041,
+              "chainage_m": 99261,
+              "bracket_row": 990
+            },
+            {
+              "bracket": "CR285-15",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 313,
+              "source_value_km": 99.26800000000041,
+              "chainage_m": 99268,
+              "bracket_row": 991
+            },
+            {
+              "bracket": "CR285-16",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 314,
+              "source_value_km": 99.27500000000042,
+              "chainage_m": 99275,
+              "bracket_row": 992
+            },
+            {
+              "bracket": "CR285-17",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 315,
+              "source_value_km": 99.28200000000042,
+              "chainage_m": 99282,
+              "bracket_row": 993
+            },
+            {
+              "bracket": "CR285-18",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 316,
+              "source_value_km": 99.28900000000043,
+              "chainage_m": 99289,
+              "bracket_row": 994
+            },
+            {
+              "bracket": "CR285-19",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 317,
+              "source_value_km": 99.29600000000043,
+              "chainage_m": 99296,
+              "bracket_row": 995
+            },
+            {
+              "bracket": "CR285-20",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 318,
+              "source_value_km": 99.30300000000044,
+              "chainage_m": 99303,
+              "bracket_row": 996
+            },
+            {
+              "bracket": "CR285-21",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 319,
+              "source_value_km": 99.31000000000044,
+              "chainage_m": 99310,
+              "bracket_row": 997
+            },
+            {
+              "bracket": "CR285-22",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 320,
+              "source_value_km": 99.31700000000045,
+              "chainage_m": 99317,
+              "bracket_row": 998
+            },
+            {
+              "bracket": "CR285-23",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 321,
+              "source_value_km": 99.32400000000045,
+              "chainage_m": 99324,
+              "bracket_row": 999
+            },
+            {
+              "bracket": "CR285-24",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 322,
+              "source_value_km": 99.33100000000046,
+              "chainage_m": 99331,
+              "bracket_row": 1000
+            },
+            {
+              "bracket": "CR285-25",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 323,
+              "source_value_km": 99.33800000000046,
+              "chainage_m": 99338,
+              "bracket_row": 1001
+            },
+            {
+              "bracket": "CR285-26",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 324,
+              "source_value_km": 99.34500000000047,
+              "chainage_m": 99345,
+              "bracket_row": 1002
+            },
+            {
+              "bracket": "CR285-27",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 325,
+              "source_value_km": 99.35200000000047,
+              "chainage_m": 99352,
+              "bracket_row": 1003
+            },
+            {
+              "bracket": "CR285-28",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 326,
+              "source_value_km": 99.35900000000048,
+              "chainage_m": 99359,
+              "bracket_row": 1004
+            },
+            {
+              "bracket": "CR285-29",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 327,
+              "source_value_km": 99.36600000000048,
+              "chainage_m": 99366,
+              "bracket_row": 1005
+            },
+            {
+              "bracket": "CR285-30",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 328,
+              "source_value_km": 99.37300000000049,
+              "chainage_m": 99373,
+              "bracket_row": 1006
+            },
+            {
+              "bracket": "CR285-31",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 329,
+              "source_value_km": 99.38000000000049,
+              "chainage_m": 99380,
+              "bracket_row": 1007
+            },
+            {
+              "bracket": "CR285-32",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 330,
+              "source_value_km": 99.3870000000005,
+              "chainage_m": 99387,
+              "bracket_row": 1008
+            },
+            {
+              "bracket": "CR285-33",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 331,
+              "source_value_km": 99.3940000000005,
+              "chainage_m": 99394,
+              "bracket_row": 1009
+            },
+            {
+              "bracket": "CR285-34",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 332,
+              "source_value_km": 99.40100000000051,
+              "chainage_m": 99401,
+              "bracket_row": 1010
+            },
+            {
+              "bracket": "CR285-35",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 333,
+              "source_value_km": 99.40800000000051,
+              "chainage_m": 99408,
+              "bracket_row": 1011
+            },
+            {
+              "bracket": "CR285-36",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 334,
+              "source_value_km": 99.41500000000052,
+              "chainage_m": 99415,
+              "bracket_row": 1012
+            },
+            {
+              "bracket": "CR285-37",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 335,
+              "source_value_km": 99.42200000000052,
+              "chainage_m": 99422,
+              "bracket_row": 1013
+            },
+            {
+              "bracket": "CR285-38",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 336,
+              "source_value_km": 99.42900000000053,
+              "chainage_m": 99429,
+              "bracket_row": 1014
+            },
+            {
+              "bracket": "CR285-39",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 337,
+              "source_value_km": 99.43600000000053,
+              "chainage_m": 99436,
+              "bracket_row": 1015
+            },
+            {
+              "bracket": "CR285-40",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 338,
+              "source_value_km": 99.44300000000054,
+              "chainage_m": 99443,
+              "bracket_row": 1016
+            },
+            {
+              "bracket": "CR285-41",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 339,
+              "source_value_km": 99.45000000000054,
+              "chainage_m": 99450,
+              "bracket_row": 1017
+            },
+            {
+              "bracket": "CR285-42",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 340,
+              "source_value_km": 99.45700000000055,
+              "chainage_m": 99457,
+              "bracket_row": 1018
+            },
+            {
+              "bracket": "CR285-43",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 341,
+              "source_value_km": 99.46400000000055,
+              "chainage_m": 99464,
+              "bracket_row": 1019
+            },
+            {
+              "bracket": "CR285-44",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 342,
+              "source_value_km": 99.47100000000056,
+              "chainage_m": 99471,
+              "bracket_row": 1020
+            },
+            {
+              "bracket": "CR285-45",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 343,
+              "source_value_km": 99.47800000000056,
+              "chainage_m": 99478,
+              "bracket_row": 1021
+            },
+            {
+              "bracket": "CR285-46",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 344,
+              "source_value_km": 99.48500000000057,
+              "chainage_m": 99485,
+              "bracket_row": 1022
+            },
+            {
+              "bracket": "CR285-47",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 345,
+              "source_value_km": 99.49200000000057,
+              "chainage_m": 99492,
+              "bracket_row": 1023
+            },
+            {
+              "bracket": "CR285-48",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 346,
+              "source_value_km": 99.49900000000058,
+              "chainage_m": 99499,
+              "bracket_row": 1024
+            },
+            {
+              "bracket": "CR285-49",
+              "tension_length": "CR285",
+              "source_sheet": "ISL UT",
+              "source_row": 347,
+              "source_value_km": 99.504,
+              "chainage_m": 99504,
+              "bracket_row": 1025
+            },
+            {
+              "bracket": "CR287-1",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 348,
+              "source_value_km": 99.5,
+              "chainage_m": 99500,
+              "bracket_row": 1026
+            },
+            {
+              "bracket": "CR287-2",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 349,
+              "source_value_km": 99.507,
+              "chainage_m": 99507,
+              "bracket_row": 1027
+            },
+            {
+              "bracket": "CR287-3",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 350,
+              "source_value_km": 99.51400000000001,
+              "chainage_m": 99514,
+              "bracket_row": 1028
+            },
+            {
+              "bracket": "CR287-4",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 351,
+              "source_value_km": 99.52100000000002,
+              "chainage_m": 99521,
+              "bracket_row": 1029
+            },
+            {
+              "bracket": "CR287-5",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 352,
+              "source_value_km": 99.52800000000002,
+              "chainage_m": 99528,
+              "bracket_row": 1030
+            },
+            {
+              "bracket": "CR287-6",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 353,
+              "source_value_km": 99.53500000000003,
+              "chainage_m": 99535,
+              "bracket_row": 1031
+            },
+            {
+              "bracket": "CR287-7",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 354,
+              "source_value_km": 99.54200000000003,
+              "chainage_m": 99542,
+              "bracket_row": 1032
+            },
+            {
+              "bracket": "CR287-8",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 355,
+              "source_value_km": 99.54900000000004,
+              "chainage_m": 99549,
+              "bracket_row": 1033
+            },
+            {
+              "bracket": "CR287-9",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 356,
+              "source_value_km": 99.55600000000004,
+              "chainage_m": 99556,
+              "bracket_row": 1034
+            },
+            {
+              "bracket": "CR287-10",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 357,
+              "source_value_km": 99.56300000000005,
+              "chainage_m": 99563,
+              "bracket_row": 1035
+            },
+            {
+              "bracket": "CR287-11",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 358,
+              "source_value_km": 99.57000000000005,
+              "chainage_m": 99570,
+              "bracket_row": 1036
+            },
+            {
+              "bracket": "CR287-12",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 359,
+              "source_value_km": 99.57700000000006,
+              "chainage_m": 99577,
+              "bracket_row": 1037
+            },
+            {
+              "bracket": "CR287-13",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 360,
+              "source_value_km": 99.58400000000006,
+              "chainage_m": 99584,
+              "bracket_row": 1038
+            },
+            {
+              "bracket": "CR287-14",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 361,
+              "source_value_km": 99.59100000000007,
+              "chainage_m": 99591,
+              "bracket_row": 1039
+            },
+            {
+              "bracket": "CR287-15",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 362,
+              "source_value_km": 99.59800000000007,
+              "chainage_m": 99598,
+              "bracket_row": 1040
+            },
+            {
+              "bracket": "CR287-16",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 363,
+              "source_value_km": 99.60500000000008,
+              "chainage_m": 99605,
+              "bracket_row": 1041
+            },
+            {
+              "bracket": "CR287-17",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 364,
+              "source_value_km": 99.61200000000008,
+              "chainage_m": 99612,
+              "bracket_row": 1042
+            },
+            {
+              "bracket": "CR287-18",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 365,
+              "source_value_km": 99.61900000000009,
+              "chainage_m": 99619,
+              "bracket_row": 1043
+            },
+            {
+              "bracket": "CR287-19",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 366,
+              "source_value_km": 99.62600000000009,
+              "chainage_m": 99626,
+              "bracket_row": 1044
+            },
+            {
+              "bracket": "CR287-20",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 367,
+              "source_value_km": 99.6330000000001,
+              "chainage_m": 99633,
+              "bracket_row": 1045
+            },
+            {
+              "bracket": "CR287-21",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 368,
+              "source_value_km": 99.6400000000001,
+              "chainage_m": 99640,
+              "bracket_row": 1046
+            },
+            {
+              "bracket": "CR287-22",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 369,
+              "source_value_km": 99.6470000000001,
+              "chainage_m": 99647,
+              "bracket_row": 1047
+            },
+            {
+              "bracket": "CR287-23",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 370,
+              "source_value_km": 99.65400000000011,
+              "chainage_m": 99654,
+              "bracket_row": 1048
+            },
+            {
+              "bracket": "CR287-24",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 371,
+              "source_value_km": 99.66100000000012,
+              "chainage_m": 99661,
+              "bracket_row": 1049
+            },
+            {
+              "bracket": "CR287-25",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 372,
+              "source_value_km": 99.66800000000012,
+              "chainage_m": 99668,
+              "bracket_row": 1050
+            },
+            {
+              "bracket": "CR287-26",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 373,
+              "source_value_km": 99.67500000000013,
+              "chainage_m": 99675,
+              "bracket_row": 1051
+            },
+            {
+              "bracket": "CR287-27",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 374,
+              "source_value_km": 99.68200000000013,
+              "chainage_m": 99682,
+              "bracket_row": 1052
+            },
+            {
+              "bracket": "CR287-28",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 375,
+              "source_value_km": 99.68900000000014,
+              "chainage_m": 99689,
+              "bracket_row": 1053
+            },
+            {
+              "bracket": "CR287-29",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 376,
+              "source_value_km": 99.69600000000014,
+              "chainage_m": 99696,
+              "bracket_row": 1054
+            },
+            {
+              "bracket": "CR287-30",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 377,
+              "source_value_km": 99.70300000000015,
+              "chainage_m": 99703,
+              "bracket_row": 1055
+            },
+            {
+              "bracket": "CR287-31",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 378,
+              "source_value_km": 99.71000000000015,
+              "chainage_m": 99710,
+              "bracket_row": 1056
+            },
+            {
+              "bracket": "CR287-32",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 379,
+              "source_value_km": 99.71700000000016,
+              "chainage_m": 99717,
+              "bracket_row": 1057
+            },
+            {
+              "bracket": "CR287-33",
+              "tension_length": "CR287",
+              "source_sheet": "ISL UT",
+              "source_row": 380,
+              "source_value_km": 99.72400000000016,
+              "chainage_m": 99724,
+              "bracket_row": 1058
+            }
+          ]
+        }
+      ],
+      "candidate": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\metadata-review-2026-12-01\\dav55-tl-bk\\candidates\\ISL metadata.xlsx",
+      "new_sha256": "02e5f6b31dc6e3706c5ff8916b79ead67a9966aae3212f879546edb9124eda4d",
+      "parts_changed": [
+        "xl/worksheets/sheet11.xml",
+        "xl/worksheets/sheet4.xml",
+        "xl/worksheets/sheet13.xml"
+      ],
+      "destination": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\ISL metadata.xlsx",
+      "backup": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\backups\\2026-12-01-dav55-tl-bk-azx3b7jb\\ISL metadata.xlsx",
+      "runtime_preflight": {
+        "ISL UT": {
+          "boundaries": 3,
+          "track_intervals": 697,
+          "thresholds": 28,
+          "tl_atoms": 109,
+          "landmarks": 1
+        },
+        "ISL DT": {
+          "boundaries": 3,
+          "track_intervals": 542,
+          "thresholds": 28,
+          "tl_atoms": 107,
+          "landmarks": 2
+        }
+      }
+    }
+  ],
+  "candidate_validation": "passed",
+  "activation": "passed",
+  "backup": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\backups\\2026-12-01-dav55-tl-bk-azx3b7jb",
+  "release_manifest": "C:\\Smart Maintanence\\TOV1050_Analyzer\\config\\tov1050-metadata-release.json",
+  "release_manifest_sha256": "705e2fd53c5178670ea1296849e3af832c99631c29e71c229cfb13baf2ae9adc"
+}

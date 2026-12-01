@@ -20,8 +20,8 @@ def _excel_value(value):
     return value
 
 
-def export_tov1050_report(results, chart_df=None, metadata=None, *, chart_statistics_df=None,
-                          output_path=None, progress=None):
+def export_tov1050_report(results, chart_df=None, metadata=None, *, chart_statistics_df=None, monthly_chart_df=None,
+                          output_path=None, progress=None, include_sample_lineage=True):
     """Delegate Summary/exception generation, stream ChartData row by row.
 
     This function does not map metadata, aggregate exceptions, or downsample.
@@ -100,7 +100,10 @@ def export_tov1050_report(results, chart_df=None, metadata=None, *, chart_statis
                 if progress and index % 1000 == 0:
                     progress("exporting", index, None, "rows")
         if chart_df is not None and not chart_df.empty:
-            write_frame("ChartData", chart_df, ExcelExporter.chart_report_columns(chart_df))
+            columns = ExcelExporter.chart_report_columns(chart_df, include_sample_lineage=include_sample_lineage)
+            write_frame("ChartData", chart_df, columns)
+        if monthly_chart_df is not None and not monthly_chart_df.empty:
+            write_frame("ChartDataMonthly", monthly_chart_df, ExcelExporter.chart_report_columns(monthly_chart_df))
         if not boundary_review.empty:
             write_frame("MetadataBoundaryReview", boundary_review, list(boundary_review.columns))
         if chart_statistics_df is not None and not chart_statistics_df.empty:
@@ -132,11 +135,13 @@ def export_tov1050_report(results, chart_df=None, metadata=None, *, chart_statis
         target.close()
 
 
-def export_analysis_report(results, chart_df=None, metadata=None, line="", *, chart_statistics_df=None,
-                           output_path=None, progress=None):
-    if chart_statistics_df is not None or output_path is not None or progress is not None:
+def export_analysis_report(results, chart_df=None, metadata=None, line="", *, chart_statistics_df=None, monthly_chart_df=None,
+                           output_path=None, progress=None, include_sample_lineage=True):
+    if chart_statistics_df is not None or monthly_chart_df is not None or output_path is not None or progress is not None:
         return export_tov1050_report(results, chart_df, metadata, chart_statistics_df=chart_statistics_df,
-                                     output_path=output_path, progress=progress)
+                                     monthly_chart_df=monthly_chart_df, output_path=output_path, progress=progress,
+                                     include_sample_lineage=include_sample_lineage)
     if str(line).strip().upper() in LINE_WORKBOOKS and chart_df is not None and len(chart_df) > 50_000:
-        return export_tov1050_report(results, chart_df, metadata)
-    return ExcelExporter.export_report(results, chart_df=chart_df, metadata=metadata)
+        return export_tov1050_report(results, chart_df, metadata, include_sample_lineage=include_sample_lineage)
+    return ExcelExporter.export_report(results, chart_df=chart_df, metadata=metadata,
+                                       include_sample_lineage=include_sample_lineage)

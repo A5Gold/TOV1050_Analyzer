@@ -6,14 +6,23 @@ import { fetchDiagnostics } from '../api/client';
 import AboutGuideTabs from '../components/About/AboutGuideTabs';
 import type { DiagnosticsResponse } from '../types/api';
 import { scrollablePageSx } from '../utils/pageLayout';
+import { useBackendReadiness } from '../api/backendReadiness';
 
 const AboutView: React.FC = () => {
+  const backendReadiness = useBackendReadiness();
   const [diagnostics, setDiagnostics] = useState<DiagnosticsResponse | null>(null);
   const [diagnosticsError, setDiagnosticsError] = useState('');
   const [diagnosticsLoading, setDiagnosticsLoading] = useState(true);
 
   useEffect(() => {
     let disposed = false;
+
+    if (backendReadiness === 'connecting' || backendReadiness === 'offline') {
+      setDiagnostics(null);
+      setDiagnosticsError(backendReadiness === 'offline' ? '分析服務仍未連線，會在服務就緒後重新載入。' : '');
+      setDiagnosticsLoading(backendReadiness === 'connecting');
+      return () => { disposed = true; };
+    }
 
     const loadDiagnostics = async () => {
       try {
@@ -34,7 +43,7 @@ const AboutView: React.FC = () => {
 
     void loadDiagnostics();
     return () => { disposed = true; };
-  }, []);
+  }, [backendReadiness]);
 
   return (
     <Box sx={{ ...scrollablePageSx, width: '100%' }}>

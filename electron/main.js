@@ -9,7 +9,7 @@ let mainWindow;
 let apiProcess;
 let backendStartError = null;
 const DEV_PORT = Number(process.env.TOV1050_DEV_PORT || 5174);
-const API_PORT = 8000;
+const API_PORT = Number(process.env.TOV1050_API_PORT || 8000);
 const HEALTH_CHECK_URL = `http://127.0.0.1:${API_PORT}/api/health`;
 const HEALTH_CHECK_INTERVAL_MS = 500;
 // Backend startup can be slow on first launch (especially unpacking/loading
@@ -103,7 +103,7 @@ function startPythonBackend() {
     console.log(`[Electron] Python Path: ${pythonPath}`);
     console.log(`[Electron] CWD: ${cwd}`);
 
-    apiProcess = spawn(pythonPath, ['-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', '8000'], {
+    apiProcess = spawn(pythonPath, ['-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', String(API_PORT)], {
       cwd: cwd,
       stdio: 'pipe'
     });

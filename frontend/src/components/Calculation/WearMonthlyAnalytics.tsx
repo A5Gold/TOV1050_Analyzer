@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Alert, Box, Button, MenuItem, Stack, Tab, Tabs, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
-import { MonthlyTrend } from './WearMonthlyCharts';
-import { lineColor, monthlyLabel, monthlyStatus, numberText, pointDate, type MonthlyAnalysis } from './wearMonthlyTypes';
+import { useMemo, useState } from 'react';
+import { Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, Popover, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import type { Data } from 'plotly.js';
+import { MonthlyChart, MonthlyTrend } from './WearMonthlyCharts';
+import { HISTORY_START_YEAR, lineColor, monthlyLabel, wearSegmentLabel, monthlyStatus, numberText, pointDate, type MonthlyAnalysis } from './wearMonthlyTypes';
 
 export function thicknessRankingEligible(a: MonthlyAnalysis) {
   const incompatible = Array.isArray(a.warnings) && a.warnings.some(w => String(w).startsWith('incompatible_multiple_series'));
@@ -9,26 +10,105 @@ export function thicknessRankingEligible(a: MonthlyAnalysis) {
   return a.thickness_eligible !== false && !incompatible && ['OCS', 'ORCR'].includes(a.wire_type ?? '') && Boolean(latest) && Number.isFinite(latest?.avg_wear_min) && latest.avg_wear_min >= 0 && latest.avg_wear_min <= 13.2 && a.fit.status !== 'ambiguous_chronology';
 }
 
-export function WearMonthlyAnalysis({ analyses, selected, onSelect }: { analyses: MonthlyAnalysis[]; selected: string; onSelect: (id: string) => void }) {
-  const lines = [...new Set(analyses.map(a => a.line_group))].sort();
-  const selectedRow = analyses.find(a => a.series_id === selected);
-  const [line, setLine] = useState(selectedRow?.line_group ?? lines[0] ?? '');
+export function WearMonthlyAnalysis({ analyses, line, selected, onSelect }: {
+  analyses: MonthlyAnalysis[]; line: string;
+  selected: string; onSelect: (id: string) => void;
+}) {
+  const [hidden, setHidden] = useState<Set<string>>(() => new Set());
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [query, setQuery] = useState('');
-  // A dashboard selection takes precedence until the analyst changes the line.
-  const activeLine = selectedRow?.line_group ?? line;
-  const options = analyses.filter(a => a.line_group === activeLine && monthlyLabel(a).toLowerCase().includes(query.toLowerCase()));
-  const row = selectedRow ?? options[0];
+  const options = analyses.filter(row => row.history.length > 0);
+  const visible = options.filter(row => !hidden.has(row.series_id));
+  const selectedRow = options.find(row => row.series_id === selected);
+  const matches = options.filter(row => wearSegmentLabel(row).toLowerCase().includes(query.trim().toLowerCase()));
+  const from = line === 'all'
+    ? Math.min(...Object.values(HISTORY_START_YEAR))
+    : HISTORY_START_YEAR[line] ?? 2012;
+  const chartLine = line === 'all' ? '全線' : line;
+  const end = new Date().getFullYear();
+  const thresholds = [10.2, 9.1, 8.16, 7.44];
+
+  const chartData = useMemo(() => {
+    const measurements = new Map<string, { dates: string[]; values: number[]; ids: string[]; names: string[] }>();
+    const trends = new Map<string, { line: string; dash: 'dash' | 'solid' | 'dot'; dates: string[]; values: (number | null)[] }>();
+    for (const row of analyses) {
+      if (!row.history.length || hidden.has(row.series_id)) continue;
+      const lineGroup = row.line_group;
+      const name = wearSegmentLabel(row);
+      if (!measurements.has(lineGroup)) measurements.set(lineGroup, { dates: [], values: [], ids: [], names: [] });
+      const series = measurements.get(lineGroup)!;
+      for (const point of row.history) {
+        series.dates.push(pointDate(point));
+        series.values.push(point.avg_wear_min);
+        series.ids.push(row.series_id);
+        series.names.push(name);
+      }
+      const { origin, last_date: last, slope, intercept } = row.fit;
+      if (!origin || !last || slope == null || intercept == null) continue;
+      const dash = row.wire_type === 'ORCR' ? 'dash' : row.wire_type === 'OCS' ? 'solid' : 'dot';
+      const key = lineGroup + dash;
+      if (!trends.has(key)) trends.set(key, { line: lineGroup, dash, dates: [], values: [] });
+      const trend = trends.get(key)!;
+      trend.dates.push(origin, last, last);
+      trend.values.push(intercept, intercept + slope * (Date.parse(last) - Date.parse(origin)) / (365.25 * 86400000), null);
+    }
+    const observed: Data[] = [...measurements].map(([lineGroup, series]) => ({
+      type: 'scattergl', mode: 'markers', name: lineGroup, legendgroup: lineGroup, showlegend: line === 'all',
+      x: series.dates, y: series.values, customdata: series.ids, text: series.names,
+      marker: { color: lineColor(lineGroup), size: 4, opacity: 0.58 },
+      hovertemplate: '%{x|%Y-%m}<br>%{y:.3f} mm<extra>%{text}</extra>',
+    }));
+    const fitted: Data[] = [...trends.values()].map(trend => ({
+      type: 'scatter', mode: 'lines', name: trend.line, legendgroup: trend.line, showlegend: false,
+      x: trend.dates, y: trend.values, connectgaps: false, hoverinfo: 'skip',
+      line: { color: lineColor(trend.line), width: 1, dash: trend.dash },
+    }));
+    return [...fitted, ...observed];
+  }, [analyses, hidden, line]);
+
   return <Stack spacing={2}>
-    {lines.length > 0 && <Tabs value={activeLine} variant="scrollable" scrollButtons="auto" aria-label="分析線路" onChange={(_, value) => { setLine(value); onSelect(analyses.find(a => a.line_group === value)?.series_id ?? ''); }}>{lines.map(l => <Tab key={l} value={l} label={l} />)}</Tabs>}
-    <Stack direction="row" gap={1} flexWrap="wrap"><TextField label="搜尋張力段" size="small" value={query} onChange={e => setQuery(e.target.value)} /><TextField select label="張力段快選" size="small" value={row && options.some(a => a.series_id === row.series_id) ? row.series_id : ''} onChange={e => onSelect(e.target.value)} sx={{ minWidth: 280, maxWidth: '100%' }}>{options.map(a => <MenuItem key={a.series_id} value={a.series_id}>{monthlyLabel(a)}</MenuItem>)}</TextField></Stack>
-    {!row ? <Alert severity="info">保存至少一個月的資料後，選擇張力段查看歷史及預測。</Alert> : <>
-      <Stack direction="row" spacing={4} useFlexGap flexWrap="wrap" sx={{ py: 2, borderTop: 1, borderBottom: 1, borderColor: 'divider' }}>
-        {[['磨耗率 mm/year', numberText(row.fit.mm_per_year)], ['磨耗率 百分點/year', numberText(row.fit.pp_per_year)], ['趨勢殘差標準差 mm', numberText(row.fit.residual_sd)], ['目前週期月份數', String(row.current_points.length)]].map(([label, value]) => <Box key={label}><Typography variant="body2">{label}</Typography><Typography variant="h6" sx={{ fontVariantNumeric: 'tabular-nums' }}>{value}</Typography></Box>)}
+    <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
+      <Button variant="outlined" disabled={!options.length} aria-haspopup="dialog" aria-expanded={Boolean(anchor)}
+        onClick={event => setAnchor(event.currentTarget)}>篩選張力段（{visible.length}／{options.length}）</Button>
+      <TextField select label="單段分析" size="small" value={selectedRow?.series_id ?? ''} onChange={event => onSelect(event.target.value)}
+        sx={{ minWidth: 200, maxWidth: '100%' }} SelectProps={{ displayEmpty: true }} InputLabelProps={{ shrink: true }}>
+        <MenuItem value="">全部顯示中的張力段</MenuItem>
+        {options.map(row => <MenuItem key={row.series_id} value={row.series_id}>{wearSegmentLabel(row)}</MenuItem>)}
+      </TextField>
+    </Stack>
+    <Popover open={Boolean(anchor)} anchorEl={anchor} onClose={() => setAnchor(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}>
+      <Stack role="dialog" aria-label="顯示張力段" spacing={1} sx={{ p: 2, width: 320, maxWidth: '90vw' }}>
+        <TextField autoFocus size="small" label="搜尋張力段" value={query} onChange={event => setQuery(event.target.value)} />
+        <Stack direction="row">
+          <Button onClick={() => setHidden(new Set())}>顯示全部</Button>
+          <Button onClick={() => setHidden(new Set(options.map(row => row.series_id)))}>隱藏全部</Button>
+        </Stack>
+        <Stack sx={{ maxHeight: 300, overflowY: 'auto' }}>
+          {matches.map(row => <FormControlLabel key={row.series_id} label={wearSegmentLabel(row)}
+            control={<Checkbox size="small" checked={!hidden.has(row.series_id)} onChange={(_, checked) => setHidden(old => {
+              const next = new Set(old);
+              if (checked) next.delete(row.series_id);
+              else next.add(row.series_id);
+              return next;
+            })} />} />)}
+        </Stack>
       </Stack>
-      {row.fit.status !== 'ok' && <Alert severity="info">{row.fit.status === 'non_declining' ? '無下降趨勢：磨耗率為 N/A。' : row.fit.status === 'ambiguous_chronology' ? '同日來源時序有衝突，請核對來源。' : '有效月份不足：至少需要兩個不同月份。'}</Alert>}
-      {Array.isArray(row.warnings) && row.warnings.map((w, i) => <Alert key={i} severity="warning">{monthlyStatus(w)}</Alert>)}
-      <MonthlyTrend key={row.series_id} analysis={row} />
-    </>}
+    </Popover>
+    {!options.length ? <Alert severity="info">此線路尚無月度量測。</Alert> : selectedRow ? <>
+      <Stack direction="row" spacing={4} useFlexGap flexWrap="wrap">
+        {[['磨耗率 mm/year', numberText(selectedRow.fit.mm_per_year)], ['磨耗率 百分點/year', numberText(selectedRow.fit.pp_per_year)], ['趨勢殘差標準差 mm', numberText(selectedRow.fit.residual_sd)], ['目前週期月份數', String(selectedRow.current_points.length)]].map(([label, value]) =>
+          <Box key={label}><Typography variant="body2">{label}</Typography><Typography variant="h6">{value}</Typography></Box>)}
+      </Stack>
+      {selectedRow.fit.status !== 'ok' && <Alert severity="info">{monthlyStatus(selectedRow.fit.status)}</Alert>}
+      {Array.isArray(selectedRow.warnings) && selectedRow.warnings.map((warning, index) => <Alert key={index} severity="warning">{monthlyStatus(warning)}</Alert>)}
+      <MonthlyTrend key={selectedRow.series_id} analysis={selectedRow} startYear={HISTORY_START_YEAR[selectedRow.line_group] ?? from} />
+    </> : visible.length ? <MonthlyChart title={`${chartLine} 張力段分析`} xTitle="月份" yTitle="剩餘厚度 (mm)"
+      data={chartData}
+      layout={{ xaxis: { title: { text: '月份' }, type: 'date', range: [`${from}-01-01`, `${end}-12-31`] },
+        yaxis: { title: { text: '剩餘厚度 (mm)' }, range: [7, 13.2] },
+        shapes: thresholds.map(threshold => ({ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: threshold, y1: threshold, line: { color: '#828A97', dash: 'dot', width: 1 } })),
+        annotations: thresholds.map(threshold => ({ xref: 'paper', x: 1, y: threshold, xanchor: 'right', yanchor: 'bottom', text: `${threshold} mm`, showarrow: false })),
+      }} onClick={onSelect} /> : <Alert severity="info">所有張力段目前均已隱藏。</Alert>}
   </Stack>;
 }
 

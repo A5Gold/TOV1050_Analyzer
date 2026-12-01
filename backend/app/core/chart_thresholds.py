@@ -40,7 +40,7 @@ def build_threshold_segments(frame, thresholds, detector=None, line=None, track=
             )
     changes = np.zeros(len(frame), dtype=bool)
     changes[0] = True
-    for column in ("Class", "Track Type", "segment_id", "pass_id"):
+    for column in ("Class", "Track Type", "metadata_segment_id", "segment_id", "pass_id"):
         if column not in frame:
             continue
         values = frame[column].reset_index(drop=True)
@@ -96,12 +96,11 @@ def build_threshold_segments(frame, thresholds, detector=None, line=None, track=
                 segment_location_l1 = location_values.iloc[segment_starts].to_numpy(dtype=float, na_value=np.nan)
             if metric == "stagger":
                 resolved = np.full(len(segment_context), np.nan)
-                if "Track Type" in segment_context:
-                    for track_type in ("Tangent", "Curve"):
-                        values = detector._get_vectorized_threshold(segment_context, thresholds, exception_type, bound,
-                                                                    track_type=track_type)
-                        mask = segment_context["Track Type"].eq(track_type).to_numpy()
-                        resolved[mask] = values.to_numpy(dtype=float, na_value=np.nan)[mask]
+                for track_type in detector._stagger_track_types(segment_context, thresholds, exception_type):
+                    values = detector._get_vectorized_threshold(segment_context, thresholds, exception_type, bound,
+                                                                track_type=track_type)
+                    mask = segment_context["Track Type"].eq(track_type).to_numpy()
+                    resolved[mask] = values.to_numpy(dtype=float, na_value=np.nan)[mask]
                 # Right-hand detector uses -threshold; left uses +threshold.
                 if exception_type == "Stagger Right":
                     resolved = -resolved

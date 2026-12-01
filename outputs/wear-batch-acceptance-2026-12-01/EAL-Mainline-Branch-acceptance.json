@@ -1,0 +1,96 @@
+{
+  "inputs": [
+    {
+      "path": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\exception-reports-2026-12-01\\EAL\\20261007_EAL_LMC D_LMC-LMC_Exception_Report.xlsx",
+      "sha256": "38ffa7a43440a69179e487bf2ba94fcb192da394c9addf1691ecd2294f55b373"
+    },
+    {
+      "path": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\exception-reports-2026-12-01\\EAL\\20261014_EAL_D1_FOT-HUH_Exception_Report.xlsx",
+      "sha256": "2a3117ccb445390b8b0c7ab28d1156732a96288c01b0b66464be18cfb5e97e80"
+    },
+    {
+      "path": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\exception-reports-2026-12-01\\EAL\\20261015_EAL_RAC U_RAC-RAC_Exception_Report.xlsx",
+      "sha256": "c2a897fddcf5b9cfd2c2dcbdf987f0202007e7d803083d801f6c808fc2090d84"
+    },
+    {
+      "path": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\exception-reports-2026-12-01\\EAL\\20261015_EAL_U2_FOT-TAP_Exception_Report.xlsx",
+      "sha256": "2ee5fb8c06dbe93c96a5bf0727dbb8711b500409a32a5a9deeb5997e501e0ff9"
+    }
+  ],
+  "sqlite": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\wear-batch-acceptance-2026-12-01\\eal-branch-test.sqlite",
+  "revision": 1,
+  "cycle_date": "2026-10-15",
+  "count": 48,
+  "tl31": {
+    "line_group": "EAL",
+    "branch": "",
+    "track": "UT",
+    "tension_length": "31",
+    "physical_intervals": [
+      {
+        "track": "UP",
+        "from_m": 113115.45,
+        "to_m": 113195.9,
+        "closed": "both"
+      },
+      {
+        "track": "UP",
+        "from_m": 113196.0,
+        "to_m": 113389.9,
+        "closed": "both"
+      },
+      {
+        "track": "UP",
+        "from_m": 113390.0,
+        "to_m": 113414.45,
+        "closed": "both"
+      },
+      {
+        "track": "UP",
+        "from_m": 113395.95,
+        "to_m": 113411.9,
+        "closed": "both"
+      },
+      {
+        "track": "UP",
+        "from_m": 113412.0,
+        "to_m": 113559.9,
+        "closed": "both"
+      },
+      {
+        "track": "UP",
+        "from_m": 113439.0,
+        "to_m": 113482.9,
+        "closed": "both"
+      },
+      {
+        "track": "UP",
+        "from_m": 113483.0,
+        "to_m": 113547.95,
+        "closed": "both"
+      }
+    ],
+    "statistics_mode": "tov640_cleaned_raw",
+    "geometry_version": "circular-13.2-6.6-120-v1",
+    "model_version": "monthly-exact-chainage-v1",
+    "series_id": "e4409d0f52814b5dd9d08ae0279b1d92e57ee6df7b773ff51801457d537bde65",
+    "wire_type": "OCS",
+    "metadata_fingerprints": [
+      "04deaba144121e140229a67499a153fadf49bdf59e3959865a22fb5a8a561176"
+    ],
+    "cycle_date": "2026-10-15",
+    "avg_wear_min": 12.001522748375116,
+    "sample_count": 1077,
+    "source_lineage": [
+      "2ee5fb8c06dbe93c96a5bf0727dbb8711b500409a32a5a9deeb5997e501e0ff9",
+      "c2a897fddcf5b9cfd2c2dcbdf987f0202007e7d803083d801f6c808fc2090d84"
+    ],
+    "observed_from_m": 113196.0,
+    "observed_to_m": 113547.75,
+    "coverage_status": "observed_points_only",
+    "wear_percentage": 5.149809680967768
+  },
+  "diagnostics": [],
+  "digest": "12533569c0805f063e49003c7b0547f1e540d01c2cf0bf12c5cb39ab596d6e43",
+  "export": "C:\\Smart Maintanence\\TOV1050_Analyzer\\outputs\\wear-batch-acceptance-2026-12-01\\EAL-Mainline-Branch-database.xlsx"
+}

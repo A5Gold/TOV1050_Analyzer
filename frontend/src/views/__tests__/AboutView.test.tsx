@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fetchDiagnostics } from '../../api/client';
 import AboutView from '../AboutView';
+import { BackendReadinessContext } from '../../api/backendReadiness';
 
 vi.mock('../../api/client', () => ({
   fetchDiagnostics: vi.fn(),
@@ -57,6 +58,23 @@ describe('AboutView', () => {
 
     expect(screen.getByLabelText('正在載入執行環境診斷')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Runtime architecture' })).toBeInTheDocument();
+  });
+
+  it('等待後端健康檢查成功後才查詢 diagnostics', async () => {
+    const view = (readiness: 'connecting' | 'ready') => (
+      <BackendReadinessContext.Provider value={readiness}>
+        <AboutView />
+      </BackendReadinessContext.Provider>
+    );
+    const { rerender } = render(view('connecting'));
+
+    expect(fetchDiagnostics).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('tab', { name: '開發者參考' }));
+    expect(screen.getByLabelText('正在載入執行環境診斷')).toBeInTheDocument();
+
+    rerender(view('ready'));
+    expect(await screen.findByRole('table', { name: '執行環境診斷' })).toBeInTheDocument();
+    expect(fetchDiagnostics).toHaveBeenCalledOnce();
   });
 
   it('切換至開發者參考並顯示 diagnostics success', async () => {

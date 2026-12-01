@@ -7,6 +7,31 @@ import pandas as pd
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from app.core.metadata import MetadataManager
+from app.core.analyzers import ExceptionDetector
+
+
+def test_eal_low_s1_uses_mainline_class_and_dedicated_enrichment_sheet():
+    repo = Path(__file__).resolve().parents[2]
+    manager = MetadataManager(config_path=repo / 'config' / 'EAL metadata.xlsx')
+    analyzer = ExceptionDetector(manager)
+
+    for section in ('LOW S1', 'LOW'):
+        boundaries = manager.get_boundaries_for_plot('EAL', 'UP', section)
+        assert boundaries.loc[
+            (boundaries['FromM'] <= 133000) & (boundaries['ToM'] >= 133000), 'Class'
+        ].tolist() == ['EAL']
+        points = pd.DataFrame({'Chainage': [133000, 133140]})
+        analyzer._map_class_info(points, 'EAL', 'UP', section)
+        analyzer._map_track_info(points, 'EAL', section, 'UP')
+        assert points[['Class', 'Track Type', 'Tension Length']].values.tolist() == [
+            ['EAL', 'Curve', '73, X36'],
+            ['EAL', 'Tangent', 'X37'],
+        ]
+        assert points.loc[0, 'Overlap'] == 'Y'
+        assert pd.isna(points.loc[1, 'Overlap'])
+
+    lmc_boundaries = manager.get_boundaries_for_plot('EAL', 'UP', 'LMC')
+    assert lmc_boundaries['Class'].tolist() == ['LMC']
 
 
 def test_get_tension_length_lookup_cleans_thousand_separator_values(tmp_path: Path):

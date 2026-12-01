@@ -29,7 +29,7 @@ def _sheet(book, title, rows, columns=None):
     sheet = book.create_sheet(title)
     columns = columns or list(dict.fromkeys(key for row in rows for key in row))
     sheet.append(columns or ["No records"])
-    for row in rows:
+    for row_number, row in enumerate(rows, start=2):
         _check_cancelled(book)
         values = []
         for key in columns:
@@ -43,9 +43,9 @@ def _sheet(book, title, rows, columns=None):
             values.append(value)
         sheet.append(values)
         # Force arbitrary external strings to text, including '=...' labels.
-        for cell in sheet[sheet.max_row]:
-            if isinstance(cell.value, str):
-                cell.data_type = "s"
+        for column_number, value in enumerate(values, start=1):
+            if isinstance(value, str):
+                sheet.cell(row_number, column_number).data_type = "s"
     sheet.freeze_panes = "B2" if title.startswith("Matrix") else "A2"
     sheet.auto_filter.ref = sheet.dimensions
     for cell in sheet[1]:
@@ -113,17 +113,25 @@ def workbook_bytes(*, kind, snapshot, monthly, analyses, annual, matrix=None, ba
     elif kind == 'batch':
         batch = batch or {}
         _sheet(book, 'Summary', [{k: v for k, v in batch.items()
-                                 if k in ('line_group','cycle_date','preview_digest','can_save','statistics_mode')}])
+                                 if k in ('line_group','cycle_date','cycle_month','cycle_date_source',
+                                          'preview_digest','can_save','statistics_mode')}])
         _sheet(book, 'Batch TL Detail', _detail_rows(batch.get('records', snapshot.get('records', []))))
         missing = []
-        for label, field in (('inside_declared_range', 'missing_inside'), ('whole_line_month', 'missing_line')):
-            values = batch.get(field)
-            if values is None:
-                missing.append(dict(scope=label, status='undetermined: no verified declared range'))
-            elif isinstance(values, dict):
-                missing.append(dict(scope=label, **values))
-            else:
-                missing.extend(dict(scope=label, **row) for row in values)
+        inside = batch.get('missing_inside')
+        if isinstance(inside, dict) and inside.get('status') == 'inferred_from_observed_chainage':
+            missing.extend(dict(scope='inferred_observed_chainage', **row) for row in inside['records'])
+            for area in batch.get('observed_ranges', []):
+                scope = {key: area[key] for key in ('branch', 'track', 'section')}
+                missing.extend(dict(scope='inferred_between_reports', **scope, **gap) for gap in area['gaps'])
+            _sheet(book, 'Observed Chainage', [
+                dict(branch=area['branch'], track=area['track'], section=area['section'], **source)
+                for area in batch.get('observed_ranges', []) for source in area['sources']
+            ])
+        else:
+            # Older clients can still export earlier versions of the batch payload.
+            if isinstance(inside, dict):
+                missing.append(dict(scope='inside_declared_range', **inside))
+            missing.extend(dict(scope='whole_line_month', **row) for row in batch.get('missing_line') or [])
         _sheet(book, 'Missing TL', missing)
     elif kind == "matrix":
         from app.core.calculation.wear_monthly import wear_percentage

@@ -142,6 +142,8 @@ test('real pointer offers explicit choices for coincident exceptions and ignores
   await page.getByRole('menuitem', { name: 'H2 · High Height · L1' }).click();
   await expect.poll(() => plot.evaluate((gd: any) => gd.layout.xaxis.range)).toEqual([900, 1100]);
   await page.getByRole('button', { name: 'Clear Selection' }).click();
+  await expect(plot.locator('.legend')).toHaveCount(0);
+  await page.getByRole('checkbox', { name: 'Legend', exact: true }).check();
   const legend = await plot.locator('.legendtext').filter({ hasText: /^High Height Dots$/ }).boundingBox();
   if (!legend) throw new Error('Marker legend is missing');
   // The legend's transparent toggle rect is the actual pointer target.
