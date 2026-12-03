@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Alert, Box, Button, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Alert, Box, Button, Checkbox, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import RefreshIcon from '@mui/icons-material/Refresh';
 import Plot from 'react-plotly.js';
 import type { Data, Layout } from 'plotly.js';
-import { lineColor, monthlyLabel, monthlyStatus, numberText, pointDate, remainingAreaPercent, wearPercent, wearSegmentLabel, type MonthlyAnalysis, type MonthlyAnnual, type MonthlyPoint, type MonthlyThreshold } from './wearMonthlyTypes';
+import { lineColor, monthlyLabel, monthlyStatus, numberText, pointDate, wearDisplayTrack, wearSegmentLabel, type MonthlyAnalysis, type MonthlyAnnual, type MonthlyPoint, type MonthlyThreshold } from './wearMonthlyTypes';
 
 export function MonthlyChart({ title, data, xTitle, yTitle, layout = {}, onClick, aspectRatio }: {
   title: string; data: Data[]; xTitle: string; yTitle: string; layout?: Partial<Layout>; aspectRatio?: number; onClick?: (seriesId: string) => void;
@@ -23,11 +26,11 @@ export function MonthlyChart({ title, data, xTitle, yTitle, layout = {}, onClick
 
 export function MonthlyDataTable({ rows, onSelect }: { rows: MonthlyPoint[]; onSelect?: (id: string) => void }) {
   return <TableContainer sx={{ maxHeight: 440 }}><Table size="small" stickyHeader aria-label="張力段計算資料">
-    <TableHead><TableRow>{['線路 / 路段 / 方向 / 張力段', '類型', '日期', '剩餘厚度 mm', '磨耗 %'].map(t => <TableCell key={t}>{t}</TableCell>)}</TableRow></TableHead>
+    <TableHead><TableRow>{['線路 / 路段 / 方向 / 張力段', '類型', '日期', '剩餘厚度 mm'].map(t => <TableCell key={t}>{t}</TableCell>)}</TableRow></TableHead>
     <TableBody>{rows.map((row, i) => <TableRow key={`${row.series_id}-${pointDate(row)}-${i}`}>
       <TableCell>{onSelect ? <Button size="small" onClick={() => onSelect(row.series_id)}>{monthlyLabel(row)}</Button> : monthlyLabel(row)}</TableCell>
       <TableCell>{row.wire_type ?? 'Metadata 需檢查'}</TableCell><TableCell>{pointDate(row)}</TableCell>
-      <TableCell align="right">{numberText(row.avg_wear_min)}</TableCell><TableCell align="right">{numberText(row.wear_percentage ?? wearPercent(row.avg_wear_min), 2)}</TableCell>
+      <TableCell align="right">{numberText(row.avg_wear_min)}</TableCell>
     </TableRow>)}</TableBody>
   </Table></TableContainer>;
 }
@@ -35,10 +38,9 @@ export function MonthlyDataTable({ rows, onSelect }: { rows: MonthlyPoint[]; onS
 export function BatchCharts({ rows }: { rows: MonthlyPoint[] }) {
   const [track, setTrack] = useState('All');
   const [section, setSection] = useState('All');
-  const [unit, setUnit] = useState<'mm' | 'area'>('mm');
-  const tracks = [...new Set(rows.map(row => row.track ?? '').filter(Boolean))].sort();
+  const tracks = [...new Set(rows.map(wearDisplayTrack).filter(Boolean))].sort();
   const sections = [...new Set(rows.map(row => String(row.section ?? 'Mainline')))].sort();
-  const filtered = rows.filter(row => (track === 'All' || row.track === track) && (section === 'All' || String(row.section ?? 'Mainline') === section));
+  const filtered = rows.filter(row => (track === 'All' || wearDisplayTrack(row) === track) && (section === 'All' || String(row.section ?? 'Mainline') === section));
   const ordered = [...filtered].sort((a, b) => {
     const from = (row: MonthlyPoint) => {
       const intervals = row.physical_intervals;
@@ -47,16 +49,12 @@ export function BatchCharts({ rows }: { rows: MonthlyPoint[] }) {
     };
     return from(a) - from(b) || monthlyLabel(a).localeCompare(monthlyLabel(b));
   });
-  const yTitle = unit === 'mm' ? '剩餘厚度 (mm)' : '剩餘面積 (%)';
+  const yTitle = '剩餘厚度 (mm)';
   return <><Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
     <TextField select id="wear-chart-track" size="small" label="方向 (Track)" value={track} onChange={e => setTrack(e.target.value)} sx={{ minWidth: 130 }}><MenuItem value="All">全部</MenuItem>{tracks.map(value => <MenuItem key={value} value={value}>{value}</MenuItem>)}</TextField>
     <TextField select id="wear-chart-section" size="small" label="路段 (Section)" value={section} onChange={e => setSection(e.target.value)} sx={{ minWidth: 150 }}><MenuItem value="All">全部</MenuItem>{sections.map(value => <MenuItem key={value} value={value}>{value}</MenuItem>)}</TextField>
-    <ToggleButtonGroup exclusive size="small" value={unit} onChange={(_, value) => value && setUnit(value)} aria-label="磨耗圖表單位"><ToggleButton value="mm">剩餘厚度 (mm)</ToggleButton><ToggleButton value="area">剩餘面積 (%)</ToggleButton></ToggleButtonGroup>
-  </Stack>{ordered.length === 0 ? <Alert severity="info">目前條件下沒有張力段資料。</Alert> : <><MonthlyChart title={unit === 'mm' ? '各張力段平均剩餘厚度' : '各張力段平均剩餘面積'} xTitle="張力段 chainage 次序" yTitle={yTitle} layout={{ yaxis: { range: unit === 'mm' ? [7, 13.2] : [0, 100], title: { text: yTitle }, automargin: true } }} data={[{
-    type: 'bar', x: ordered.map(monthlyLabel), y: ordered.map(r => {
-      if (unit === 'mm') return r.avg_wear_min;
-      return remainingAreaPercent(r.avg_wear_min);
-    }),
+  </Stack>{ordered.length === 0 ? <Alert severity="info">目前條件下沒有張力段資料。</Alert> : <><MonthlyChart title={'各張力段平均剩餘厚度'} xTitle="張力段 chainage 次序" yTitle={yTitle} layout={{ yaxis: { range: [7, 13.2], title: { text: yTitle }, automargin: true } }} data={[{
+    type: 'bar', x: ordered.map(monthlyLabel), y: ordered.map(r => r.avg_wear_min),
     marker: { color: ordered.map(r => lineColor(r.line_group)) }, hovertemplate: '%{x}<br>%{y:.3f}<extra></extra>',
   }]} /><MonthlyDataTable rows={ordered} /></>}</>;
 }
@@ -86,14 +84,10 @@ export function eligibleThreshold(a: MonthlyAnalysis, threshold: number) {
   return t;
 }
 
-export function MonthlyTrend({ analysis: a, startYear }: { analysis: MonthlyAnalysis; startYear?: number }) {
-  const [horizon, setHorizon] = useState(50);
+export function MonthlyTrend({ analysis: a, startYear, endDate }: { analysis: MonthlyAnalysis; startYear?: number; endDate: string }) {
   const history = a.history;
   const current = a.current_points;
   const last = current.slice(-1)[0];
-  const end = new Date(`${pointDate(last ?? history.slice(-1)[0] ?? { cycle_date: new Date().toISOString().slice(0, 10) } as MonthlyPoint).slice(0, 10)}T00:00:00Z`);
-  end.setUTCFullYear(end.getUTCFullYear() + horizon);
-  const endDate = end.toISOString().slice(0, 10);
   const first = startYear ? `${startYear}-01-01` : history[0] && pointDate(history[0]);
   const startCurrent = current[0] && pointDate(current[0]);
   const lastDate = last && pointDate(last);
@@ -118,19 +112,33 @@ export function MonthlyTrend({ analysis: a, startYear }: { analysis: MonthlyAnal
     }
   });
   return <Stack spacing={2}>
-    <Stack direction="row" alignItems="center" spacing={1}><Typography>預測視窗</Typography><ToggleButtonGroup exclusive size="small" value={horizon} onChange={(_, v) => v && setHorizon(v)}>{[10, 20, 50].map(n => <ToggleButton key={n} value={n}>{n} 年</ToggleButton>)}</ToggleButtonGroup></Stack>
     <MonthlyChart title={wearSegmentLabel(a)} data={data} xTitle="日期" yTitle="剩餘厚度 (mm)" layout={{ xaxis: { type: 'date', title: { text: '日期' }, range: [first, endDate] }, yaxis: { title: { text: '剩餘厚度 (mm)' }, range: [7, 13.2] }, shapes: (Array.isArray(a.replacements) ? a.replacements as string[] : []).map(d => ({ type: 'line', x0: d, x1: d, y0: 0, y1: 13.2, line: { color: '#596B80', dash: 'dashdot' } })), annotations: (Array.isArray(a.replacements) ? a.replacements as string[] : []).map(d => ({ x: d, y: 13.2, text: `更換 ${d.slice(0, 7)}`, showarrow: false, yshift: 15 })) }} />
     <TableContainer><Table size="small" aria-label="門檻預測資料"><TableHead><TableRow><TableCell>門檻 mm</TableCell><TableCell>預測日期</TableCell><TableCell>年數 / 狀態</TableCell></TableRow></TableHead><TableBody>{a.thresholds.map(t => <TableRow key={t.threshold_mm}><TableCell>{t.threshold_mm}</TableCell><TableCell>{t.crossing_date ?? '—'}</TableCell><TableCell>{t.years != null && t.years > 100 ? 'Over 100 years' : t.crossing_date ? numberText(t.years, 1) : monthlyStatus(t.status)}</TableCell></TableRow>)}</TableBody></Table></TableContainer>
   </Stack>;
 }
 
 export function countYears(analyses: MonthlyAnalysis[], threshold: number, from: number, to: number) {
+  const byYear = new Map<number, string[]>();
+  for (const analysis of analyses) {
+    const year = eligibleThreshold(analysis, threshold)?.year;
+    if (year == null || year < from || year > to) continue;
+    const names = byYear.get(year) ?? [];
+    names.push(analysis.tension_length);
+    byYear.set(year, names);
+  }
   return Array.from({ length: to - from + 1 }, (_, i) => {
     const year = from + i;
-    const matches = analyses.filter(a => eligibleThreshold(a, threshold)?.year === year);
-    return { year, count: matches.length, names: matches.map(a => a.tension_length) };
+    const names = byYear.get(year) ?? [];
+    return { year, count: names.length, names };
   });
 }
+
+const thresholdGroups = [
+  { label: 'EAL', lines: ['EAL'] },
+  { label: 'TML', lines: ['TML'] },
+  { label: 'URL', lines: ['ISL', 'KTL', 'TKL', 'TWL'] },
+  { label: 'AT&D', lines: ['AEL', 'TCL', 'DRL'] },
+];
 
 export function MonthlyThresholdCharts({ analyses }: { analyses: MonthlyAnalysis[] }) {
   const dataYears = analyses.flatMap(a => a.history.map(p => Number(pointDate(p).slice(0, 4)))).filter(Number.isFinite);
@@ -138,32 +146,97 @@ export function MonthlyThresholdCharts({ analyses }: { analyses: MonthlyAnalysis
   const [threshold, setThreshold] = useState('10.7');
   const [custom, setCustom] = useState('10.7');
   const [from, setFrom] = useState(String(latestYear + 1));
-  const [to, setTo] = useState(String(latestYear + 30));
-  const [range, setRange] = useState<[number, number]>([latestYear + 1, latestYear + 30]);
+  const [to, setTo] = useState(String(latestYear + 50));
+  const [range, setRange] = useState<[number, number]>([latestYear + 1, latestYear + 50]);
   const [error, setError] = useState('');
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [lineFilter, setLineFilter] = useState<string[] | null>(null);
   const value = Number(threshold === 'custom' ? custom : threshold);
   const validThreshold = Number.isFinite(value) && value >= 0 && value <= 13.2;
-  const lines = [...new Set(analyses.map(a => a.line_group))].sort();
-  const sets = useMemo(() => validThreshold && !error ? lines.map(line => ({ line, rows: countYears(analyses.filter(a => a.line_group === line), value, ...range) })) : [], [analyses, value, range, error, validThreshold]);
+  const analysesByLine = useMemo(() => {
+    const byLine = new Map<string, MonthlyAnalysis[]>();
+    for (const analysis of analyses) {
+      const line = byLine.get(analysis.line_group) ?? [];
+      line.push(analysis);
+      byLine.set(analysis.line_group, line);
+    }
+    return byLine;
+  }, [analyses]);
+  const availableLines = thresholdGroups.flatMap(group => group.lines.filter(line => analysesByLine.has(line)));
+  const selectedLines = lineFilter ?? availableLines;
+  const sets = useMemo(() => {
+    if (!validThreshold || error) return [];
+    return thresholdGroups.flatMap(({ label, lines }) => {
+      const series = lines.filter(line => (!lineFilter || lineFilter.includes(line)) && analysesByLine.has(line))
+        .map(line => ({ line, rows: countYears(analysesByLine.get(line) ?? [], value, ...range) }));
+      if (!series.length) return [];
+      const rows = series[0].rows.map(({ year }, index) => {
+        const parts = series.map(({ line, rows }) => ({ line, ...rows[index] }));
+        return { year, count: parts.reduce((sum, part) => sum + part.count, 0), parts };
+      });
+      return [{ label, series, rows }];
+    });
+  }, [analysesByLine, value, range, error, validThreshold, lineFilter]);
   const max = Math.max(4, ...sets.flatMap(s => s.rows.map(r => r.count)));
   return <Stack spacing={2}>
     <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
+      <TextField select size="small" label="篩選線路" value={selectedLines} disabled={!availableLines.length}
+        SelectProps={{ multiple: true, displayEmpty: true, renderValue: selected => {
+          const lines = selected as string[];
+          return lines.length === availableLines.length ? '全部線路' : lines.join('、') || '未選取';
+        } }} InputLabelProps={{ shrink: true }} sx={{ width: 215 }}
+        onChange={event => {
+          const next = event.target.value as unknown as string[] | string;
+          const lines = typeof next === 'string' ? next.split(',') : next;
+          setLineFilter(lines.includes('all') ? null : lines);
+        }}>
+        <MenuItem value="all">全部線路</MenuItem>
+        {availableLines.map(line => <MenuItem key={line} value={line}>
+          <Checkbox size="small" checked={selectedLines.includes(line)} tabIndex={-1} />
+          <Box component="span" sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: lineColor(line), mr: 1 }} />
+          {line}
+        </MenuItem>)}
+      </TextField>
       <TextField select size="small" label="厚度門檻 mm" value={threshold} onChange={e => setThreshold(e.target.value)} sx={{ minWidth: 150 }}>{['10.7', '10.2', '9.1', '8.16', '7.44', 'custom'].map(t => <MenuItem key={t} value={t}>{t === 'custom' ? '自訂' : t}</MenuItem>)}</TextField>
       {threshold === 'custom' && <TextField label="自訂 mm" type="number" size="small" value={custom} onChange={e => setCustom(e.target.value)} inputProps={{ min: 0, max: 13.2, step: 0.01 }} />}
       <TextField label="起始年份" size="small" type="number" value={from} onChange={e => setFrom(e.target.value)} sx={{ width: 130 }} />
       <TextField label="結束年份" size="small" type="number" value={to} onChange={e => setTo(e.target.value)} sx={{ width: 130 }} />
-      <Button variant="outlined" onClick={() => { const f = Number(from), t = Number(to); if (!Number.isInteger(f) || !Number.isInteger(t) || f < 1900 || t > 9999 || t < f || t - f >= 300) { setError('請輸入有效年份，範圍最多 300 年。'); return; } setError(''); setRange([f, t]); }}>套用年份</Button>
-      <Button onClick={() => { setFrom(String(latestYear + 1)); setTo(String(latestYear + 30)); setRange([latestYear + 1, latestYear + 30]); setError(''); }}>重設30年</Button>
+      <Button variant="contained" onClick={() => { const f = Number(from), t = Number(to); if (!Number.isInteger(f) || !Number.isInteger(t) || f < 1900 || t > 9999 || t < f || t - f >= 300) { setError('請輸入有效年份，範圍最多 300 年。'); return; } setError(''); setRange([f, t]); }}>套用年份</Button>
+      <Button variant="outlined" startIcon={<RefreshIcon />} onClick={() => { setFrom(String(latestYear + 1)); setTo(String(latestYear + 50)); setRange([latestYear + 1, latestYear + 50]); setError(''); }}>重設50年</Button>
     </Stack>
     {!validThreshold && <Alert severity="error">門檻必須介於 0 至 13.2 mm。</Alert>}{error && <Alert severity="error">{error}</Alert>}
     {!analyses.length && <Alert severity="info">保存月度量測後，即可查看達標年份分佈。</Alert>}
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' }, gap: 1.5 }}>
-    {sets.map(({ line, rows }) => <Paper key={line} variant="outlined" sx={{ p: 1.5, minWidth: 0 }}>
-      <MonthlyChart aspectRatio={4 / 3} title={`${line} · ${value} mm 達標年份`} xTitle="年份" yTitle="張力段數量 (段)" data={[{ type: 'bar', x: rows.map(r => r.year), y: rows.map(r => r.count), marker: { color: lineColor(line) }, hovertemplate: '%{x} 年：%{y} 段<extra></extra>' }]} layout={{ margin: { t: 8, r: 12, b: 38, l: 40 }, xaxis: { title: { text: '年份', standoff: 4 }, nticks: 4, tickformat: 'd', tickfont: { size: 10 } }, yaxis: { title: { text: '張力段數量 (段)', standoff: 3, font: { size: 10 } }, tickfont: { size: 10 }, range: [0, max], dtick: Math.max(1, Math.ceil(max / 4)) } }} />
-      <Button aria-expanded={Boolean(expanded[line])} aria-controls={`threshold-table-${line}`} onClick={() => setExpanded(prev => ({ ...prev, [line]: !prev[line] }))}>{expanded[line] ? '收起' : '展開'} {line} 年度資料</Button>
-      {expanded[line] && <TableContainer id={`threshold-table-${line}`} sx={{ maxHeight: 350 }}><Table size="small" aria-label={`${line} 達標年份資料`}><TableHead><TableRow><TableCell>年份</TableCell><TableCell>數量</TableCell><TableCell>張力段</TableCell></TableRow></TableHead><TableBody>{rows.map(r => <TableRow key={r.year}><TableCell>{r.year}</TableCell><TableCell>{r.count}</TableCell><TableCell>{r.names.join('、') || '—'}</TableCell></TableRow>)}</TableBody></Table></TableContainer>}
+    {availableLines.length > 0 && !selectedLines.length && <Alert severity="info">請選取至少一條線路。</Alert>}
+    <Box sx={{ containerType: 'inline-size' }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5,
+      '@container (min-width: 720px)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' } }}>
+    {sets.map(({ label, series, rows }) => <Paper key={label} variant="outlined" sx={{ p: 1.5, minWidth: 0 }}>
+      <MonthlyChart aspectRatio={4 / 3} title={`${label} · ${value} mm 達標年份`} xTitle="年份" yTitle="張力段數量 (段)"
+        data={series.map(({ line, rows: lineRows }) => ({
+          type: 'bar', name: line, x: lineRows.map(r => r.year), y: lineRows.map(r => r.count),
+          customdata: rows.map(r => r.count), marker: { color: lineColor(line) },
+          hovertemplate: '%{x} 年 · %{fullData.name} %{y} 段<br>合計 %{customdata} 段<extra></extra>',
+        }))}
+        layout={{ barmode: 'stack', showlegend: series.length > 1,
+          legend: { orientation: 'h', y: 1.16, itemclick: false, itemdoubleclick: false },
+          margin: { t: series.length > 1 ? 35 : 8, r: 12, b: 38, l: 47 },
+          xaxis: { title: { text: '年份', standoff: 4 }, nticks: 4, tickformat: 'd', tickfont: { size: 10 } },
+          yaxis: { title: { text: '張力段數量 (段)', standoff: 3, font: { size: 10 } }, tickfont: { size: 10 }, range: [0, max], dtick: Math.max(1, Math.ceil(max / 4)) } }} />
+      <Button variant="outlined" size="small" startIcon={expanded[label] ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+        sx={{ mt: 1 }} aria-expanded={Boolean(expanded[label])} aria-controls={`threshold-table-${label}`} onClick={() => setExpanded(prev => ({ ...prev, [label]: !prev[label] }))}>{expanded[label] ? '收起' : '展開'} {label} 年度資料</Button>
+      {expanded[label] && <TableContainer id={`threshold-table-${label}`} sx={{ maxHeight: 350 }}>
+        <Table size="small" aria-label={`${label} 達標年份資料`}>
+          <TableHead><TableRow><TableCell>年份</TableCell><TableCell>合計</TableCell><TableCell>張力段</TableCell></TableRow></TableHead>
+          <TableBody>{rows.map(row => <TableRow key={row.year}>
+            <TableCell>{row.year}</TableCell><TableCell>{row.count}</TableCell>
+            <TableCell>{row.parts.filter(part => part.count).map(part => (
+              <Box key={part.line}>{part.line}（{part.count}）{part.names.join('、')}</Box>
+            ))}{row.count === 0 && '—'}</TableCell>
+          </TableRow>)}</TableBody>
+        </Table>
+      </TableContainer>}
     </Paper>)}
+    </Box>
     </Box>
   </Stack>;
 }
@@ -184,7 +257,6 @@ export function MonthlyAnnualCharts({ rows, line = 'all' }: { rows: MonthlyAnnua
   const currentYear = new Date().getFullYear();
   const [from, setFrom] = useState('2017');
   const [to, setTo] = useState(String(currentYear));
-  const [unit, setUnit] = useState<'mm' | 'pp'>('mm');
   const [matrixOpen, setMatrixOpen] = useState(false);
   const validRange = Number.isInteger(Number(from)) && Number.isInteger(Number(to)) &&
     Number(from) >= 1900 && Number(to) <= 9999 && Number(from) <= Number(to) && Number(to) - Number(from) < 300;
@@ -197,47 +269,41 @@ export function MonthlyAnnualCharts({ rows, line = 'all' }: { rows: MonthlyAnnua
     group.push(row);
     groups.set(key, group);
   }
-  const series = [...groups].filter(([, values]) => values.some(row => row.mm_per_year != null || row.pp_per_year != null));
+  const series = [...groups].filter(([, values]) => values.some(row => row.mm_per_year != null));
   const years = Array.from({ length: validRange ? Number(to) - Number(from) + 1 : 0 }, (_, index) => Number(from) + index);
-  const unitLabel = unit === 'mm' ? 'mm/year' : '百分點/year';
+  const unitLabel = 'mm/year';
   const splitLines = new Set(['KTL', 'ISL', 'EAL', 'TML']);
   return <Stack spacing={2}>
     <Stack direction="row" gap={1} flexWrap="wrap">
       <TextField label="開始年度" size="small" type="number" value={from} onChange={e => setFrom(e.target.value)} sx={{ width: 135 }} />
       <TextField label="結束年度" size="small" type="number" value={to} onChange={e => setTo(e.target.value)} sx={{ width: 135 }} />
-      <ToggleButtonGroup exclusive size="small" value={unit} onChange={(_, v) => v && setUnit(v)} aria-label="年度磨耗率單位">
-        <ToggleButton value="mm">mm/year</ToggleButton><ToggleButton value="pp">百分點/year</ToggleButton>
-      </ToggleButtonGroup>
     </Stack>
     {!validRange ? <Alert severity="error">請輸入正確年度範圍（最多 300 年）。</Alert> : !series.length ? <Alert severity="info">此期間尚無年度磨耗率。</Alert> : <>
       <MonthlyChart title="年度平均磨耗率" xTitle="年度" yTitle={unitLabel} data={series.map(([key, values]): Data => {
         const { line_group, wire_type } = values[0];
         return {
           type: 'scatter', mode: 'lines+markers', name: splitLines.has(line_group) ? key : line_group, connectgaps: false,
-          x: values.map(row => row.year), y: values.map(row => unit === 'mm' ? row.mm_per_year : row.pp_per_year),
+          x: values.map(row => row.year), y: values.map(row => row.mm_per_year),
           line: { color: lineColor(line_group), dash: wire_type === 'ORCR' ? 'dash' : 'solid', width: 2 },
           marker: { symbol: wire_type === 'ORCR' ? 'diamond' : 'circle', size: 6 },
           hovertemplate: `%{x} 年<br>%{y:.4f} ${unitLabel}<extra>%{fullData.name}</extra>`,
         };
       })} layout={{ xaxis: { title: { text: '年度' }, range: [Number(from) - 0.25, Number(to) + 0.25], dtick: 1 }, yaxis: { title: { text: unitLabel }, autorange: true } }} />
-      <Button sx={{ alignSelf: 'flex-start' }} aria-expanded={matrixOpen} aria-controls="wear-annual-matrix"
+      <Button variant="outlined" startIcon={matrixOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+        sx={{ alignSelf: 'flex-start' }} aria-expanded={matrixOpen} aria-controls="wear-annual-matrix"
         onClick={() => setMatrixOpen(value => !value)}>{matrixOpen ? '收起年度矩陣' : '展開年度矩陣'}</Button>
       {matrixOpen && <TableContainer id="wear-annual-matrix" sx={{ maxHeight: 440 }}>
         <Table size="small" stickyHeader aria-label="年度比較資料矩陣">
           <TableHead>
-            <TableRow><TableCell rowSpan={2}>年度</TableCell>
-              {series.map(([key]) => <TableCell key={key} colSpan={2} align="center" scope="colgroup">{key}</TableCell>)}
-            </TableRow>
-            <TableRow>{series.flatMap(([key]) => ['mm/year', '百分點/year'].map(label =>
-              <TableCell key={`${key}-${label}`} align="right" sx={{ whiteSpace: 'nowrap' }}>{label}</TableCell>))}
+            <TableRow><TableCell>年度</TableCell>
+              {series.map(([key]) => <TableCell key={key} align="right" scope="col">{key} (mm/year)</TableCell>)}
             </TableRow>
           </TableHead>
           <TableBody>{years.map((year, index) => <TableRow key={year}>
             <TableCell scope="row" component="th">{year}</TableCell>
-            {series.flatMap(([key, values]) => [
-              <TableCell key={`${key}-mm`} align="right">{numberText(values[index]?.mm_per_year)}</TableCell>,
-              <TableCell key={`${key}-pp`} align="right">{numberText(values[index]?.pp_per_year)}</TableCell>,
-            ])}
+            {series.map(([key, values]) =>
+              <TableCell key={key} align="right">{numberText(values[index]?.mm_per_year)}</TableCell>
+            )}
           </TableRow>)}</TableBody>
         </Table>
       </TableContainer>}

@@ -202,7 +202,7 @@ export const useDatabaseStore = create<DatabaseStoreState>((set, get) => ({
     });
     
     try {
-      const mergedFilters = { ...get().repeatedFilters, ...filters };
+      const mergedFilters = filters;
       const queryString = buildQueryParams(mergedFilters);
       
       const response = await apiClient.get<RepeatedRecordsResponse>(
@@ -314,7 +314,7 @@ export const useDatabaseStore = create<DatabaseStoreState>((set, get) => ({
   
   exportRepeatedRecords: async (filters = {}) => {
     try {
-      const mergedFilters = { ...get().repeatedFilters, ...filters };
+      const mergedFilters = filters;
       const queryString = buildQueryParams(mergedFilters);
       
       const response = await apiClient.get(

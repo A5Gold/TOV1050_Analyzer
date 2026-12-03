@@ -65,7 +65,6 @@ import { GridColumnVisibilityModel } from '@mui/x-data-grid';
 import * as XLSX from 'xlsx';
 import { scrollablePageSx } from '../utils/pageLayout';
 import { PARENT_LINES } from '../config/lineCatalog';
-import { isExceptionMeasurementField } from '../utils/exceptionNumberFormat';
 
 // =============================================================================
 // CONSTANTS
@@ -292,34 +291,12 @@ const DatabaseRecordView: React.FC = () => {
     // setSelectedRows([]);
   };
 
-  // Ad hoc export for the selected/loaded rows.
-  const handleExportSelected = useCallback((records: SavedRepeatedRecord[]) => {
-    const worksheet = XLSX.utils.json_to_sheet(records);
-    if (worksheet['!ref']) {
-      const range = XLSX.utils.decode_range(worksheet['!ref']);
-      for (let column = range.s.c; column <= range.e.c; column++) {
-        const field = worksheet[XLSX.utils.encode_cell({ r: range.s.r, c: column })]?.v;
-        if (typeof field !== 'string' || !isExceptionMeasurementField(field)) continue;
-        for (let row = range.s.r + 1; row <= range.e.r; row++) {
-          const cell = worksheet[XLSX.utils.encode_cell({ r: row, c: column })];
-          if (cell?.t === 'n') cell.z = Number.isInteger(cell.v) ? '0' : '0.###';
-        }
-      }
-    }
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Exported Records');
-    XLSX.writeFile(workbook, `exported_records_${new Date().toISOString().slice(0, 10)}.xlsx`);
-    setToast({ open: true, message: `Exported ${records.length} records`, severity: 'success' });
-  }, []);
-
   const handleExport = async () => {
     setExporting(true);
     setToast({ open: true, message: 'Generating export file...', severity: 'info' });
 
     try {
-      // Phase 10.10-C: Use store's current repeatedFilters (set by FilterPanel)
-      const { repeatedFilters } = useDatabaseStore.getState();
-      await exportRepeatedRecords(repeatedFilters);
+      await exportRepeatedRecords();
       setToast({ open: true, message: 'Follow-up action list exported successfully!', severity: 'success' });
     } catch (error) {
       console.error('Export failed:', error);
@@ -439,45 +416,17 @@ const DatabaseRecordView: React.FC = () => {
               })}>
               Batch Delete
             </Button>
-            <Button size="small" variant="outlined" startIcon={<FileDownloadIcon />}
-              disabled={currentLoading || repeatedRecords.length === 0}
-              onClick={() => handleExportSelected(selectedRows.length ? selectedRows : repeatedRecords)}>
-              {selectedRows.length ? 'Export Selected Rows' : 'Export Loaded Rows'}
+            <Button size="small" variant="outlined" startIcon={<EditIcon />}
+              disabled={isBatchSaving || !repeatedRecords.length}
+              title={selectedRows.length
+                ? `Batch edit the ${selectedRows.length} selected records`
+                : `Batch edit the ${repeatedRecords.length} records currently loaded in the table`}
+              onClick={() => {
+                if (!selectedRows.length) setSelectedRows(repeatedRecords);
+                handleOpenBatchEdit();
+              }}>
+              Batch Edit ({selectedRows.length || repeatedRecords.length})
             </Button>
-            
-            {/* Batch Edit Button - Selection based (only shown when rows selected) */}
-            {selectedRows.length > 0 && (
-              <Button
-                size="small"
-                variant="outlined"
-                color="primary"
-                startIcon={<EditIcon />}
-                onClick={handleOpenBatchEdit}
-                disabled={isBatchSaving}
-              >
-                Batch Edit ({selectedRows.length})
-              </Button>
-            )}
-            
-            {/* Bug 10.9.1-5 FIX: Batch Edit by Filter - Alternative to row selection */}
-            {/* Always visible when there are filtered records */}
-            {repeatedRecords.length > 0 && (
-              <Button
-                size="small"
-                variant="outlined"
-                color="secondary"
-                startIcon={<EditIcon />}
-                onClick={() => {
-                  // Use all currently displayed (filtered) records for batch edit
-                  setSelectedRows(repeatedRecords);
-                  handleOpenBatchEdit();
-                }}
-                disabled={isBatchSaving}
-                title={`Batch edit the ${repeatedRecords.length} records currently loaded in the table`}
-              >
-                Batch Edit Loaded ({repeatedRecords.length})
-              </Button>
-            )}
 
             {/* Feature-002: Save Edit button (replaces immediate save) */}
             <Button

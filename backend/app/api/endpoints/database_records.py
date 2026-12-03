@@ -839,11 +839,14 @@ async def export_repeated_records(
                 ])
                 empty_df.to_excel(writer, sheet_name=sheet_name, index=False)
             else:
-                df.to_excel(writer, sheet_name=sheet_name, index=False)
-                ExcelExporter._format_measurements(
-                    writer.sheets[sheet_name], EXCEPTION_NUMBER_COLUMNS, EXCEPTION_NUMBER_FORMAT,
-                )
-        
+                sheets = [(sheet_name, df)] if line else df.groupby('Line', dropna=False, sort=True)
+                for label, records in sheets:
+                    name = str(label) if pd.notna(label) else 'Unknown'
+                    records.to_excel(writer, sheet_name=name, index=False)
+                    ExcelExporter._format_measurements(
+                        writer.sheets[name], EXCEPTION_NUMBER_COLUMNS, EXCEPTION_NUMBER_FORMAT,
+                    )
+
         output.seek(0)
         
         # Generate filename - Phase 11 Issue 5: New naming format

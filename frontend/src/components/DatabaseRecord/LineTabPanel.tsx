@@ -13,6 +13,7 @@
  * Date: 2026-02-01
  */
 
+import { lineColor } from '../Calculation/wearMonthlyTypes';
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import {
   Box,
@@ -261,7 +262,7 @@ const LineTabPanel: React.FC<LineTabPanelProps> = ({
                 iconPosition="start"
                 label={
                   <Stack direction="row" spacing={1} alignItems="center">
-                    <Typography>{tab.label}</Typography>
+                    <Box component="span" aria-hidden="true" sx={{ width: 9, height: 9, borderRadius: "50%", bgcolor: lineColor(tab.value) }} /><Typography>{tab.label}</Typography>
                     <Chip
                       label={lineCounts[tab.value]}
                       size="small"

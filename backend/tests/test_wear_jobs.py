@@ -36,6 +36,46 @@ def finish(manager, job_id):
     manager.jobs[job_id].future.result(timeout=5)
 
 
+def test_monthly_save_reuses_owned_preview_and_is_idempotent(manager, monkeypatch):
+    from app.core.calculation import wear_monthly_ingest
+    from app.core.wear_job_context import CURRENT_WEAR_JOB
+
+    payload = {'line_group': 'EAL', 'metadata_fingerprints': ['current'], 'preview_digest': 'digest'}
+    calls = []
+
+    def preview(**_):
+        job = CURRENT_WEAR_JOB.get().job
+        job.work['monthly_preview'] = payload
+        job.retain_result = True
+        return {'preview_digest': 'digest'}
+
+    def save(*args):
+        calls.append(args)
+        return {'revision': 1}
+
+    monkeypatch.setattr(wear_monthly, 'preview', preview)
+    monkeypatch.setattr(wear_monthly, 'save_preview_payload', save)
+    monkeypatch.setattr(wear_monthly_ingest, 'load_roster', lambda _: [{'metadata_fingerprint': 'current'}])
+    with TestClient(app) as client:
+        preview_id = submit(client, system='monthly')
+        finish(manager, preview_id)
+        manager.jobs[preview_id].finished_at -= 2 * manager.ttl_seconds
+        manager.cleanup()
+        request = dict(OWNER, preview_job_id=preview_id, request_id='request-1',
+                       preview_digest='digest', expected_revision=0, reactivate_deleted=False)
+        assert client.post(BASE+'/monthly-save', json={**request, 'client_session_id': 'other'}).status_code == 409
+        first = client.post(BASE+'/monthly-save', json=request)
+        assert first.status_code == 202
+        save_id = first.json()['job_id']
+        finish(manager, save_id)
+        repeated = client.post(BASE+'/monthly-save', json=request)
+        assert repeated.json()['job_id'] == save_id
+        assert client.post(BASE+'/monthly-save', json={**request, 'expected_revision': 1}).status_code == 409
+        assert calls == [(payload, 'digest', 0, False)]
+        assert client.delete(f'{BASE}/{preview_id}/monthly-preview', params=OWNER).status_code == 204
+        assert preview_id not in manager.jobs
+
+
 def test_short_submission_owner_progress_health_cancel_and_cleanup(manager, monkeypatch):
     entered, release = Event(), Event()
     def execute(*args):

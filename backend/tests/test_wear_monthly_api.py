@@ -62,6 +62,49 @@ def test_stale_edit_and_matrix_roster_blank(client):
     assert client.get(BASE+'/matrix', params=dict(line_group='TWL', from_month='bad')).status_code == 422
 
 
+def test_matrix_combines_history_and_saved_batches_by_track_and_tl(client):
+    seed([dict(point('2024-01-12', 12), series_id='history', track='UP'),
+          dict(point('2024-02-12', 11), series_id='history', track='UP')])
+    seed([point('2024-02-25', 10), point('2024-03-12', 9)])
+    matrix = client.get(BASE+'/matrix', params={'line_group': 'TWL', 'complete': True}).json()
+    row, = [row for row in matrix['rows'] if row['values']]
+    assert row['values'] == {'2024-01': 12, '2024-02': 10, '2024-03': 9}
+    assert row['source_series_by_month'] == {
+        '2024-01': ['history'], '2024-02': ['history', 's'], '2024-03': ['s'],
+    }
+    workbook = client.get(BASE+'/export', params={'kind': 'matrix', 'line_group': 'TWL'})
+    assert workbook.is_success
+    matrix_sheet = load_workbook(BytesIO(workbook.content))['Matrix Thickness']
+    assert matrix_sheet.freeze_panes == 'E2'
+    assert matrix_sheet.max_row == 3  # Header, measured TL, and one unmeasured TL.
+    assert len(read_sync(workbook.content)[0]) == 4
+    changes = [dict(series_id=sid, month='2024-02', delete=True) for sid in row['source_series_by_month']['2024-02']]
+    revised = client.post(BASE+'/matrix/revise', json=dict(changes=changes, expected_revision=matrix['revision']))
+    assert revised.is_success, revised.text
+    result = client.get(BASE+'/matrix', params={'line_group': 'TWL', 'complete': True}).json()
+    updated, = [item for item in result['rows'] if item['row_id'] == row['row_id']]
+    assert updated['values'] == {'2024-01': 12, '2024-03': 9}
+
+
+def test_latest_saved_batch_continues_history_and_threshold_fit(client):
+    seed([dict(point('2024-01-12', 12), series_id='historical', track='UP', statistics_mode=api.domain.HISTORICAL_MODE),
+          dict(point('2024-07-12', 11.9), series_id='historical', track='UP', statistics_mode=api.domain.HISTORICAL_MODE)])
+    seed([dict(point('2025-01-12', 11.8), statistics_mode=api.MODE)])
+    query = {'compact': True, 'include_annual': False}
+    analysis, = client.get(BASE+'/snapshot', params=query).json()['analyses']
+    assert analysis['fit']['last_date'] == '2025-01-01'
+    assert analysis['fit']['observation_count'] == 3
+    assert analysis['ranking_eligible']
+    assert any(t['threshold_mm'] == 10.2 and t['status'] == 'future' for t in analysis['thresholds'])
+
+    seed([dict(point('2025-04-12', 13.2), statistics_mode=api.MODE),
+          dict(point('2025-07-12', 13.1), statistics_mode=api.MODE)])
+    analysis, = client.get(BASE+'/snapshot', params=query).json()['analyses']
+    assert analysis['replacements'][-1] == '2025-04-12'
+    assert analysis['fit']['origin'] == '2025-04-01'
+    assert analysis['fit']['observation_count'] == 2
+
+
 def test_history_lists_filtered_series_and_returns_only_selected_window(client):
     identity = {**point('2024-01-10', 13.2), 'series_id':'selected', 'tension_length':'TL 1', 'branch':'Mainline'}
     selected = [dict(identity, cycle_date='2024-01-10', avg_wear_min=13.2),
@@ -123,17 +166,37 @@ def test_excel_roundtrip_preserves_replacement_and_is_idempotent(client):
     assert again.json()['revision'] == snapshot['revision']
 
 
-def test_sync_explicit_conflict_and_stale_revision(client):
+def test_sync_older_workbook_keeps_local_edit_and_rejects_stale_revision(client):
     seed([point('2024-01-10', 12)])
     exported = client.get(BASE+'/export', params={'kind':'database'}).content
     client.post(BASE+'/revise', json=dict(series_id='s', month='2024-01', value=11, expected_revision=1))
     preview = client.post(BASE+'/sync/preview', files=upload(exported)).json()
-    key = preview['conflicts'][0]['key']
-    assert client.post(BASE+'/sync/apply', files=upload(exported), data=dict(choices='{}',digest=preview['digest'],expected_revision=2)).status_code == 422
-    assert client.post(BASE+'/sync/apply', files=upload(exported), data=dict(choices=json.dumps({key:'incoming'}),digest=preview['digest'],expected_revision=1)).status_code == 409
-    response = client.post(BASE+'/sync/apply', files=upload(exported), data=dict(choices=json.dumps({key:'incoming'}),digest=preview['digest'],expected_revision=2))
-    assert response.status_code == 200, response.text
-    assert client.get(BASE+'/snapshot').json()['monthly_points'][0]['avg_wear_min'] == 12
+    assert preview['automatic_choices'] == {'s|2024-01': 'local'}
+    assert not preview['conflicts']
+    request = dict(choices='{}', digest=preview['digest'], expected_revision=1)
+    assert client.post(BASE+'/sync/apply', files=upload(exported), data=request).status_code == 409
+    request['expected_revision'] = 2
+    response = client.post(BASE+'/sync/apply', files=upload(exported), data=request)
+    assert response.status_code == 200 and response.json()['duplicate']
+    assert client.get(BASE+'/snapshot').json()['monthly_points'][0]['avg_wear_min'] == 11
+
+
+def test_sync_newer_month_wins_and_keeps_its_update_time(client):
+    from app.core.calculation.wear_monthly_excel import workbook_bytes
+    seed([point('2024-01-10', 12)])
+    incoming = dict(point('2024-01-10', 11), saved_at='2025-01-01T00:00:00+00:00',
+                    last_updated='2099-01-01T00:00:00+00:00')
+    workbook = workbook_bytes(kind='database', snapshot={'records': [incoming], 'revision': 0},
+                              monthly=[], analyses=[], annual=[])
+    preview = client.post(BASE+'/sync/preview', files=upload(workbook)).json()
+    assert preview['automatic_choices'] == {'s|2024-01': 'incoming'}
+    applied = client.post(BASE+'/sync/apply', files=upload(workbook),
+                          data=dict(choices='{}', digest=preview['digest'], expected_revision=1))
+    assert applied.status_code == 200, applied.text
+    exported = client.get(BASE+'/export').content
+    rows, _ = read_sync(exported)
+    assert next(row for row in rows if row.get('_month_override'))['last_updated'] == incoming['last_updated']
+    assert client.get(BASE+'/snapshot').json()['monthly_points'][0]['avg_wear_min'] == 11
 
 
 def test_formula_rejected_and_matrix_export_is_real_xlsx(client):
@@ -146,7 +209,13 @@ def test_formula_rejected_and_matrix_export_is_real_xlsx(client):
     response = client.get(BASE+'/export', params=dict(kind='matrix', line_group='TWL'))
     assert response.status_code == 200, response.text
     book = load_workbook(BytesIO(response.content))
+    assert [sheet.title for sheet in book if sheet.sheet_state == 'visible'] == ['Matrix Thickness']
+    assert client.post(BASE+'/sync/preview', files=upload(response.content)).status_code == 200
     assert book['Matrix Thickness']['F3'].value is None or book['Matrix Thickness']['F2'].value is None
+    book['Matrix Thickness']['E2'] = 11.5
+    modified = BytesIO()
+    book.save(modified)
+    assert client.post(BASE+'/sync/preview', files=upload(modified.getvalue())).status_code == 422
 
 
 def test_annual_null_not_zero_and_roster_denominator(client):

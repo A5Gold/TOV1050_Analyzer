@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { vi } from 'vitest';
 import MetadataEditorView, { transformGridToMetadata, transformMetadataToGrid } from '../MetadataEditorView';
@@ -28,6 +28,22 @@ describe('MetadataEditorView', () => {
         expect(screen.getByText('Boundaries')).toBeInTheDocument(); // Mapped from 'Exception Boundarys'
         expect(screen.getByText('EAL UP')).toBeInTheDocument(); // Raw name
     });
+  });
+
+  test.each(['EAL', 'TML'])('uses DT labels with the original %s workbook sheets and columns', async (line) => {
+    vi.mocked(metadataApi.getSheetNames).mockResolvedValue(['Exception Boundarys', `${line} DN`]);
+    vi.mocked(metadataApi.getMetadata).mockResolvedValue([{ 'DN Track FromM': 100, 'DN Track ToM': 150 }]);
+
+    render(<MetadataEditorView />);
+    fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Configuration File' }));
+    fireEvent.click(screen.getByRole('option', { name: `${line} metadata.xlsx` }));
+
+    const downTab = await screen.findByRole('tab', { name: `${line} DT` });
+    await waitFor(() => expect(metadataApi.getMetadata).toHaveBeenCalledWith(`${line} metadata.xlsx`, 'Exception Boundarys'));
+    expect(await screen.findByRole('columnheader', { name: 'DT Track FromM' })).toBeInTheDocument();
+
+    fireEvent.click(downTab);
+    await waitFor(() => expect(metadataApi.getMetadata).toHaveBeenCalledWith(`${line} metadata.xlsx`, `${line} DN`));
   });
 
   test('renders undo button', async () => {

@@ -77,7 +77,6 @@ def resolve_master_list_rows(rows, expected_line=''):
             normalized = _resolve_row(row)
             if expected_line and normalized['line'] != expected_line:
                 raise ValueError(f'混合路線 {expected_line} / {normalized["line"]}')
-            expected_line = normalized['line']
             validated.append({**normalized, '__excel_row': row_number})
         except ValueError as exc:
             raise ValueError(f'Excel 第 {row_number} 列：{exc}') from exc

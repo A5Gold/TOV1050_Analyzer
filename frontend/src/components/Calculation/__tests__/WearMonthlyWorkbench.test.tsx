@@ -1,14 +1,22 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import userEvent from '@testing-library/user-event';
 import WearMonthlyWorkbench, { resetWearWorkbenchMemory } from '../WearMonthlyWorkbench';
 import { MonthlyAnnualCharts, MonthlyThresholdCharts, MonthlyTrend, annualRowsForRange, countYears, eligibleThreshold, thresholdFor } from '../WearMonthlyCharts';
 import { thicknessRankingEligible } from '../WearMonthlyAnalytics';
 import { wearMonthlyApi } from '../wearMonthlyApi';
-import { wearPercent } from '../wearMonthlyTypes';
 import type { MonthlyAnalysis, MonthlySnapshot } from '../wearMonthlyTypes';
 
-vi.mock('react-plotly.js', () => ({ default: (props: Record<string, unknown>) => <div data-testid="monthly-plot">{JSON.stringify({ data: props.data, layout: props.layout })}</div> }));
+vi.mock('react-plotly.js', () => ({
+  default: (props: {
+    data: { customdata?: unknown[] }[];
+    layout: unknown;
+    onClick?: (event: { points: { customdata: unknown }[] }) => void;
+  }) => <div data-testid="monthly-plot" onClick={() => {
+    const trace = props.data.find(item => typeof item.customdata?.[0] === 'string');
+    if (trace) props.onClick?.({ points: [{ customdata: trace.customdata?.[0] }] });
+  }}>{JSON.stringify({ data: props.data, layout: props.layout })}</div>,
+}));
 
 const analysis: MonthlyAnalysis = {
   series_id: 'tl-a', line_group: 'KTL', branch: 'Mainline', track: 'UP', tension_length: 'TL1', wire_type: 'OCS', ranking_eligible: true,
@@ -33,13 +41,9 @@ it('defaults to the batch workbench and lazily loads the monthly matrix', async 
   expect(wearMonthlyApi.snapshot).not.toHaveBeenCalled();
   expect(wearMonthlyApi.matrix).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: '月度資料庫' }));
-  const expand = await screen.findByRole('button', { name: '展開 全線張力段 × 月份矩陣' }, { timeout: 15000 });
-  expect(expand).toHaveAttribute('aria-expanded', 'false');
-  expect(screen.queryByRole('table', { name: '月度矩陣' })).not.toBeInTheDocument();
-  expect(wearMonthlyApi.matrix).not.toHaveBeenCalled();
-  fireEvent.click(expand);
-  await screen.findByRole('table', { name: '月度矩陣' });
-  expect(wearMonthlyApi.matrix).toHaveBeenCalledWith(expect.objectContaining({ line_group: 'KTL', offset: 0, limit: 50 }), expect.any(AbortSignal));
+  await screen.findByRole('table', { name: '月度矩陣' }, { timeout: 15000 });
+  expect(wearMonthlyApi.matrix).toHaveBeenCalledWith({ line_group: undefined, complete: true }, expect.any(AbortSignal));
+  expect(wearMonthlyApi.snapshot).not.toHaveBeenCalled();
 }, 30000);
 
 it('shows load errors and allows retry instead of showing stale analysis', async () => {
@@ -63,13 +67,57 @@ it('opens one history chart with measured sections from every line and can switc
   expect(JSON.parse(screen.getByTestId('monthly-plot').textContent!).layout.yaxis.range).toEqual([7, 13.2]);
   const chart = JSON.parse(screen.getByTestId('monthly-plot').textContent!);
   expect(screen.getByRole('figure', { name: '全線 張力段分析' })).toBeVisible();
-  expect(chart.data.filter((trace: { mode: string }) => trace.mode === 'markers').map((trace: { name: string }) => trace.name)).toEqual(['KTL', 'EAL']);
+  expect(chart.layout.xaxis.range[0]).toBe('2012-01-01');
+  expect(chart.layout.annotations.some((item: { text: string }) => item.text === '今日')).toBe(true);
+  expect(chart.data.filter((trace: { mode: string; showlegend: boolean }) => trace.mode === 'markers' && trace.showlegend).map((trace: { name: string }) => trace.name)).toEqual(['KTL', 'EAL']);
   fireEvent.click(filter);
   fireEvent.click(screen.getByRole('button', { name: '隱藏全部' }));
   expect(screen.getByText('所有張力段目前均已隱藏。')).toBeVisible();
   fireEvent.keyDown(screen.getByRole('dialog', { name: '顯示張力段' }), { key: 'Escape' });
   fireEvent.click(await screen.findByRole('tab', { name: 'EAL' }));
   expect(await screen.findByRole('figure', { name: 'EAL 張力段分析' })).toBeVisible();
+});
+
+it('shares the forecast window and returns from a selected segment to all lines', async () => {
+  const crossing = new Date();
+  crossing.setUTCFullYear(crossing.getUTCFullYear() + 15);
+  const latest = { ...analysis.current_points[0], cycle_date: '2026-10-01', month: '2026-10', avg_wear_min: 11.6 };
+  vi.mocked(wearMonthlyApi.snapshot).mockResolvedValue({
+    ...snapshot, analyses: [{ ...analysis, history: [...analysis.history, latest],
+      current_points: [...analysis.current_points, latest], fit: { ...analysis.fit, last_date: latest.cycle_date },
+      thresholds: [{
+      threshold_mm: 10.2, status: 'future', crossing_date: crossing.toISOString(),
+      year: crossing.getUTCFullYear(), years: 40,
+    }] }],
+  });
+  render(<WearMonthlyWorkbench />);
+  fireEvent.click(screen.getByRole('button', { name: '歷史磨耗' }));
+  await screen.findByRole('figure', { name: '全線 張力段分析' });
+  const plot = () => JSON.parse(screen.getByTestId('monthly-plot').textContent!);
+  const hasCrossing = () => plot().data.some((trace: { marker?: { symbol?: string } }) => trace.marker?.symbol === 'diamond');
+  expect(hasCrossing()).toBe(true);
+  fireEvent.click(screen.getByRole('button', { name: '10 年' }));
+  const end = plot().layout.xaxis.range[1];
+  expect(hasCrossing()).toBe(false);
+  expect(plot().data.find((trace: { mode: string }) => trace.mode === 'lines').x).toContain(end);
+  expect(plot().data.find((trace: { mode: string; showlegend?: boolean }) => trace.mode === 'markers' && trace.showlegend).x).toContain(latest.cycle_date);
+  fireEvent.click(screen.getByRole('tab', { name: 'KTL' }));
+  await screen.findByRole('figure', { name: 'KTL 張力段分析' });
+  fireEvent.click(screen.getByTestId('monthly-plot'));
+  expect(screen.getByRole('figure', { name: 'KTL / UT / TL1 / OCS' })).toBeVisible();
+  expect(plot().layout.xaxis.range[1]).toBe(end);
+  expect(plot().data.find((trace: { name: string }) => trace.name === '預測').x).toEqual([latest.cycle_date, end]);
+  expect(plot().data.find((trace: { name: string }) => trace.name === '目前週期').x).toContain(latest.cycle_date);
+  fireEvent.click(screen.getByRole('button', { name: '20 年' }));
+  const twentyYearEnd = plot().layout.xaxis.range[1];
+  expect(twentyYearEnd).not.toBe(end);
+  expect(plot().data.find((trace: { name: string }) => trace.name === '預測').x).toEqual([latest.cycle_date, twentyYearEnd]);
+  expect(hasCrossing()).toBe(true);
+  fireEvent.click(screen.getByRole('button', { name: '返回全線圖' }));
+  expect(screen.getByRole('tab', { name: '全線' })).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('figure', { name: '全線 張力段分析' })).toBeVisible();
+  expect(screen.getByRole('button', { name: '20 年' })).toHaveAttribute('aria-pressed', 'true');
+  expect(plot().data.find((trace: { mode: string }) => trace.mode === 'lines').x).toContain(twentyYearEnd);
 });
 
 it('explains blocked saving and exposes grouped file diagnostics', async () => {
@@ -90,22 +138,44 @@ it('explains blocked saving and exposes grouped file diagnostics', async () => {
   expect(screen.getByText(/來源列 190.*130125.75/)).toBeVisible();
 });
 
-it('uses all 30 continuous years, a count axis of at least four, and folded tables', () => {
+it('uses all 50 continuous years, a count axis of at least four, and folded tables', () => {
   render(<MonthlyThresholdCharts analyses={[analysis]} />);
   const plot = JSON.parse(screen.getByTestId('monthly-plot').textContent!);
-  expect(plot.data[0].x).toEqual(Array.from({ length: 30 }, (_, i) => 2024 + i));
-  expect(plot.data[0].y.filter((v: number) => v === 0)).toHaveLength(29);
+  expect(plot.data[0].x).toEqual(Array.from({ length: 50 }, (_, i) => 2024 + i));
+  expect(plot.data[0].y.filter((v: number) => v === 0)).toHaveLength(49);
   expect(plot.layout.yaxis.range).toEqual([0, 4]);
   expect(plot.layout.xaxis.title.text).toBe('年份');
   expect(plot.layout.yaxis.title.text).toBe('張力段數量 (段)');
-  expect(screen.queryByRole('table', { name: 'KTL 達標年份資料' })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: '展開 KTL 年度資料' }));
-  expect(screen.getByRole('table', { name: 'KTL 達標年份資料' })).toBeVisible();
+  expect(screen.queryByRole('table', { name: 'URL 達標年份資料' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '展開 URL 年度資料' }));
+  expect(screen.getByRole('table', { name: 'URL 達標年份資料' })).toBeVisible();
   fireEvent.change(screen.getByLabelText('起始年份'), { target: { value: '2040' } });
   fireEvent.change(screen.getByLabelText('結束年份'), { target: { value: '2030' } });
   fireEvent.click(screen.getByRole('button', { name: '套用年份' }));
   expect(screen.getByText('請輸入有效年份，範圍最多 300 年。')).toBeVisible();
   expect(screen.queryByTestId('monthly-plot')).not.toBeInTheDocument();
+});
+
+it('groups nine lines into four charts and recalculates totals after filtering', async () => {
+  const lines = ['DRL', 'TCL', 'AEL', 'TWL', 'TKL', 'KTL', 'ISL', 'TML', 'EAL'];
+  render(<MonthlyThresholdCharts analyses={lines.map(line => ({
+    ...analysis, series_id: line, line_group: line,
+  }))} />);
+  expect(screen.getAllByRole('figure').map(figure => figure.getAttribute('aria-label'))).toEqual(
+    ['EAL', 'TML', 'URL', 'AT&D'].map(group => `${group} · 10.7 mm 達標年份`),
+  );
+  const chart = within(screen.getByRole('figure', { name: /URL/ }));
+  const traces = () => JSON.parse(chart.getByTestId('monthly-plot').textContent!).data;
+  expect(traces().map((trace: { name: string }) => trace.name)).toEqual(['ISL', 'KTL', 'TKL', 'TWL']);
+  const index = traces()[0].x.indexOf(2036);
+  expect(traces()[0].customdata[index]).toBe(4);
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('combobox', { name: '篩選線路' }));
+  await user.click(screen.getByRole('option', { name: 'ISL' }));
+  expect(traces().map((trace: { name: string }) => trace.name)).toEqual(['KTL', 'TKL', 'TWL']);
+  expect(traces()[0].customdata[index]).toBe(3);
+  await user.click(screen.getByRole('option', { name: '全部線路' }));
+  expect(traces()[0].customdata[index]).toBe(4);
 });
 
 it('excludes incompatible classifications and nonfuture thresholds from projected counts', () => {
@@ -115,7 +185,7 @@ it('excludes incompatible classifications and nonfuture thresholds from projecte
 });
 
 it('uploads multiple reports, previews the immutable digest, then confirms save', async () => {
-  vi.spyOn(wearMonthlyApi, 'preview').mockResolvedValue({ preview_digest: 'digest1', cycle_date: '2023-01-20', cycle_month: '2023-01', cycle_date_source: 'latest_measurement', expected_revision: 5, records: analysis.history, missing_inside: [], missing_line: [], can_save: true, reactivation_needed: [{ series_id: 'tl-a', month: '2023-01' }], save_impact: [{ ...analysis, month: '2023-01', current_value: 10.5, new_value: 13.18, replacement_date: '2023-01-15' }] });
+  vi.spyOn(wearMonthlyApi, 'preview').mockResolvedValue({ preview_job_id: 'preview1', preview_digest: 'digest1', cycle_date: '2023-01-20', cycle_month: '2023-01', cycle_date_source: 'latest_measurement', expected_revision: 5, records: analysis.history, missing_inside: [], missing_line: [], can_save: true, reactivation_needed: [{ series_id: 'tl-a', month: '2023-01' }], save_impact: [{ ...analysis, month: '2023-01', current_value: 10.5, new_value: 13.18, replacement_date: '2023-01-15' }] });
   vi.spyOn(wearMonthlyApi, 'save').mockResolvedValue({ revision: 6 });
   render(<WearMonthlyWorkbench />);
   const picker = screen.getByRole('button', { name: '選擇 Exception Report' });
@@ -127,7 +197,11 @@ it('uploads multiple reports, previews the immutable digest, then confirms save'
   expect(openFilePicker).toHaveBeenCalledOnce();
   fireEvent.change(input, { target: { files: [new File(['x'], 'a.xlsx'), new File(['x'], 'b.xlsx')] } });
   fireEvent.click(screen.getByRole('button', { name: '預覽計算' }));
-  fireEvent.click(await screen.findByRole('button', { name: '保存本批次' }));
+  await screen.findByRole('button', { name: '保存本批次' });
+  fireEvent.click(screen.getByRole('button', { name: '月度資料庫', exact: true }));
+  expect(screen.queryByRole('dialog', { name: '此批次尚未保存' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '批次計算', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: '保存本批次' }));
   expect(wearMonthlyApi.save).not.toHaveBeenCalled();
   expect(screen.getByRole('table', { name: '保存後月值預覽' })).toBeVisible();
   expect(screen.getByText('10.500')).toBeVisible();
@@ -142,21 +216,20 @@ it('uploads multiple reports, previews the immutable digest, then confirms save'
   expect(form.get('preview_digest')).toBe('digest1');
   expect(form.get('expected_revision')).toBe('5');
   expect(form.get('reactivate_deleted')).toBe('true');
-  expect(form.getAll('files')).toHaveLength(2);
+  expect(form.getAll('files')).toHaveLength(0);
+  expect(vi.mocked(wearMonthlyApi.save).mock.calls[0][2]).toBe('preview1');
 }, 30000);
 
 it('revises a monthly value using the displayed snapshot revision', async () => {
-  vi.spyOn(wearMonthlyApi, 'revise').mockResolvedValue({ revision: 6 });
-  vi.spyOn(wearMonthlyApi, 'revisePreview').mockResolvedValue({ revision: 5, before: analysis, after: { ...analysis, replacements: ['2023-01-01'] } });
+  vi.spyOn(wearMonthlyApi, 'reviseMatrix').mockResolvedValue({ revision: 6 });
   render(<WearMonthlyWorkbench />);
   fireEvent.click(screen.getByRole('button', { name: '月度資料庫' }));
-  fireEvent.click(await screen.findByRole('button', { name: '編輯' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'TL1 2023-01 12.000' }));
+  fireEvent.click(screen.getByRole('button', { name: '批次編輯' }));
   fireEvent.change(screen.getByLabelText('新剩餘厚度 mm'), { target: { value: '13.2' } });
-  fireEvent.click(screen.getByRole('button', { name: '預覽修訂影響' }));
-  expect(wearMonthlyApi.revise).not.toHaveBeenCalled();
-  await screen.findByRole('table', { name: '月值修訂影響預覽' });
-  fireEvent.click(screen.getByRole('button', { name: '保存修訂' }));
-  await waitFor(() => expect(wearMonthlyApi.revise).toHaveBeenCalledWith({ series_id: 'tl-a', month: '2023-01', value: 13.2, delete: false, expected_revision: 5 }));
+  expect(wearMonthlyApi.reviseMatrix).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: '確認修訂' }));
+  await waitFor(() => expect(wearMonthlyApi.reviseMatrix).toHaveBeenCalledWith([{ series_id: 'tl-a', month: '2023-01', value: 13.2, delete: false }], 5));
 }, 30000);
 
 it('requires explicit Excel conflict decisions before applying sync', async () => {
@@ -164,7 +237,7 @@ it('requires explicit Excel conflict decisions before applying sync', async () =
   vi.spyOn(wearMonthlyApi, 'syncApply').mockResolvedValue({ revision: 6 });
   render(<WearMonthlyWorkbench />);
   fireEvent.click(screen.getByRole('button', { name: '月度資料庫' }));
-  const input = await screen.findByLabelText('匯入同步 Excel');
+  const input = await screen.findByLabelText('匯入矩陣 Excel');
   const file = new File(['xlsx'], 'sync.xlsx');
   fireEvent.change(input, { target: { files: [file] } });
   const apply = await screen.findByRole('button', { name: '確認同步' });
@@ -175,17 +248,15 @@ it('requires explicit Excel conflict decisions before applying sync', async () =
   await waitFor(() => expect(wearMonthlyApi.syncApply).toHaveBeenCalledWith(file, expect.objectContaining({ digest: 'sync1', expected_revision: 5 }), { k1: 'incoming' }));
 }, 30000);
 
-it('previews deletion and commits only after the exclusion impact is confirmed', async () => {
-  vi.spyOn(wearMonthlyApi, 'revisePreview').mockResolvedValue({ revision: 5, before: analysis, after: null });
-  vi.spyOn(wearMonthlyApi, 'revise').mockResolvedValue({ revision: 6 });
+it('commits matrix deletion only after confirmation', async () => {
+  vi.spyOn(wearMonthlyApi, 'reviseMatrix').mockResolvedValue({ revision: 6 });
   render(<WearMonthlyWorkbench />);
   fireEvent.click(screen.getByRole('button', { name: '月度資料庫' }));
-  fireEvent.click(await screen.findByRole('button', { name: '刪除' }));
-  fireEvent.click(screen.getByRole('button', { name: '預覽刪除影響' }));
-  await screen.findByText('本月已排除');
-  expect(wearMonthlyApi.revise).not.toHaveBeenCalled();
+  fireEvent.click(await screen.findByRole('button', { name: 'TL1 2023-01 12.000' }));
+  fireEvent.click(screen.getByRole('button', { name: '批次刪除' }));
+  expect(wearMonthlyApi.reviseMatrix).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: '確認刪除' }));
-  await waitFor(() => expect(wearMonthlyApi.revise).toHaveBeenCalledWith({ series_id: 'tl-a', month: '2023-01', value: undefined, delete: true, expected_revision: 5 }));
+  await waitFor(() => expect(wearMonthlyApi.reviseMatrix).toHaveBeenCalledWith([{ series_id: 'tl-a', month: '2023-01', value: undefined, delete: true }], 5));
 }, 30000);
 
 it('keeps a single valid measurement in thickness rankings while excluding incompatible series', () => {
@@ -203,7 +274,7 @@ it('keeps the cycle date optional and submits it only when the user supplies one
   expect(batchForm([file], 'KTL', '2026-09-23').get('cycle_date')).toBe('2026-09-23');
 });
 
-it('renders one chainage-ordered thickness chart with filters and area toggle', async () => {
+it('renders one chainage-ordered thickness chart with thickness values', async () => {
   const { BatchCharts } = await import('../WearMonthlyCharts');
   render(<BatchCharts rows={[
     { ...analysis.history[0], track: 'DT', section: 'Mainline', tension_length: 'far', avg_wear_min: 12, physical_intervals: [{ from_m: 200, to_m: 300 }] },
@@ -213,11 +284,23 @@ it('renders one chainage-ordered thickness chart with filters and area toggle', 
   const plot = JSON.parse(screen.getByTestId('monthly-plot').textContent!);
   expect(plot.data[0].x).toEqual(['KTL / UT / near', 'KTL / DT / far']);
   expect(plot.layout.yaxis.range).toEqual([7, 13.2]);
-  fireEvent.click(screen.getByRole('button', { name: '剩餘面積 (%)' }));
-  const area = JSON.parse(screen.getByTestId('monthly-plot').textContent!);
-  expect(screen.getByRole('figure', { name: '各張力段平均剩餘面積' })).toBeVisible();
-  expect(area.layout.yaxis.range).toEqual([0, 100]);
-  expect(area.data[0].y).toEqual([100 - wearPercent(11)!, 100 - wearPercent(12)!]);
+  expect(plot.data[0].y).toEqual([11, 12]);
+});
+
+
+it('uses the PL track label and filter for DRL platform results', async () => {
+  const { BatchCharts } = await import('../WearMonthlyCharts');
+  const common = { ...analysis.history[0], line_group: 'DRL', track: 'UT', wire_type: 'OCS' };
+  render(<BatchCharts rows={[
+    { ...common, series_id: 'main', branch: 'UT', tension_length: 'MAIN' },
+    { ...common, series_id: 'platform', branch: 'PL', tension_length: 'PL' },
+  ]} />);
+  let plot = JSON.parse(screen.getByTestId('monthly-plot').textContent!);
+  expect(plot.data[0].x).toEqual(['DRL / PL / PL', 'DRL / UT / MAIN']);
+  fireEvent.mouseDown(screen.getByRole('combobox', { name: '方向 (Track)' }));
+  fireEvent.click(screen.getByRole('option', { name: 'PL' }));
+  plot = JSON.parse(screen.getByTestId('monthly-plot').textContent!);
+  expect(plot.data[0].x).toEqual(['DRL / PL / PL']);
 });
 
 it('keeps parallel batches in creation order and does not inherit a manual date', async () => {
@@ -264,7 +347,7 @@ it('does not mark extrapolated current-cycle intersections inside replaced histo
     history: [{ ...analysis.history[0], cycle_date: '2000-01-01' }, ...analysis.history],
     thresholds: [{ threshold_mm: 10.7, status: 'observed_reached', crossing_date: '2015-01-01T00:00:00Z', year: 2015, years: -8 }],
   };
-  render(<MonthlyTrend analysis={a} />);
+  render(<MonthlyTrend analysis={a} endDate="2073-01-01" />);
   const plot = JSON.parse(screen.getByTestId('monthly-plot').textContent!);
   expect(plot.data.some((trace: { marker?: { symbol?: string } }) => trace.marker?.symbol === 'diamond')).toBe(false);
 });

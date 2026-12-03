@@ -60,7 +60,7 @@ def save_batch(conn, payload, expected_revision):
         _audit(conn, rev, 'save_batch', {'batch_id': cursor.lastrowid, 'digest': digest})
         return dict(revision=rev, batch_id=cursor.lastrowid, duplicate=False)
 
-def snapshot(conn, *, line_groups=None, series_ids=None, include_batches=True):
+def snapshot(conn, *, line_groups=None, series_ids=None, include_batches=True, timestamps=False):
     conn.execute('SAVEPOINT wear_monthly_snapshot')
     try:
         rev = revision(conn)
@@ -70,14 +70,17 @@ def snapshot(conn, *, line_groups=None, series_ids=None, include_batches=True):
             p = json.loads(payload)
             if include_batches:
                 batches.append(dict(p, batch_id=batch_id, digest=digest, created_at=created))
-            records.extend(dict(r, batch_id=batch_id) for r in p['records']
+            records.extend(dict({**r, 'batch_id': batch_id, **(
+                {name: r.get(name, created) for name in ('saved_at', 'last_updated')} if timestamps
+                else {}
+            )}) for r in p['records']
                            if (line_groups is None or r['line_group'] in line_groups)
                            and (series_ids is None or r['series_id'] in series_ids))
         controls = {}
         selected_series = {r['series_id'] for r in records}
-        for sid, month, value, deleted, version in conn.execute('SELECT series_id,month,value,deleted,revision FROM wear_monthly_revisions ORDER BY revision,id'):
+        for sid, month, value, deleted, version, updated in conn.execute('SELECT series_id,month,value,deleted,revision,created_at FROM wear_monthly_revisions ORDER BY revision,id'):
             if sid in selected_series:
-                controls[sid, month] = (value, bool(deleted), version)
+                controls[sid, month] = (value, bool(deleted), version, updated)
         last_originals = {}
         for row in records:
             key = row['series_id'], row['cycle_date'][:7]
@@ -86,12 +89,14 @@ def snapshot(conn, *, line_groups=None, series_ids=None, include_batches=True):
                 row['_month_deleted'] = True
             elif control:
                 last_originals[key] = row
-        for (sid, month), (value, deleted, version) in controls.items():
+        for (sid, month), (value, deleted, version, updated) in controls.items():
             if deleted:
                 continue
             original = last_originals.get((sid, month))
             if original is not None:
                 override = dict(original, cycle_date=month + '-01', avg_wear_min=value, _month_override=True, override_revision=version)
+                if timestamps:
+                    override['last_updated'] = updated
                 override.pop('_month_deleted', None)
                 records.append(override)
         return dict(revision=rev, batches=batches, records=records)
@@ -155,7 +160,7 @@ def apply_sync(conn, payload, changes, expected_revision):
         keys.add((sid, month))
         normalized.append(dict(series_id=sid, month=month,
                                value=None if deleted else _number(change.get('value')),
-                               delete=deleted))
+                               delete=deleted, **({'last_updated': change['last_updated']} if change.get('last_updated') else {})))
     normalized.sort(key=lambda c: (c['series_id'], c['month']))
     serialized = _json(dict(payload=payload, changes=normalized))
     digest = str(payload.get('digest') or payload.get('preview_digest') or hashlib.sha256(serialized.encode()).hexdigest())
@@ -179,7 +184,7 @@ def apply_sync(conn, payload, changes, expected_revision):
             batch_id = cursor.lastrowid
         for change in normalized:
             conn.execute('INSERT INTO wear_monthly_revisions(series_id,month,value,deleted,revision,created_at) VALUES(?,?,?,?,?,?)',
-                         (change['series_id'], change['month'], change['value'], int(change['delete']), rev, now))
+                         (change['series_id'], change['month'], change['value'], int(change['delete']), rev, change.get('last_updated', now)))
         conn.execute('INSERT INTO wear_monthly_syncs(digest,payload,revision) VALUES(?,?,?)', (digest, serialized, rev))
         _audit(conn, rev, 'apply_sync', dict(digest=digest, batch_id=batch_id, changes=normalized))
         return dict(revision=rev, duplicate=False, batch_id=batch_id)

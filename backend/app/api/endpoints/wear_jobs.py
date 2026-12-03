@@ -161,6 +161,83 @@ async def submit(request: Request):
         await form.close()
 
 
+def monthly_preview_payload(manager, job_id, owner):
+    try:
+        job = manager.get(job_id, owner)
+    except (JobMissing, JobExpired):
+        raise HTTPException(409, '找不到批次預覽，請重新預覽')
+    payload = job.work.get('monthly_preview')
+    if job.status != 'ready' or not payload:
+        raise HTTPException(409, '批次尚未完成預覽，請重新預覽')
+    return payload
+
+
+@router.delete('/{job_id}/monthly-preview', status_code=204)
+async def release_monthly_preview(job_id: str, client_session_id: str = Query(..., min_length=1)):
+    manager = _manager()
+    with manager.lock:
+        try:
+            job = manager.get(job_id, client_session_id)
+        except (JobMissing, JobExpired):
+            return
+        if job.status == 'ready' and job.work.pop('monthly_preview', None) is not None:
+            job.retain_result = False
+            manager.cleanup()
+
+
+@router.post('/monthly-save', status_code=202)
+async def save_monthly_preview(request: Request):
+    from app.api.endpoints import wear_monthly
+    from app.core.calculation.wear_monthly_ingest import load_roster
+
+    fields = await request.json()
+    if not isinstance(fields, dict):
+        raise HTTPException(422, 'Invalid monthly save payload')
+    owner = fields.get('client_session_id')
+    job_id = fields.get('preview_job_id')
+    request_id = fields.get('request_id')
+    if not all(isinstance(value, str) and 0 < len(value) <= 128 for value in (owner, job_id, request_id)):
+        raise HTTPException(422, 'Invalid monthly save identity')
+    manager = _manager()
+    with manager.lock:
+        manager.cleanup()
+        for job in manager.jobs.values():
+            if job.client_session_id == owner and job.work.get('monthly_save_request') == request_id:
+                if job.work['monthly_save_fields'] != fields:
+                    raise HTTPException(409, '保存請求已變更')
+                return manager.describe(job)
+        payload = monthly_preview_payload(manager, job_id, owner)
+
+        def work(context):
+            token = CURRENT_WEAR_JOB.set(context)
+            try:
+                roster = load_roster(payload['line_group'])
+                if sorted({row['metadata_fingerprint'] for row in roster}) != payload['metadata_fingerprints']:
+                    raise HTTPException(409, 'Metadata 已變更，請重新預覽')
+                return wear_monthly.save_preview_payload(payload, fields.get('preview_digest'),
+                    _integer(fields, 'expected_revision', True), fields.get('reactivate_deleted') is True)
+            finally:
+                CURRENT_WEAR_JOB.reset(token)
+
+        try:
+            submitted = manager.submit('wear_save', owner, lambda: work)
+        except JobCapacityError as exc:
+            analysis._job_error(exc)
+        job = manager.jobs[submitted['job_id']]
+        job.work.update(monthly_save_request=request_id, monthly_save_fields=fields)
+        return submitted
+
+
+@router.get('/{job_id}/monthly-export')
+async def export_monthly_preview(job_id: str, request: Request, client_session_id: str = Query(..., min_length=1)):
+    from app.api.endpoints import wear_monthly
+    manager = _manager()
+    with manager.lock:
+        payload = monthly_preview_payload(manager, job_id, client_session_id)
+    content, revision = await wear_monthly.cancellable_export(request, wear_monthly.export_preview_content, payload)
+    return wear_monthly.download(content, 'wear-batch', revision)
+
+
 @router.get("/{job_id}")
 async def status(job_id: str, client_session_id: str = Query(..., min_length=1)):
     return await analysis.get_job(job_id, client_session_id)

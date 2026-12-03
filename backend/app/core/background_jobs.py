@@ -70,6 +70,7 @@ class Job:
     future: Any = None
     work: dict = field(default_factory=dict)
     committed: bool = False
+    retain_result: bool = False
 
 
 class JobContext:
@@ -207,6 +208,7 @@ class JobManager:
                 job.finished_at = time.monotonic()
                 if job.status != "ready":
                     job.result = None
+                    job.retain_result = False
                     self._remove_artifact(context.output_path())
                     for artifact in job.artifacts:
                         self._remove_artifact(artifact)
@@ -275,7 +277,8 @@ class JobManager:
                 self._remove_artifact(path)
             now = time.monotonic()
             for key, job in list(self.jobs.items()):
-                if job.finished_at is not None and not job.downloads and now - job.finished_at >= self.ttl_seconds:
+                if (job.finished_at is not None and not job.downloads and not job.retain_result
+                        and now - job.finished_at >= self.ttl_seconds):
                     if job.path:
                         self._remove_artifact(job.path)
                     for artifact in job.artifacts:

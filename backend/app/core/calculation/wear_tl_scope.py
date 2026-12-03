@@ -19,6 +19,10 @@ def include_in_run_checklist(tension_length: str) -> bool:
     )
 
 
+def is_isl_siding(line_group: str, tension_length: str) -> bool:
+    return line_group.strip().upper() == "ISL" and tension_length.strip() in {"254", "255"}
+
+
 _U_SLASH_BASES = frozenset({7, 8, 31, 36})
 _U_SLASH_SUFFIXES = frozenset({1, 2})
 

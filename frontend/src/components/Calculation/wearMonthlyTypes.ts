@@ -95,6 +95,7 @@ export interface MonthlyBatch {
   revision?: number;
   expected_revision?: number;
   preview_digest: string;
+  preview_job_id?: string;
   cycle_date?: string;
   cycle_month?: string;
   cycle_date_source?: 'manual' | 'latest_measurement';
@@ -118,12 +119,18 @@ export interface MonthlyBatch {
 export interface MonthlyMatrix {
   revision: number;
   months: string[];
-  rows: (MonthlyIdentity & { values: Record<string, number | null> })[];
+  rows: (MonthlyIdentity & {
+    row_id?: string;
+    values: Record<string, number | null>;
+    source_series_by_month?: Record<string, string[]>;
+  })[];
   total: number;
 }
 export interface MonthlySync {
   digest: string;
   expected_revision: number;
+  warnings?: { line_group: string; message: string }[];
+  automatic_choices?: Record<string, 'local' | 'incoming'>;
   conflicts: { key: string; series_id: string; month: string; local: unknown; incoming: unknown }[];
   [key: string]: unknown;
 }
@@ -139,13 +146,24 @@ export const HISTORY_START_YEAR: Record<string, number> = {
   AEL: 2012, TCL: 2012, TWL: 2012, KTL: 2012,
   EAL: 2017, TML: 2017, ISL: 2019, TKL: 2019, DRL: 2019,
 };
+export function displayTrack(track?: string | null) {
+  return track === 'DN' || track === 'DOWN' ? 'DT' : track === 'UP' ? 'UT' : track ?? '';
+}
+export function wearDisplayTrack(row: Pick<MonthlyIdentity, 'line_group' | 'branch' | 'track'>) {
+  return row.line_group === 'DRL' && row.branch === 'PL' ? 'PL' : displayTrack(row.track);
+}
 export const wearSegmentLabel = (row: MonthlyIdentity) =>
-  [row.line_group, row.track, row.tension_length, row.wire_type].filter(Boolean).join(' / ');
-export const monthlyLabel = (row: MonthlyIdentity) => [row.line_group, row.branch, row.track, row.tension_length].filter(Boolean).join(' / ');
+  [row.line_group, wearDisplayTrack(row), row.tension_length, row.wire_type].filter(Boolean).join(' / ');
+export const monthlyLabel = (row: MonthlyIdentity) => {
+  const track = wearDisplayTrack(row);
+  const branch = row.line_group === 'DRL' && row.branch === track ? undefined : row.branch;
+  return [row.line_group, branch, track, row.tension_length].filter(Boolean).join(' / ');
+};
 export const numberText = (value: unknown, digits = 3) => typeof value === 'number' && Number.isFinite(value) ? value.toFixed(digits) : 'N/A';
 export const monthlyStatus = (value: unknown) => {
   const text = String(value);
   const labels: Record<string, string> = {
+    combined_monthly_sources: '趨勢使用同一張力段的歷史月值與新批次，涵蓋不同來源統計方式。',
     replacement_origin_unknown: '更換起點未知，使用全部可比歷史。',
     ambiguous_chronology: '同日來源時序有衝突，請核對來源。',
     metadata_classification_unknown: 'Metadata 需檢查：缺少可靠的 OCS／ORCR 分類。',

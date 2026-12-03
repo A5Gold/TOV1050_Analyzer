@@ -38,7 +38,7 @@ def test_master_list_accepts_mixed_directions_and_defaults_missing_level(tmp_pat
             "master_list": True,
             "records": [
                 _row(first),
-                _row(second, track="DN", level=None),
+                _row(second, line="TML", track="DN", level=None),
             ],
         })
         assert response.status_code == 200, response.text
@@ -54,6 +54,7 @@ def test_master_list_rejects_conflicting_line_before_write(tmp_path, monkeypatch
         before = client.get("/api/database/repeated-records").json()["total"]
         response = client.post("/api/database/repeated-records/import", json={
             "master_list": True,
+            "line": "EAL",
             "records": [_row("eal"), _row("tml", line="TML")],
         })
         assert response.status_code == 422

@@ -96,19 +96,36 @@ export const invalidateWireJob = (owner: string): void => {
 
 /** Each request is short. Query retries never submit another calculation/save. */
 export async function runWireJob<T>(system: 'tov640' | 'tov1050' | 'unified' | 'monthly', operation: WireOperation,
-  form: FormData, owner = `wire-${crypto.randomUUID()}`): Promise<T> {
+  form: FormData, owner = `wire-${crypto.randomUUID()}`, previewJobId?: string): Promise<T> {
   if (runs.has(owner)) throw new Error('此分頁已有工作，請等候完成或取消。');
   const run: Run = { owner, invalidated: false, state: { job: null, operation, submitting: true, paused: false, error: null } };
   runs.set(owner, run); emit();
   form.set('system', system); form.set('operation', operation); form.set('client_session_id', owner);
   try {
-    if (system === 'monthly') {
+    if (system === 'monthly' && !previewJobId) {
       await snapshotWireFiles(form);
       if (run.invalidated) throw cancelled();
     }
     let response;
     try {
-      response = await apiClient.post<WireJob>(base, form, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 30_000 });
+      if (previewJobId) {
+        const request = {
+          preview_job_id: previewJobId, client_session_id: owner, request_id: crypto.randomUUID(),
+          preview_digest: form.get('preview_digest'), expected_revision: form.get('expected_revision'),
+          reactivate_deleted: form.get('reactivate_deleted') === 'true',
+        };
+        for (;;) {
+          try {
+            response = await apiClient.post<WireJob>(`${base}/monthly-save`, request, { timeout: 30_000 });
+            break;
+          } catch (error) {
+            if (!transportError(error)) throw error;
+            await pause(run, '暫時無法確認保存工作，請重試同一筆提交。');
+          }
+        }
+      } else {
+        response = await apiClient.post<WireJob>(base, form, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: system === 'monthly' ? 300_000 : 30_000 });
+      }
     } catch (error: any) {
       if (!error?.response?.status || error.response.status >= 500) throw new Error(operation === 'save'
         ? '未能確認保存工作的提交結果。請先檢查保存紀錄，避免重複保存。'
@@ -129,6 +146,9 @@ export async function runWireJob<T>(system: 'tov640' | 'tov1050' | 'unified' | '
             params: query(owner), timeout: 30_000, ...(operation.startsWith('export') ? { responseType: 'blob' as const } : {}),
           });
           if (run.invalidated) throw cancelled();
+          if (system === 'monthly' && operation === 'preview') {
+            return { ...result.data, preview_job_id: job.job_id } as T;
+          }
           return result.data;
         } catch (error) {
           if (!transportError(error)) throw error;

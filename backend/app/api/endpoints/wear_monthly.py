@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import defaultdict
 import asyncio
 from contextlib import contextmanager
-from datetime import date
+from datetime import date, datetime, timezone
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -18,13 +18,14 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.database import get_database
 from app.core.report_context import TOV640_CLEANED_RAW
-from app.core.wear_job_context import wear_progress, wear_publish
+from app.core.wear_job_context import CURRENT_WEAR_JOB, wear_progress, wear_publish
 from app.core.calculation import wear_monthly as domain
 from app.core.calculation import wear_monthly_repository as store
 from app.core.calculation.wear_monthly_ingest import (
     MODE, _identity, build_batch, canonical_roster, load_roster, catalog_readiness, wear_series_key,
 )
 from app.core.calculation.wear_monthly_excel import workbook_bytes, read_sync, canonical, MAX_WORKBOOK_BYTES
+from app.core.calculation.wear_tl_scope import is_isl_siding
 
 router = APIRouter(prefix="/calculation/wear/monthly")
 
@@ -46,32 +47,47 @@ def roster_for(line_group, records=()):
     roster, warnings = [], []
     for line in sorted(lines):
         try:
-            roster.extend(load_roster(line))
+            roster.extend(row for row in load_roster(line)
+                          if not is_isl_siding(row['line_group'], row['tension_length']))
         except (ValueError, OSError, KeyError) as exc:
             warnings.append(dict(line_group=line, message=str(exc)))
     return roster, warnings
 
 
 def _enrich(point):
-    return dict(point, wear_percentage=domain.wear_percentage(point['avg_wear_min']))
+    percentage = domain.wear_percentage(point['avg_wear_min'])
+    return dict(point, wear_percentage=round(percentage, 3) if percentage is not None else None)
 
 
 def physical_key(row):
     return wear_series_key(row)
 
 
-def calculate(snapshot, line_group=None, from_year=None, to_year=None):
+def calculate(snapshot, line_group=None, from_year=None, to_year=None, *, compact=False, include_annual=True):
     records = [r for r in snapshot['records'] if not line_group or r['line_group'] == line_group]
     roster, warnings = roster_for(line_group, records)
     roster = canonical_roster(roster, mode=None)
     groups = defaultdict(list)
     for row in records:
         groups[row['series_id']].append(row)
-    analyses = [domain.analyze(rows) for _, rows in sorted(groups.items())]
-    physical_series = defaultdict(set)
-    for r in records:
-        physical_series[physical_key(r)].add(r['series_id'])
-    ambiguous = {key for key, ids in physical_series.items() if len(ids) > 1}
+    logical_groups = defaultdict(list)
+    for _, rows in sorted(groups.items()):
+        first = rows[0]
+        key = physical_key(first), first.get('model_version') or domain.MODEL_VERSION, first.get('geometry_version') or 'circular-13.2-6.6-120-v1'
+        logical_groups[key].append(rows)
+    analyses = []
+    model_counts = defaultdict(int)
+    for (key, _, _), series in logical_groups.items():
+        modes = {rows[0]['statistics_mode'] for rows in series}
+        batch_modes = modes - {domain.HISTORICAL_MODE}
+        if (domain.HISTORICAL_MODE in modes and len(batch_modes) <= 1
+                and batch_modes <= {MODE, TOV640_CLEANED_RAW}):
+            analyses.append(domain.analyze_tension_length(series))
+            model_counts[key] += 1
+        else:
+            analyses.extend(domain.analyze(rows) for rows in series)
+            model_counts[key] += len(series)
+    ambiguous = {key for key, count in model_counts.items() if count > 1}
     for a in analyses:
         latest = a['current_points'][-1] if a['current_points'] else None
         a['thickness_eligible'] = bool(latest and a.get('wire_type') in ('OCS','ORCR')
@@ -80,16 +96,26 @@ def calculate(snapshot, line_group=None, from_year=None, to_year=None):
         if physical_key(a) in ambiguous:
             a['ranking_eligible'] = False
             a['warnings'].append('incompatible_multiple_series: 請分開檢視統計模式／版本，未納入跨張力段排名')
-    monthly = [_enrich(p) for p in domain.monthly_points(records)]
+    if compact:
+        for analysis in analyses:
+            for field in ('history', 'current_points'):
+                analysis[field] = [{key: point.get(key) for key in ('month', 'cycle_date', 'avg_wear_min')}
+                                   for point in analysis[field]]
+    if not include_annual:
+        return dict(revision=snapshot['revision'], analyses=analyses, warnings=warnings)
+    monthly = [] if compact else [_enrich(p) for p in domain.monthly_points(records)]
     years = [int(r['cycle_date'][:4]) for r in records]
     first = from_year or (min(years) if years else date.today().year)
     last = to_year or (max(years) if years else first)
     if not 1 <= first <= last <= 9999 or last-first > 300:
         raise ValueError('Year range must be ascending and at most 301 years')
     details = domain.annual_summary(records, first, last)
+    annual_series_counts = defaultdict(int)
+    for (key, _, _), series in logical_groups.items():
+        annual_series_counts[key] += len(series)
     aggregate = defaultdict(list)
     for a in details:
-        if physical_key(a) in ambiguous:
+        if annual_series_counts[physical_key(a)] > 1:
             a['ranking_eligible'] = False
         aggregate[a['line_group'], a['wire_type'], a['year']].append(a)
     identities = {physical_key(r): r for r in [*records, *roster]}
@@ -107,8 +133,15 @@ def calculate(snapshot, line_group=None, from_year=None, to_year=None):
                                mm_per_year=math.fsum(mm)/len(mm) if mm else None,
                                pp_per_year=math.fsum(pp)/len(pp) if pp else None))
     return dict(revision=snapshot['revision'], model_version=domain.MODEL_VERSION,
-                records=records, monthly_points=monthly, analyses=analyses, annual=annual,
-                annual_details=details, roster=roster, warnings=warnings)
+                records=[] if compact else records, monthly_points=monthly, analyses=analyses, annual=annual,
+                annual_details=[] if compact else details, roster=[] if compact else roster, warnings=warnings)
+
+
+def matrix_snapshot(data, line_group=None):
+    records = data['records']
+    roster, _ = roster_for(line_group, records)
+    return dict(revision=data['revision'], roster=canonical_roster(roster, mode=None),
+                monthly_points=domain.monthly_points(records))
 
 
 def matrix_data(result, from_month=None, to_month=None, offset=0, limit=None):
@@ -125,14 +158,23 @@ def matrix_data(result, from_month=None, to_month=None, offset=0, limit=None):
     if b-a > 3600:
         raise ValueError('Matrix range exceeds 300 years')
     months = [f'{i//12:04d}-{i%12+1:02d}' for i in range(a, b+1)]
-    measured = {physical_key(row) for row in result['monthly_points']}
-    unmeasured_roster = [row for row in result['roster'] if physical_key(row) not in measured]
-    identities = {r['series_id']: r for r in [*unmeasured_roster, *result['monthly_points']]}
-    values = {(r['series_id'], r['month']): r['avg_wear_min'] for r in result['monthly_points']}
-    ordered = sorted(identities.values(), key=lambda r: (r['line_group'], str(r.get('branch')), str(r.get('track')), r['tension_length'], r['series_id']))
+    identities = {physical_key(row): row for row in result['roster']}
+    points = defaultdict(dict)
+    for row in result['monthly_points']:
+        key = physical_key(row)
+        identities.setdefault(key, row)
+        points[key].setdefault(row['month'], {})[row['series_id']] = row['avg_wear_min']
+    ordered = sorted(identities)
     selected = ordered[offset:] if limit is None else ordered[offset:offset+limit]
-    rows = [{**{k: r.get(k) for k in ('series_id','line_group','branch','track','tension_length','wire_type')},
-             'values': {m: values.get((r['series_id'], m)) for m in months}} for r in selected]
+    rows = []
+    for key in selected:
+        identity = identities[key]
+        measured = points[key]
+        row = {field: identity.get(field) for field in ('series_id', 'line_group', 'branch', 'track', 'tension_length', 'wire_type')}
+        row.update(row_id=canonical(key),
+                   values={month: min(measured[month].values()) if month in measured else None for month in months},
+                   source_series_by_month={month: sorted(measured[month]) for month in months if month in measured})
+        rows.append(row)
     return dict(revision=result['revision'], months=months, rows=rows, total=len(ordered))
 
 
@@ -174,17 +216,27 @@ def catalog():
 @router.post('/preview')
 def preview(files: list[UploadFile] = File(...), line_group: str = Form(...), cycle_date: str | None = Form(None)):
     with connection() as conn:
-        return prepared_batch(files, line_group, cycle_date, conn)
+        payload = build_batch(files, line_group, cycle_date)
+        prepared = prepared_batch(files, line_group, cycle_date, conn, payload)
+        context = CURRENT_WEAR_JOB.get()
+        if context is not None:
+            context.job.work['monthly_preview'] = payload
+            context.job.retain_result = True
+        return prepared
 
 
 @router.post('/save')
 def save(files: list[UploadFile] = File(...), line_group: str = Form(...), cycle_date: str | None = Form(None),
          preview_digest: str = Form(...), expected_revision: int = Form(...), reactivate_deleted: bool = Form(False)):
+    return save_preview_payload(dict(build_batch(files, line_group, cycle_date), line_group=line_group),
+                                preview_digest, expected_revision, reactivate_deleted)
+
+
+def save_preview_payload(payload, preview_digest, expected_revision, reactivate_deleted):
+    if payload['preview_digest'] != preview_digest:
+        raise HTTPException(409, '來源或 Metadata 已變更，請重新預覽')
     with connection() as conn:
-        payload = build_batch(files, line_group, cycle_date)
-        if payload['preview_digest'] != preview_digest:
-            raise HTTPException(409, '來源或 Metadata 已變更，請重新預覽')
-        prepared = prepared_batch(files, line_group, cycle_date, conn, payload)
+        prepared = prepared_batch(None, payload['line_group'], None, conn, payload)
         if not prepared['can_save']:
             raise HTTPException(422, '批次有未解決的來源／Metadata 診斷，不能保存')
         restore = prepared['reactivation_needed']
@@ -211,10 +263,11 @@ def _commit_batch(conn, payload, expected_revision, restore):
 
 
 @router.get('/snapshot')
-def snapshot(line_group: str | None = None, from_year: int | None = None, to_year: int | None = None):
+def snapshot(line_group: str | None = None, from_year: int | None = None, to_year: int | None = None,
+             compact: bool = False, include_annual: bool = True):
     with connection() as conn:
-        data = store.snapshot(conn)
-        return calculate(data, line_group, from_year, to_year)
+        data = store.snapshot(conn, line_groups={line_group} if line_group else None, include_batches=False)
+    return calculate(data, line_group, from_year, to_year, compact=compact, include_annual=include_annual)
 
 
 class HistoryFilter(BaseModel):
@@ -341,12 +394,56 @@ def revise(body: Revision):
         return store.revise_month(conn, body.series_id, body.month, body.value, body.expected_revision, body.delete)
 
 
-@router.get('/matrix')
-def matrix(line_group: str, from_month: str | None = None, to_month: str | None = None,
-           offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=200)):
+class MatrixCellChange(BaseModel):
+    series_id: str
+    month: str
+    value: StrictFloat | None = None
+    delete: StrictBool = False
+
+
+class MatrixChanges(BaseModel):
+    changes: list[MatrixCellChange]
+    expected_revision: StrictInt
+
+
+@router.post('/matrix/revise')
+def revise_matrix(body: MatrixChanges):
+    if not 1 <= len(body.changes) <= 10000:
+        raise ValueError('Select 1–10000 matrix cells')
     with connection() as conn:
-        result = calculate(store.snapshot(conn), line_group)
-        return matrix_data(result, from_month, to_month, offset, limit)
+        with store._transaction(conn, body.expected_revision) as revision:
+            selected = {(item.series_id, item.month) for item in body.changes}
+            if len(selected) != len(body.changes):
+                raise ValueError('Duplicate matrix cells')
+            data = store.snapshot(conn, series_ids={series for series, _ in selected}, include_batches=False)
+            known = {(row['series_id'], row['cycle_date'][:7]) for row in data['records'] if not row.get('_month_deleted')}
+            if not selected <= known:
+                raise ValueError('Select existing monthly measurements')
+            now = datetime.now(timezone.utc).isoformat()
+            values = []
+            for item in body.changes:
+                value = None if item.delete else domain._number(item.value)
+                if value is not None and not 0 <= value <= 13.2:
+                    raise ValueError('厚度須介於 0 至 13.2 mm')
+                values.append((item.series_id, item.month, value, int(item.delete), revision, now))
+            conn.executemany('INSERT INTO wear_monthly_revisions(series_id,month,value,deleted,revision,created_at) VALUES(?,?,?,?,?,?)', values)
+            store._audit(conn, revision, 'matrix_revise', [item.model_dump() for item in body.changes])
+        return {'revision': revision}
+
+
+@router.get('/matrix')
+def matrix(line_group: str | None = None, from_month: str | None = None, to_month: str | None = None,
+           offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=200), complete: bool = False):
+    with connection() as conn:
+        data = store.snapshot(conn, line_groups={line_group} if line_group else None, include_batches=False)
+    try:
+        result = matrix_data(matrix_snapshot(data, line_group), from_month, to_month, offset, None if complete else limit)
+        if complete:
+            for row in result['rows']:
+                row['values'] = {month: value for month, value in row['values'].items() if value is not None}
+        return result
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 def download(content, name, revision):
@@ -356,8 +453,18 @@ def download(content, name, revision):
 
 def export_content(cancelled, kind, line_group, from_month, to_month):
     with connection() as conn:
-        data = store.snapshot(conn)
+        data = store.snapshot(conn, line_groups={line_group} if line_group else None, include_batches=kind != 'matrix', timestamps=kind in ('database', 'matrix'))
     try:
+        if kind == 'matrix':
+            result = matrix_snapshot(data, line_group)
+            return workbook_bytes(kind=kind, snapshot=data, monthly=[], analyses=[], annual=[],
+                                  matrix=matrix_data(result, from_month, to_month),
+                                  cancelled=cancelled), data['revision']
+        if kind == 'database':
+            records = [row for row in data['records'] if not line_group or row['line_group'] == line_group]
+            return workbook_bytes(kind=kind, snapshot=dict(revision=data['revision'], records=records),
+                                  monthly=[_enrich(p) for p in domain.monthly_points(records)],
+                                  analyses=[], annual=[], cancelled=cancelled), data['revision']
         result = calculate(data, line_group)
         filtered = dict(data, records=result['records'])
         content = workbook_bytes(kind=kind, snapshot=filtered, monthly=result['monthly_points'], analyses=result['analyses'],
@@ -392,21 +499,50 @@ async def export(request: Request, kind: str = 'database', line_group: str | Non
     return download(content, 'wear-'+kind, revision)
 
 
-def export_batch_content(cancelled, files, line_group, cycle_date, preview_digest):
+def export_preview_content(cancelled, batch):
     with connection() as conn:
-        batch = prepared_batch(files, line_group, cycle_date, conn)
-        if batch['preview_digest'] != preview_digest:
-            raise HTTPException(409, '來源或 Metadata 已變更，請重新預覽後匯出')
-        result = calculate(dict(revision=batch['revision'], records=batch['records']), line_group)
-        content = workbook_bytes(kind='batch', batch=batch, snapshot=dict(revision=batch['revision'], records=batch['records'], batches=[batch]),
-                                 monthly=result['monthly_points'], analyses=result['analyses'], annual=result['annual'], annual_details=result['annual_details'], cancelled=cancelled)
-    return content, batch['revision']
+        revision = store.revision(conn)
+    batch = dict(batch, records=[_enrich(row) for row in batch['records']])
+    content = workbook_bytes(kind='batch', batch=batch, snapshot={'revision': revision},
+                             monthly=[], analyses=[], annual=[], cancelled=cancelled)
+    return content, revision
+
+
+def export_batch_content(cancelled, files, line_group, cycle_date, preview_digest):
+    batch = build_batch(files, line_group, cycle_date)
+    if batch['preview_digest'] != preview_digest:
+        raise HTTPException(409, '來源或 Metadata 已變更，請重新預覽後匯出')
+    return export_preview_content(cancelled, batch)
 
 
 @router.post('/export-batch')
 async def export_batch(request: Request, files: list[UploadFile] = File(...), line_group: str = Form(...), cycle_date: str | None = Form(None), preview_digest: str = Form(...)):
     content, revision = await cancellable_export(request, export_batch_content, files, line_group, cycle_date, preview_digest)
     return download(content, 'wear-batch', revision)
+
+
+def _timestamp(value):
+    if not value:
+        return None
+    if not isinstance(value, str):
+        raise ValueError('Wear sync timestamps must be ISO 8601 text')
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None:
+        raise ValueError('Wear sync timestamps must include a UTC offset')
+    return parsed.astimezone(timezone.utc)
+
+
+def _month_timestamps(records):
+    timestamps = {}
+    for row in records:
+        key = row['series_id'], row['cycle_date'][:7]
+        saved = _timestamp(row.get('saved_at'))
+        updated = _timestamp(row.get('last_updated')) or saved
+        if updated is not None:
+            if saved is not None and updated < saved:
+                raise ValueError('last_updated precedes saved_at')
+            timestamps[key] = max(timestamps.get(key, updated), updated)
+    return timestamps
 
 
 def _month_states(records):
@@ -419,6 +555,36 @@ def _month_states(records):
                            replacements=point.get('replacement_events', []) if point else [],
                            replacement_date=point.get('replacement_date') if point else None)
     return states
+
+
+def historical_geometry_compatible(row, roster):
+    # Historical workbook months retain their original interval identity.
+    # Accept a reviewed TL only when its old extent fits within the current one.
+    if row['statistics_mode'] != domain.HISTORICAL_MODE:
+        return False
+    if row.get('coverage_status') != 'historical_workbook_month_only':
+        return False
+    if not row.get('source_lineage') and not row.get('_month_override'):
+        return False
+    candidates = [candidate for candidate in roster
+                  if candidate.get('section') == row.get('section') and candidate['branch'] == row['branch']]
+    if len(candidates) != 1:
+        return False
+
+    def extent(record):
+        intervals = record['physical_intervals']
+        starts, ends = zip(*(interval_endpoints(interval) for interval in intervals))
+        return min(starts), max(ends)
+
+    old_start, old_end = extent(row)
+    current_start, current_end = extent(candidates[0])
+    return current_start <= old_start < old_end <= current_end
+
+
+def interval_endpoints(interval):
+    if isinstance(interval, dict):
+        return float(interval.get('from_m', interval.get('FromM'))), float(interval.get('to_m', interval.get('ToM')))
+    return tuple(map(float, interval))
 
 
 def sync_plan(content, current):
@@ -440,21 +606,43 @@ def sync_plan(content, current):
             known[historical['series_id']] = {**row, **historical}
         if any(r['statistics_mode'] == domain.HISTORICAL_MODE and not r['branch'] for r in incoming):
             known.update((row['series_id'], row) for row in canonical_roster(roster, mode=domain.HISTORICAL_MODE))
+    roster_by_key = defaultdict(list)
+    for row in roster:
+        roster_by_key[physical_key(row)].append(row)
+    historical_existing = defaultdict(set)
+    for row in current['records']:
+        if row['statistics_mode'] == domain.HISTORICAL_MODE:
+            historical_existing[physical_key(row)].add(row['series_id'])
     for row in incoming:
         if row['series_id'] not in known:
-            raise ValueError('Sync contains an unknown physical series; check Metadata')
+            key = physical_key(row)
+            if historical_existing[key] or not historical_geometry_compatible(row, roster_by_key[key]):
+                label = ' / '.join(map(str, key))
+                raise ValueError(f'Sync contains an unknown physical series; check Metadata: {label}')
+            known[row['series_id']] = row
+            historical_existing[key].add(row['series_id'])
+            warnings.append(dict(line_group=row['line_group'], message=f'保留歷史張力段範圍：{row["track"]} {row["tension_length"]}'))
         if (domain._key(known[row['series_id']]) != domain._key(row)
                 or known[row['series_id']].get('section') != row.get('section')):
             raise ValueError('Sync physical identity, statistics mode or model conflicts with Metadata')
         if row.get('wire_type') != known[row['series_id']].get('wire_type'):
             raise ValueError('Sync wire type conflicts with Metadata')
     local_states, incoming_states = _month_states(current['records']), _month_states(incoming)
-    conflicts = []
-    for (sid, month), state in sorted(incoming_states.items()):
-        local = local_states.get((sid, month))
-        if local is not None and local != state:
+    incoming_times = _month_timestamps(incoming)
+    local_times = _month_timestamps(current['records'])
+    conflicts, automatic = [], {}
+    for key, state in sorted(incoming_states.items()):
+        local = local_states.get(key)
+        if local is None:
+            continue
+        sid, month = key
+        incoming_time, local_time = incoming_times.get(key), local_times.get(key)
+        if incoming_time and local_time and incoming_time != local_time:
+            if local != state or incoming_time > local_time:
+                automatic[sid+'|'+month] = 'incoming' if incoming_time > local_time else 'local'
+        elif local != state:
             conflicts.append(dict(key=sid+'|'+month, series_id=sid, month=month, local=local, incoming=state))
-    return dict(digest=digest, expected_revision=current['revision'], conflicts=conflicts,
+    return dict(digest=digest, expected_revision=current['revision'], conflicts=conflicts, automatic_choices=automatic,
                 incoming_months=len(incoming_states), ignored_deleted_months=len(deleted_keys), warnings=warnings), incoming, incoming_states, local_states
 
 
@@ -462,14 +650,14 @@ def sync_plan(content, current):
 def sync_preview(file: UploadFile = File(...)):
     content = file.file.read(MAX_WORKBOOK_BYTES+1)
     with connection() as conn:
-        return sync_plan(content, store.snapshot(conn))[0]
+        return sync_plan(content, store.snapshot(conn, timestamps=True))[0]
 
 
 @router.post('/sync/apply')
 def sync_apply(file: UploadFile = File(...), choices: str = Form(...), expected_revision: int = Form(...), digest: str = Form(...)):
     content = file.file.read(MAX_WORKBOOK_BYTES+1)
     with connection() as conn:
-        current = store.snapshot(conn)
+        current = store.snapshot(conn, timestamps=True)
         if expected_revision != current['revision']:
             raise store.RevisionConflict('資料庫已更新，請重新比較差異')
         plan, incoming, states, local = sync_plan(content, current)
@@ -481,10 +669,12 @@ def sync_apply(file: UploadFile = File(...), choices: str = Form(...), expected_
         conflict_keys = {c['key'] for c in plan['conflicts']}
         if set(selected) != conflict_keys or any(v not in ('local','incoming','min') for v in selected.values()):
             raise ValueError('Every conflict requires an explicit local/incoming/min choice')
+        selected = {**plan['automatic_choices'], **selected}
+        incoming_times = _month_timestamps(incoming)
         accepted, changes = set(), []
         for key, state in states.items():
             choice = selected.get(key[0]+'|'+key[1], 'incoming')
-            if choice == 'local' or local.get(key) == state:
+            if choice == 'local' or (local.get(key) == state and plan['automatic_choices'].get(key[0]+'|'+key[1]) != 'incoming'):
                 continue
             accepted.add(key)
             value, deleted = state['value'], state['delete']
@@ -493,7 +683,10 @@ def sync_apply(file: UploadFile = File(...), choices: str = Form(...), expected_
                 if deleted or not other or other['delete'] or other['replacement_date'] != state['replacement_date'] or other['replacements'] != state['replacements']:
                     raise ValueError('Minimum requires two measured values in the same replacement cycle')
                 value = min(value, other['value'])
-            changes.append(dict(series_id=key[0], month=key[1], value=value, delete=deleted))
+            change = dict(series_id=key[0], month=key[1], value=value, delete=deleted)
+            if choice == 'incoming' and key in incoming_times:
+                change['last_updated'] = incoming_times[key].isoformat()
+            changes.append(change)
         source = []
         seen = set()
         for row in incoming:

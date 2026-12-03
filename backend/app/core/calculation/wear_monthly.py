@@ -216,6 +216,39 @@ def analyze(records):
     if len({r['series_id'] for r in rows}) > 1:
         raise ValueError('analyze requires one series')
     history, events = _history_and_replacements(rows)
+    return _analyze_history(rows, history, events)
+
+
+def analyze_tension_length(series):
+    """Fit the displayed TL across saved source series without rewriting them."""
+    if len(series) == 1:
+        return analyze(series[0])
+
+    points_by_month = defaultdict(list)
+    replacements = set()
+    for rows in series:
+        points, events = _history_and_replacements(rows)
+        replacements.update(events)
+        for point in points:
+            points_by_month[point['month']].append(point)
+
+    events = sorted(replacements)
+    last_event_by_month = {event[:7]: event for event in events}
+    history = []
+    for month, points in sorted(points_by_month.items()):
+        event = last_event_by_month.get(month)
+        after_replacement = [point for point in points if event and point['source_cycle_date'] >= event]
+        if event and not after_replacement:
+            continue
+        candidates = after_replacement or points
+        chosen = min(candidates, key=lambda point: (point['avg_wear_min'], point['series_id']))
+        history.append(dict(chosen, ambiguous_chronology=any(point['ambiguous_chronology'] for point in candidates)))
+    result = _analyze_history([row for rows in series for row in rows], history, events)
+    result['warnings'].append('combined_monthly_sources')
+    return result
+
+
+def _analyze_history(rows, history, events):
     current = [p for p in history if not events or p['month'] >= events[-1][:7]]
     fit = _fit(current)
     warnings = []
@@ -268,10 +301,14 @@ def annual_summary(records, from_year, to_year):
     groups = defaultdict(list)
     for r in rows:
         groups[r['series_id']].append(r)
+    by_year = defaultdict(list)
+    for row in rows:
+        by_year[row['series_id'], int(row['cycle_date'][:4])].append(row)
+    ordered_groups = sorted(groups.items())
     result = []
     for year in range(int(from_year), int(to_year) + 1):
-        for sid, items in sorted(groups.items()):
-            selected = [r for r in items if _day(r['cycle_date']).year == year]
+        for sid, items in ordered_groups:
+            selected = by_year.get((sid, year), [])
             a = analyze(selected)
             if not selected:
                 a.update({k: items[0].get(k) for k in ('series_id', *IDENTITY, 'wire_type')})

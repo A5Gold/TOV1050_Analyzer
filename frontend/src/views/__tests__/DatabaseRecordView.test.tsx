@@ -142,13 +142,13 @@ describe('DatabaseRecordView', () => {
     render(<DatabaseRecordView />);
 
     expect(screen.getByText('1,826 total · 2 loaded')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Batch Edit Loaded (2)' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Batch Edit (2)' })).toHaveAttribute(
       'title',
       'Batch edit the 2 records currently loaded in the table',
     );
   });
 
-  test('imports the master list after auxiliary sheets and keeps each row scope and Excel date', async () => {
+  test('imports every line sheet after auxiliary sheets and keeps row scope and Excel dates', async () => {
     const storeState = createStoreState();
     mockUseDatabaseStore.mockReturnValue(storeState);
     const workbook = XLSX.utils.book_new();
@@ -158,7 +158,11 @@ describe('DatabaseRecordView', () => {
       ['EX-001', 'TKL', 'DT', 46037, 46037.5],
       [],
       ['EX-002', 'TKL', 'UT', '2026/01/16'],
-    ]), 'Follow-up Action Master List');
+    ]), 'TKL');
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([
+      ['ID', 'Line', 'Track', 'Run Date', 'Last Updated'],
+      ['EX-003', 'EAL', 'UT', '2026/02/05', '2026/02/05 13:30:00'],
+    ]), 'EAL');
     const buffer = XLSX.write(workbook, { type: 'array', bookType: 'xlsx' });
     const file = new File([buffer], 'records.xlsx');
     Object.defineProperty(file, 'arrayBuffer', { value: async () => buffer });
@@ -172,6 +176,7 @@ describe('DatabaseRecordView', () => {
       records: [
         { ID: 'EX-001', Line: 'TKL', Track: 'DT', 'Run Date': '2026/01/15', 'Last Updated': '2026/01/15 12:00:00', __excel_row: 2 },
         { ID: 'EX-002', Line: 'TKL', Track: 'UT', 'Run Date': '2026/01/16', __excel_row: 4 },
+        { ID: 'EX-003', Line: 'EAL', Track: 'UT', 'Run Date': '2026/02/05', 'Last Updated': '2026/02/05 13:30:00', __excel_row: 2 },
       ],
     }));
     expect(await screen.findByText(/1 skipped, 0 errors\. Missing Level defaulted to L3 for 1 new record/)).toBeInTheDocument();

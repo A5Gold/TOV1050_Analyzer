@@ -23,7 +23,7 @@ from .tov1050_wear_report import load_report
 from .wear_cycle_metadata import (load_line_metadata, build_measurement_resolution_index,
                                   resolve_measurement_tension_length)
 from .wear_report_identity import identify_reports
-from .wear_tl_scope import include_in_run_checklist
+from .wear_tl_scope import include_in_run_checklist, is_isl_siding
 
 MODE = "report_chainage_median"
 VERSION = "monthly-exact-chainage-v1"
@@ -121,6 +121,8 @@ def _identity(line, branch, track, tl, intervals, section=None, *, mode=MODE):
 def wear_series_key(row):
     track = str(row['track']).strip().upper()
     track = {'UP': 'UT', 'DOWN': 'DT', 'DN': 'DT'}.get(track, track)
+    if row['line_group'] == 'DRL' and row.get('branch') == 'PL':
+        track = 'PL'
     return row['line_group'], track, row['tension_length'], row.get('wire_type') or 'unknown'
 
 
@@ -262,7 +264,8 @@ def _observed_coverage(sources_by_scope, roster, present):
     for row in roster:
         if not include_in_run_checklist(row['tension_length']):
             continue
-        scope = row['branch'], row['track'], (row.get('section') or row['branch']).upper()
+        default_section = 'Mainline' if row['line_group'] == 'DRL' and row['branch'] == 'UT' else row['branch']
+        scope = row['branch'], row['track'], (row.get('section') or default_section).upper()
         roster_by_scope[scope].append(row)
     for (branch, track, section), files in sorted(sources_by_scope.items()):
         sources = sorted(files, key=lambda file: (file['from_m'], file['to_m'], file['filename']))
@@ -342,12 +345,20 @@ def build_batch(files: list[UploadFile], line_group: str, cycle_date: str | None
     base_roster = load_roster(line_group)
     modes = {TOV640_CLEANED_RAW if source["declared_chart_data_mode"] == TOV640_CLEANED_RAW else MODE
              for source in sources}
-    roster = [row for mode in sorted(modes) for row in canonical_roster(base_roster, mode)]
+    measurement_roster = [row for row in base_roster
+                          if not is_isl_siding(row['line_group'], row['tension_length'])]
+    # A point atom can close an interval, but cannot define a standalone Wear TL.
+    point_only = [row for row in measurement_roster if not any(
+        interval['from_m'] < interval['to_m'] for interval in row['physical_intervals'])]
+    point_only_ids = {row['series_id'] for row in point_only}
+    eligible_roster = [row for row in measurement_roster if row['series_id'] not in point_only_ids]
+    roster = [row for mode in sorted(modes) for row in canonical_roster(eligible_roster, mode)]
     mainline_intervals = defaultdict(list)
-    for row in base_roster:
+    for row in measurement_roster:
         if _is_mainline(row):
             mainline_intervals[wear_series_key(row)].extend(row['physical_intervals'])
     values, lineage = defaultdict(list), defaultdict(set)
+    measured_sections = defaultdict(set)
     present = set()
     diagnostics = []
     legacy_index = None
@@ -392,12 +403,15 @@ def build_batch(files: list[UploadFile], line_group: str, cycle_date: str | None
             diagnostics.append(dict(filename=source["filename"], code="unverified_legacy_mode",
                                     message="報表未宣告 ChartData 統計模式，無法驗證"))
         source_mode = TOV640_CLEANED_RAW if source["declared_chart_data_mode"] == TOV640_CLEANED_RAW else MODE
+        # DRL's PL workbook uses the same directional coordinates as its UT
+        # sheet. The report's DT indicates traversal, while PL identifies the track.
+        roster_track = 'UT' if context.line == 'DRL' else context.wire_track
         for observed in source['observed_sections']:
             section = observed['section']
-            scope = context.branch, context.wire_track, section.upper()
+            scope = context.branch, roster_track, section.upper()
             observed_by_scope[scope].append(dict(observed, filename=source['filename']))
-        for row in base_roster:
-            if row["track"] != context.wire_track:
+        for row in measurement_roster:
+            if row["track"] != roster_track:
                 continue
             if legacy_points is None and row["branch"] != context.branch:
                 continue
@@ -413,6 +427,8 @@ def build_batch(files: list[UploadFile], line_group: str, cycle_date: str | None
             matched = _interval_points(selected, selected_coordinates, row["physical_intervals"]) + transferred
             if matched:
                 present.add(row['series_id'])
+                if row['series_id'] in point_only_ids:
+                    continue
                 if not _is_mainline(row):
                     # The matching primary intervals can be discontinuous or open at endpoints.
                     matched_coordinates = [p for p, _ in matched]
@@ -423,6 +439,9 @@ def build_batch(files: list[UploadFile], line_group: str, cycle_date: str | None
                     group = source_mode, identity
                     values[group].extend(matched)
                     lineage[group].add(source["sha256"])
+                    section = row.get('section') or source.get('section')
+                    if section:
+                        measured_sections[group].add(section)
     wear_progress("aggregating", len(files), len(files), "files")
     records = []
     for row in roster:
@@ -433,6 +452,7 @@ def build_batch(files: list[UploadFile], line_group: str, cycle_date: str | None
         record = {**row, "cycle_date": cycle_date,
                   "avg_wear_min": math.fsum(wear for _, wear in points) / len(points),
                   "sample_count": len(points), "source_lineage": sorted(lineage[group]),
+                  "measured_sections": sorted(measured_sections[group]),
                   "observed_from_m": points[0][0], "observed_to_m": points[-1][0],
                   "coverage_status": "observed_points_only"}
         records.append(record)
@@ -440,7 +460,17 @@ def build_batch(files: list[UploadFile], line_group: str, cycle_date: str | None
             diagnostics.append(dict(series_id=row["series_id"], code="metadata_classification_unknown",
                                     message="Metadata 需檢查：完整 TL 未有 OCS／ORCR 分類依據"))
     # Coverage concerns physical TLs, independent of the report's statistics mode.
-    observed_ranges, missing = _observed_coverage(observed_by_scope, base_roster, present)
+    observed_ranges, missing = _observed_coverage(observed_by_scope, eligible_roster, present)
+    _, observed_point_only = _observed_coverage(observed_by_scope, point_only, set())
+    excluded_ids = {row['series_id'] for row in observed_point_only} | (point_only_ids & present)
+    for row in point_only:
+        if row['series_id'] not in excluded_ids:
+            continue
+        position = row['physical_intervals'][0]['from_m']
+        diagnostics.append(dict(series_id=row['series_id'], tension_length=row['tension_length'],
+                                code='point_only_metadata',
+                                message=f"{row['line_group']} {row['track']} TL {row['tension_length']}: "
+                                        f"Metadata only defines point {position:g} m. Excluded from Wear; verify TL boundaries."))
     payload = dict(line_group=line_group, cycle_date=cycle_date, cycle_month=cycle_date[:7],
                    cycle_date_source=cycle_date_source, observed_ranges=observed_ranges, records=records, sources=sources,
                    roster=roster, missing_inside={"status": "inferred_from_observed_chainage", "records": missing},

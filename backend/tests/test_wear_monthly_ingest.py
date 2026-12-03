@@ -377,3 +377,51 @@ def test_roster_cache_invalidates_on_source_digest_and_returns_independent_rows(
     assert ingest.load_roster("TWL") == [{"version": "version-two"}]
     assert len(calls) == 2
     ingest._cached_roster.cache_clear()
+
+
+def test_drl_ut_and_passing_loop_do_not_share_a_wear_series(monkeypatch):
+    roster = []
+    for branch in ('UT', 'PL'):
+        row = ingest._identity('DRL', branch, 'UT', '1', [
+            dict(track='UT', from_m=100, to_m=200, closed='both')
+        ])
+        roster.append(dict(row, wire_type='OCS', metadata_fingerprint='meta'))
+    monkeypatch.setattr(ingest, 'load_roster', lambda line: roster)
+    sources = [dict(filename=branch + '.xlsx', line='DRL', branch=branch, track=track,
+                    direction=track, section=section, declared_chart_data_mode='chainage_median',
+                    observed_sections=[dict(section=section, first_m=100, last_m=180, from_m=100, to_m=180)])
+               for branch, track, section in [('UT', 'UT', 'Mainline'), ('PL', 'DT', 'PL')]]
+    monkeypatch.setattr(ingest, 'identify_reports', lambda *args, **kwargs: (sources, '2026-09-19'))
+
+    def read(_, filename, *args, **kwargs):
+        thickness = 11 if filename == 'PL.xlsx' else 12
+        return pd.DataFrame([(100, thickness), (180, thickness)], columns=['Chainage', 'wear_min']), {}
+
+    monkeypatch.setattr(ingest, 'load_report', read)
+    uploads = [UploadFile(filename=row['filename'], file=BytesIO(row['filename'].encode())) for row in sources]
+    result = ingest.build_batch(uploads, 'DRL', None)
+    assert {r['branch']: r['avg_wear_min'] for r in result['records']} == {'UT': 12, 'PL': 11}
+    assert {r['series_id'] for r in result['records']} == {r['series_id'] for r in roster}
+    assert {r['branch']: r['measured_sections'] for r in result['records']} == {
+        'UT': ['Mainline'], 'PL': ['PL'],
+    }
+
+
+def test_batch_excludes_point_only_metadata_but_keeps_real_intervals(monkeypatch):
+    roster = []
+    for tl, end in [('25', 150), ('26', 100), ('254', 150), ('255', 100)]:
+        row = ingest._identity('ISL', 'Mainline', 'UT', tl, [
+            dict(track='UT', from_m=100, to_m=end, closed='both')
+        ])
+        roster.append(dict(row, wire_type='OCS', metadata_fingerprint='meta'))
+    monkeypatch.setattr(ingest, 'load_roster', lambda line: roster)
+    source = dict(filename='ISL.xlsx', line='ISL', branch='Mainline', track='UT', direction='UT',
+                  section='Mainline', declared_chart_data_mode='chainage_median',
+                  observed_sections=[dict(section='Mainline', first_m=100, last_m=140, from_m=100, to_m=140)])
+    monkeypatch.setattr(ingest, 'identify_reports', lambda *args, **kwargs: ([source], '2026-08-27'))
+    monkeypatch.setattr(ingest, 'load_report', lambda *args, **kwargs: (
+        pd.DataFrame([(100, 12), (140, 11)], columns=['Chainage', 'wear_min']), {}))
+    batch = ingest.build_batch([UploadFile(filename='ISL.xlsx', file=BytesIO(b'x'))], 'ISL', None)
+    assert batch['can_save']
+    assert [row['tension_length'] for row in batch['records']] == ['25']
+    assert [(row['code'], row['tension_length']) for row in batch['diagnostics']] == [('point_only_metadata', '26')]

@@ -52,7 +52,8 @@ interface TabDef {
     sheet: string;
 }
 
-const FILES = [...TOV1050_METADATA_FILES];
+const FILES = [...TOV1050_METADATA_FILES, 'EAL metadata.xlsx', 'TML metadata.xlsx'];
+const LEGACY_DIRECTION_WORKBOOKS = new Set(['EAL metadata.xlsx', 'TML metadata.xlsx']);
 const IGNORED_SHEETS = ['template', 'Previous template', '2-3 repeated template'];
 
 const EXC_TYPES = ['Low Height', 'High Height', 'Stagger Left', 'Stagger Right', 'Wire Wear'];
@@ -105,6 +106,7 @@ export const transformGridToMetadata = (gridRows: MetadataRow[]): any[] => {
 const MetadataEditorView: React.FC = () => {
   const [filename, setFilename] = useState<string>(FILES[0]);
   const isTov1050Workbook = TOV1050_METADATA_FILES.includes(filename as (typeof TOV1050_METADATA_FILES)[number]);
+  const displayCanonicalDirection = LEGACY_DIRECTION_WORKBOOKS.has(filename);
   const [tabs, setTabs] = useState<TabDef[]>([]);
   const [activeTab, setActiveTab] = useState(0);
   const [rows, setRows] = useState<MetadataRow[]>([]);
@@ -149,6 +151,7 @@ const MetadataEditorView: React.FC = () => {
                       else if (name === 'location type') label = 'Location intervals';
                       else if (name.toLowerCase() === 'exception boundarys' || name.toLowerCase() === 'exception boundaries') label = 'Boundaries';
                       else if (name.toLowerCase().includes('track type')) label = name.replace(/ track type$/i, ' direction');
+                      if (displayCanonicalDirection) label = label.replace(/ DN$/i, ' DT');
                       return { label, sheet: name };
                   });
               
@@ -164,7 +167,7 @@ const MetadataEditorView: React.FC = () => {
           }
       };
       loadSheets();
-  }, [filename]);
+  }, [filename, displayCanonicalDirection]);
 
   // 2. Load Data when activeTab or Tabs changes
   useEffect(() => {
@@ -517,7 +520,7 @@ const MetadataEditorView: React.FC = () => {
               const keys = Object.keys(rows[0]).filter(k => k !== 'id' && k !== '_prefix' && k !== 'L1' && k !== 'L2' && k !== 'L3');
               return [...keys.map(key => ({
                   field: key,
-                  headerName: key,
+                  headerName: displayCanonicalDirection ? key.replace(/^DN(?= Track )/, 'DT') : key,
                   width: 150,
                   editable: true
               })), actionCol];
@@ -538,8 +541,9 @@ const MetadataEditorView: React.FC = () => {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Typography variant="h6">Metadata Editor</Typography>
           <FormControl size="small" sx={{ minWidth: 200 }}>
-            <InputLabel>Configuration File</InputLabel>
+            <InputLabel id="metadata-configuration-file-label">Configuration File</InputLabel>
             <Select
+              labelId="metadata-configuration-file-label"
               value={filename}
               label="Configuration File"
               onChange={(e) => setFilename(e.target.value)}

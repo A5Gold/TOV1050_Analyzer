@@ -24,21 +24,30 @@ export const batchForm = (files: File[], line: string, date: string, preview?: M
 };
 export const wearMonthlyApi = {
   catalog: async (signal?: AbortSignal) => (await axios.get<MonthlyCatalog>(`${base}/catalog`, { signal })).data,
-  snapshot: async (signal?: AbortSignal) => (await axios.get<MonthlySnapshot>(`${base}/snapshot`, { signal })).data,
+  snapshot: async (signal?: AbortSignal) => (await axios.get<MonthlySnapshot>(`${base}/snapshot`, { signal, params: { compact: true, include_annual: false } })).data,
+  annual: async (signal?: AbortSignal) => (await axios.get<MonthlySnapshot>(`${base}/snapshot`, { signal, params: { compact: true } })).data,
   historySeries: async (filters: MonthlyHistoryFilter, signal?: AbortSignal) => (await axios.post<{ revision: number; series: MonthlyHistoryIdentity[] }>(`${base}/history/series`, filters, { signal })).data,
   historyPoints: async (filters: MonthlyHistoryFilter, ids: string[], signal?: AbortSignal) => (await axios.post<MonthlyHistoryResult>(`${base}/history/points`, { ...filters, series_ids: ids }, { signal })).data,
   preview: (form: FormData, owner: string) => runWireJob<MonthlyBatch>('monthly', 'preview', form, owner),
-  save: (form: FormData, owner: string) => runWireJob('monthly', 'save', form, owner),
+  releasePreview: (jobId: string, owner: string) =>
+    axios.delete(`${API_BASE_URL}/calculation/wear/jobs/${jobId}/monthly-preview`, { params: { client_session_id: owner } }),
+  save: (form: FormData, owner: string, previewJobId?: string) => runWireJob('monthly', 'save', form, owner, previewJobId),
+  reviseMatrix: async (changes: { series_id: string; month: string; value?: number; delete: boolean }[], revision: number) =>
+    (await axios.post(`${base}/matrix/revise`, { changes, expected_revision: revision })).data,
   revise: async (body: { series_id: string; month: string; value?: number; delete: boolean; expected_revision: number }) => (await axios.post(`${base}/revise`, body)).data,
   revisePreview: async (body: { series_id: string; month: string; value?: number; delete: boolean; expected_revision: number }) => (await axios.post<MonthlyRevisionPreview>(`${base}/revise/preview`, body)).data,
-  matrix: async (params: { line_group: string; from_month?: string; to_month?: string; offset: number; limit: number }, signal?: AbortSignal) => (await axios.get<MonthlyMatrix>(`${base}/matrix`, { params, signal })).data,
+  matrix: async (params: { line_group?: string; from_month?: string; to_month?: string; offset?: number; limit?: number; complete?: boolean }, signal?: AbortSignal) => (await axios.get<MonthlyMatrix>(`${base}/matrix`, { params, signal })).data,
   export: async (params: { kind: 'database' | 'matrix' | 'analysis'; line_group?: string; from_month?: string; to_month?: string }, signal?: AbortSignal) => {
     const result = await axios.get<Blob>(`${base}/export`, { params, responseType: 'blob', signal });
     return { blob: result.data, revision: String(result.headers['x-wear-revision'] ?? String(result.headers['content-disposition'] ?? '').match(/-r(\d+)\.xlsx/)?.[1] ?? 'unknown') };
   },
-  exportBatch: async (form: FormData, signal?: AbortSignal) => {
-    await snapshotWireFiles(form);
-    const result = await axios.post<Blob>(`${base}/export-batch`, form, { responseType: 'blob', signal });
+  exportBatch: async (form: FormData, signal?: AbortSignal, previewJobId?: string, owner?: string) => {
+    if (!previewJobId) await snapshotWireFiles(form);
+    const result = previewJobId
+      ? await axios.get<Blob>(`${API_BASE_URL}/calculation/wear/jobs/${previewJobId}/monthly-export`, {
+        params: { client_session_id: owner }, responseType: 'blob', signal,
+      })
+      : await axios.post<Blob>(`${base}/export-batch`, form, { responseType: 'blob', signal });
     return { blob: result.data, revision: String(result.headers['x-wear-revision'] ?? String(result.headers['content-disposition'] ?? '').match(/-r(\d+)\.xlsx/)?.[1] ?? 'unknown') };
   },
   syncPreview: async (file: File) => {

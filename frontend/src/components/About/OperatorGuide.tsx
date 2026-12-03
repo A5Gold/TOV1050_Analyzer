@@ -184,7 +184,9 @@ const OperatorGuide: React.FC = () => (
           Wear complete-cycle 工程流程沿用已核准的 EAL／TML 配置。其他路線即使報表身份可辨識，仍須核准 TL interval、scope 與公式；缺項會提示，不借用 EAL／TML 設定。位置解析、identity 去重與 conflict acceptance 完成後，才產生 cycle records 與 MAINLINE-only coverage。
         </Typography>
         <Stack spacing={3}>
-          <WearResolutionVisual />
+          <Typography variant="body2">月度資料庫按線路、方向、張力段和線型排列厚度。可篩選矩陣、批次編輯或刪除所選數值，並用全線矩陣 Excel 在電腦之間同步。需要修訂厚度時，請在月度資料庫修改後重新匯出。</Typography>
+            <Typography variant="body2">全線張力段分析由 2012 年開始，垂直線標示今日，未來 50 年只顯示期間內會達到厚度門檻的趨勢。</Typography>
+            <WearResolutionVisual />
           <CoverageExample />
         </Stack>
       </Box>
@@ -224,7 +226,8 @@ const OperatorGuide: React.FC = () => (
           Database 與 History Compare 會自動調整欄寬。可在 Freeze through column 旁開啟 Show/Hide Columns，勾選多欄後按 OK 一次套用。Database 的 Batch Delete 在頂列，請核對預覽範圍和筆數後再確認。
         </Typography>
         <Stack spacing={3}>
-          <StagedChangesVisual />
+          <Typography variant="body2">Database Records 的跟進清單一次匯出全線，按線路分頁。匯入會讀取檔案內所有跟進工作表。</Typography>
+            <StagedChangesVisual />
           <Box>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
               <Typography variant="subtitle2" component="h4">常見 blocking reason</Typography>

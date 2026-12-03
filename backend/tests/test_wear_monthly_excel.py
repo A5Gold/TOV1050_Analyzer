@@ -8,22 +8,25 @@ def export(kind='database', **kw):
     snapshot=dict(revision=1,records=[point('2024-01-10',12)],batches=[dict(batch_id=1,preview_digest='digest',sources=[dict(name='report.xlsx',digest='filehash',details='x'*70000)])])
     return workbook_bytes(kind=kind,snapshot=snapshot,monthly=[],analyses=[],annual=[],**kw)
 
-def test_batch_sheets_and_long_provenance():
-    content=export('batch',batch={'records':[point('2024-01-10',12)],'missing_line':[{'tension_length':'TL2'}],'missing_inside':None})
-    book=load_workbook(BytesIO(content))
-    assert {'Summary','Batch TL Detail','Missing TL','Provenance'}<=set(book.sheetnames)
-    assert book['Provenance'].max_row>3
-    schema=dict(zip(next(book['Schema'].values),list(book['Schema'].values)[1]))
-    assert schema['model_version'] and schema['geometry_version'] and schema['as_of']
+def test_batch_report_only_contains_requested_columns():
+    row = dict(point('2024-01-10', 12.1234567890123), measured_sections=['=1+1'], extra='audit',
+               observed_from_m=11234.123456789, observed_to_m=11345.123456789,
+               wear_percentage=4.567890123456, sample_count=300)
+    book = load_workbook(BytesIO(export('batch', batch={'records': [row]})))
+    assert book.sheetnames == ['Batch TL Detail']
+    sheet = book.active
+    assert [cell.value for cell in sheet[1]] == [
+        'line_group', 'branch', 'track', 'tension_length', 'section', 'wire_type',
+        'metadata_fingerprint', 'cycle_date', 'month', 'avg_wear_min', 'sample_count',
+        'observed_from_m', 'observed_to_m', 'coverage_status', 'wear_percentage',
+    ]
+    assert sheet['E2'].value == '=1+1' and sheet['E2'].data_type == 's'
+    assert sheet['I2'].value == '2024-01'
+    for cell, expected in {'J2': 12.123, 'L2': 11234.123, 'M2': 11345.123, 'O2': 4.568}.items():
+        assert sheet[cell].value == expected
+        assert sheet[cell].number_format == '0.000'
+    assert sheet['K2'].value == 300 and sheet['K2'].number_format == 'General'
 
-
-def test_external_column_names_and_values_remain_text():
-    row=dict(point('2024-01-10',12), **{'=1+1':'=2+2'})
-    content=export('batch',batch={'records':[row]})
-    sheet=load_workbook(BytesIO(content))['Batch TL Detail']
-    header=next(cell for cell in sheet[1] if cell.value == '=1+1')
-    assert header.data_type == 's'
-    assert sheet.cell(2,header.column).data_type == 's'
 
 def test_annual_detail_and_large_record_roundtrip():
     content=export('analysis',annual_details=[{'year':2024,'series_id':'s','fit':{'mm_per_year':1}}])
